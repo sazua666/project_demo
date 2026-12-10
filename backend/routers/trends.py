@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, Query
 
 from ..database import connection
 from ..deps import require_profile
-from ..repos import checkins, exercise, meals
+from ..repos import checkins, entries, exercise, meals
+from ..services.entries import merge_checkins, merge_exercise
 from ..services.trends import build_trends, period_days
 
 router = APIRouter(prefix="/api/trends")
@@ -21,6 +22,8 @@ def get_trends(
     period = period_days(end_date, days)
     span = (user["id"], period[0], period[-1])
     with connection() as db:
+        logged = entries.between(db, *span)
         return build_trends(
-            period, checkins.between(db, *span), meals.between(db, *span), exercise.between(db, *span),
+            period, merge_checkins(checkins.between(db, *span), logged), meals.between(db, *span),
+            merge_exercise(exercise.between(db, *span), logged),
         )

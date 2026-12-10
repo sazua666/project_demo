@@ -1,4 +1,4 @@
-# PMOS Wellness Companion (BCA final-year prototype)
+# PMOS-SAKHI (BCA final-year prototype)
 
 PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general". About 85% of the code is shared.
 
@@ -14,7 +14,7 @@ PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general
 - Routers stay thin. Logic goes in backend/services/ as pure functions that are easy to test. SQL goes in one module per feature.
 - Every route that returns user data uses require_user and filters by user["id"]. Every state-changing route uses the same_origin_json dependency. Request models use Pydantic with extra="forbid".
 - New tables: typed columns, foreign keys to users with ON DELETE CASCADE, CHECK constraints, CREATE TABLE IF NOT EXISTS in backend/database.py. Deleting a profile must delete all new user data; extend tests/test_profile_deletion.py when you add a table.
-- Frontend: reuse frontend/assets/api.js (api, notice, submit), styles.css and dashboard.css tokens. One JS module per page. The CSP is default-src 'self', so no inline <script>, no style="" attributes in HTML, no external hosts. Charts are native SVG.
+- Frontend: one page (frontend/index.html) with #sections, routed by frontend/assets/app.js. Reuse assets/sync.js for API calls, icons.js for icons and the app.css tokens and components (surface, button, chart-chip, focus-card). One JS module per section. The CSP is default-src 'self', so no inline <script>, no style="" attributes in HTML, no external hosts. Charts are native SVG.
 - Keep the accessibility patterns already used (labels, roles, aria-live, keyboard support, visible focus). Never use colour as the only signal.
 - Health safety: the app supports self-management only. No diagnosis, no medicine names or doses, no extreme diets, no "PCOS diet" claims (say "guideline-informed"). Show a short disclaimer on plan, insight and chat screens. Write "PCOS/PMOS" in user-facing text.
 - Nutrition data: database/foods_demo.csv is a project demo estimate, assumed per 100 g, not IFCT/INDB. Say so in the README and docs; the pages do not carry the note (decided 2026-12-10).

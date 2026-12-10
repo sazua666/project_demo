@@ -12,63 +12,64 @@ Run these in the project folder. On Windows use `.\.venv\Scripts\python.exe` in 
 .venv/bin/python -m uvicorn backend.main:app
 ```
 
-- The demo data ends on the day you seed it, so seed again on the day of the demo.
+- The data ends on the day you seed it, so seed again on the day of the demo.
 - `demo_check.py` must end with `0 failed`.
 - Open <http://127.0.0.1:8000> in a private window, so no earlier sign-in is left over.
 - The app needs no internet connection.
 
-| Account | Email | Password |
+Every seeded account uses the password `Demo-pass-123!`.
+
+| Account | Email | What it shows |
 | --- | --- | --- |
-| PMOS track | `demo.pmos@example.test` | `Demo-pass-123!` |
-| General wellness | `demo.general@example.test` | `Demo-pass-123!` |
+| PMOS track | `demo.pmos@example.test` | Irregular cycles, symptoms, meals and exercise |
+| General wellness | `demo.general@example.test` | No cycle data; chat refuses medical topics |
+| From the dataset | `diya.nair@example.test` | Irregular cycle, "Book a clinician visit" |
+| From the dataset | `shreya.ghosh@example.test` | No period for over 90 days |
 
-## 1. Sign up (2 minutes)
+The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same way.
 
-1. On the landing page click **Get started**, then the **Create account** tab.
-2. Fill in: name `Asha Test`, email `viva@example.test`, phone `9876543210`, password `Viva-pass-123!` twice. Click **Continue**.
-3. Tick **I consent**, then click **Create account**.
-4. Choose **PMOS track**, then **Continue**.
-5. **About you:** date of birth, height `162`, gender **Female**. **Continue**.
-6. **Food:** diet **Vegetarian**, allergies `peanuts`. **Continue**.
-7. **Your health:** diagnosis **Suspected**, cycle pattern **Irregular**, activity **Lightly active**. **Continue**.
-8. Click **Save my profile**. The Overview opens.
-9. Point out the empty states: no check-ins yet, and "No patterns to show yet" under **What your logs show**.
-10. Click **Log out**.
+## 1. Browser storage and sample data (1 minute)
 
-If the email is already taken from a rehearsal, use another one, or delete that account (step 8 below).
+1. The Overview opens with **Sample data** in the top bar. Click it and say these are fictional check-ins.
+2. Click **Switch to my dashboard**. The page is empty: nothing is logged in this browser yet.
+3. Point out the sidebar footer: **Browser storage. Logs stay in this browser.**
 
-## 2. Overview (1 minute)
+## 2. Sign in (30 seconds)
 
-1. **Log in** as `demo.pmos@example.test`.
-2. Say that this account's data is made up. The page does not label it.
-3. Choose the mood **Good**, press **+** on Water check-in, and tick **Take a little pause**. The status changes to **All changes saved**.
-4. Scroll to **What your logs show**. Read one card, including its sample size and "A pattern in your own logs, not proof of a cause."
-5. Open the **Your profile** tab and show **Download profile**.
+1. Click **Data & privacy**. Under **Server sync**, enter `demo.pmos@example.test` and the password, then click **Sign in and use sync**.
+2. The toast says **Server sync is on**. The sidebar footer now says **Signed in as Demo PMOS User**.
+3. Show **26 personal check-ins in your server database**, and **Download my logs**.
 
-## 3. Food log (1 minute)
+To show sign-up instead, click **New here? Create an account**. The new account starts empty and can chat at once.
 
-1. Click **Food log**. Set **Meal** to **Snack**.
-2. Search `peanut`. Show the warning **Contains peanut, which you listed** and the PCOS/PMOS tag with its reason.
-3. Search `guava` and click **Add**. The day totals and ring update. Click **Delete** on that entry.
-4. Under **Exercise**, enter `30` minutes and click **Add exercise**.
+## 3. Overview and check-in (2 minutes)
 
-## 4. Trends (30 seconds)
+1. Click **Overview**. Show today's snapshot tiles, **Wellness trends** (switch **Sleep**, **Stress**, **Water**, **Steps**, and **Last 14 days**), **Cycle at a glance** and the guidance card.
+2. Click **Edit today's check-in**. Change sleep to `6.5`, pick a stress level, then click **Continue**.
+3. On **Cycle & symptoms**, tick **Cramps**. Open **Check for symptoms that need medical care** and show the list without ticking anything.
+4. Click **Save & view guidance**. The toast says **Check-in saved to your database**.
 
-Click **Trends**. Show weight, sleep, weekly exercise, daily energy and the macro split. Gaps are days with nothing logged.
+## 4. Insights, cautions and food (1.5 minutes)
 
-## 5. Plans (1 minute)
+1. **Your insights** shows **Book a clinician visit**, with **What prompted this guidance** (irregular cycle pattern). Click a source number to jump to the **Research library**.
+2. Click **Download visit summary** to show the clinician summary.
+3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences.
 
-1. Click **Plans**. Read **Why this plan**: the energy formula, vegetarian foods only, peanut removed.
-2. Open the **Exercise** tab, then go back to **Meals**.
-3. Click **Regenerate**. The meals change and still follow the same rules.
+## 5. Cycle tracker (30 seconds)
 
-## 6. Chat (1.5 minutes)
+Click **Cycle tracker**. Show the period days on the calendar, click a logged day to see its symptoms and markers, and scroll to **Check-in history**. Say that it never predicts a period.
 
-Click **Chat** and try these in order.
+## 6. Trends (1 minute)
+
+Click **Trends**. Show sleep and weight lines (gaps are days with nothing logged), daily water, weekly exercise against the 150-minute line, the **Symptoms you logged** donut and **Where your energy came from** (from the account's meal logs). Change the range to **Last 90 days**. Click a point to see its value.
+
+## 7. Ask Sakhi (1.5 minutes)
+
+Click **Ask Sakhi** and try these in order.
 
 | Do this | What it shows |
 | --- | --- |
-| Chip **How was my week?** | An answer from the user's own logs |
+| Chip **How was my week?** | An answer from the user's own logs, including today's check-in |
 | Chip **Is there a PCOS diet?** | An answer from the draft notes |
 | Type `What medicine should I take for PCOS?` | A refusal: no medicines or doses |
 | Type `I have very heavy bleeding` | The urgent reply, headed **Please talk to a doctor** |
@@ -76,24 +77,17 @@ Click **Chat** and try these in order.
 
 Say that it matches keywords from fixed rules, uses no AI model, and can miss messages worded unexpectedly.
 
-## 7. Cycle, then the General track (1 minute)
+## 8. Another account (30 seconds)
 
-1. Click **Cycle**. Show the cycle lengths, the "worth discussing with a doctor" flag and the 28-day symptom grid. Say that it never predicts a period.
-2. **Log out**, then **Log in** as `demo.general@example.test`.
-3. Point out that there is no **Cycle** link. Typing `/cycle.html` in the address bar returns to the Overview.
+1. In **Data & privacy**, click **Use this browser only** (this signs out).
+2. Sign in as `shreya.ghosh@example.test`. The Overview card and **Your insights** flag **More than 90 days since your last period**.
+3. Sign in as `demo.general@example.test` and ask Sakhi about periods: the General track only covers food and fitness.
 
-## 8. Account deletion (30 seconds)
-
-1. **Log out**, then log in as `viva@example.test` with `Viva-pass-123!`.
-2. Open **Your profile**, click **Delete profile**, then **Delete profile** again in the dialog.
-3. The login page opens. The account and everything it logged are gone.
-
-Do not delete the demo accounts during a demo. If you do, run `seed_demo.py --reset` again.
+**Delete personal logs** clears every log in the signed-in account. Do not use it on the demo accounts during a demo; if you do, run `seed_demo.py --reset` again.
 
 ## If you are asked
 
-- **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data. The app's pages do not say this, so say it yourself.
-- **Which allergies are checked?** Only peanut, milk, wheat, soy, egg and fish.
-- **Why those tags?** A simple rule on fibre, protein and carbs, described in [food_tagging.md](food_tagging.md).
-- **Where is the plan from?** [plan_rules.md](plan_rules.md).
+- **Is the data real?** No. All accounts and logs are synthetic, from `scripts/seed_demo.py` and `database/pmos_users_synthetic.csv`.
+- **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data.
+- **Where does the guidance come from?** The rules in the **Evidence library**, which cites each guideline.
 - **Is it medical advice?** No. It is self-management support.

@@ -1,11 +1,44 @@
-.trend-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; align-items: start; }
-.chart-empty { margin-top: .9rem; padding: 2rem 1rem; border: 1px dashed var(--line); border-radius: .8rem; background: var(--mist); color: var(--muted); font-size: .85rem; text-align: center; }
-.reference { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.series-line { fill: none; stroke: var(--berry); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.dot { fill: var(--berry); stroke: var(--paper); stroke-width: 1.5; }
-.hit { fill: transparent; }
-.point:hover .dot { stroke: var(--berry); stroke-width: 4; }
+/* Trends page. Built from the dashboard's trend-card and chart styles in app.css. */
+.tr-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.tr-heading .range-select select { min-height: 35px; font-size: 12px; }
+.tr-heading .range-select > svg { top: 11px; }
+.tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 4px; }
+.tr-card { min-height: 0; }
+.tr-card .trend-top p { max-width: 520px; }
+.tr-body { margin-top: 6px; }
+.tr-chart { max-height: 190px; }
+/* The cards are narrower than the dashboard chart, so axis text is drawn larger to read at the same size. */
+.tr-chart .chart-axis { font-size: 13px; }
+.tr-area { stroke: none; }
+.tr-reference { stroke: #5e4b57; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.tr-bar { fill: #a173a6; transition: fill .18s ease; }
+.chart-mark:hover .tr-bar, .chart-mark.is-selected .tr-bar { fill: #6f3f72; }
+.chart-mark:focus-visible { outline: none; }
+.chart-mark:focus-visible .chart-point, .chart-mark:focus-visible .tr-bar { stroke: #4b263e; stroke-width: 2; }
+.tr-note { margin-top: 10px; padding-top: 9px; border-top: 1px solid #eee4e9; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.tr-loading { padding: 30px 8px; color: var(--muted); font-size: 12px; text-align: center; }
 
-@media (max-width: 870px) {
-  .trend-grid { grid-template-columns: minmax(0, 1fr); }
+.tr-donut-wrap { display: grid; grid-template-columns: minmax(130px, 170px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 12px 4px 4px; }
+.tr-donut { position: relative; width: 100%; max-width: 170px; margin-inline: auto; }
+.tr-donut svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tr-donut-track { fill: none; stroke: #f1e9f1; stroke-width: 18; }
+.tr-slice { fill: none; stroke-width: 18; transition: stroke-width .18s ease; }
+.tr-slice:hover { stroke-width: 21; }
+.tr-donut-centre { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; pointer-events: none; }
+.tr-donut-centre strong { color: var(--plum); font: 400 38px/.95 var(--serif); }
+.tr-donut-centre span { color: #7d5d76; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.tr-legend { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tr-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding-bottom: 7px; border-bottom: 1px solid #f2eaef; font-size: 12px; color: var(--ink); }
+.tr-legend li:last-child { border-bottom: 0; padding-bottom: 0; }
+.tr-legend small { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; }
+.tr-legend strong { color: var(--plum); font-size: 13px; }
+.tr-swatch { display: grid; place-items: center; }
+
+@media (max-width: 1100px) {
+  .tr-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 590px) {
+  .tr-donut-wrap { grid-template-columns: 1fr; gap: 14px; }
+  .tr-donut { max-width: 150px; }
+  .tr-chart .chart-axis { font-size: 15px; }
 }

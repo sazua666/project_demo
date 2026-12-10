@@ -1,6 +1,6 @@
 # Database ER diagram
 
-The schema in [backend/database.py](../backend/database.py): 12 SQLite tables.
+The schema in [backend/database.py](../backend/database.py): 13 SQLite tables.
 
 ```mermaid
 erDiagram
@@ -12,6 +12,7 @@ erDiagram
     users ||--o{ cycle_logs : "logs"
     users ||--o{ symptom_logs : "logs"
     users ||--o{ chat_history : "writes"
+    users ||--o{ wellness_entries : "checks in with"
     foods ||--o{ food_allergens : "contains"
     foods ||--o{ meal_logs : "is eaten in"
 
@@ -105,6 +106,12 @@ erDiagram
         TEXT outcome "assistant replies only"
         TEXT created_at
     }
+    wellness_entries {
+        INTEGER user_id PK, FK
+        TEXT day PK
+        TEXT payload "JSON check-in from the app"
+        TEXT updated_at
+    }
 ```
 
 Notes:
@@ -112,3 +119,4 @@ Notes:
 - Every table that holds a user's data deletes its rows when the user is deleted (`ON DELETE CASCADE`). A food cannot be deleted while a meal log refers to it.
 - `auth_limits` counts sign-in and sign-up attempts per client address. It is not linked to a user.
 - Dates are `TEXT` in `YYYY-MM-DD` form.
+- `wellness_entries` holds one app check-in per user and day: sleep, stress, water, steps, exercise, weight and height, cycle dates, symptoms, urgent-symptom answers, food preferences and notes. `models.WellnessEntry` validates it; a CHECK keeps the JSON date equal to `day`. The chat and `/api/trends` read its sleep, water, weight and exercise minutes ahead of `daily_checkins` and `exercise_logs` for the same day (`backend/services/entries.py`).

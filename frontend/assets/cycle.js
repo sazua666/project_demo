@@ -1,406 +1,248 @@
-import { addCycleLink, api, localDay, notice, setupLogout, submit } from "./api.js";
-import { EDGE, HEIGHT, frame, svg } from "./charts.js";
+const dayFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' });
+const monthFormatter = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortFormatter = new Intl.DateTimeFormat('en-IN', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-// Same values and wording as the onboarding form.
-const SYMPTOMS = {
-  acne: "Acne", "hair-changes": "Hair changes", cramps: "Cramps", fatigue: "Fatigue",
-  "mood-changes": "Mood changes", bloating: "Bloating",
+const symptomLabels = {
+  spotting: 'Spotting',
+  cramps: 'Cramps',
+  'breast-tenderness': 'Breast tenderness',
+  acne: 'Acne',
+  bloating: 'Bloating',
+  headache: 'Headache',
+  fatigue: 'Fatigue',
+  'mood-changes': 'Mood changes',
+  'oily-skin': 'Oily skin',
+  'dry-skin': 'Dry skin',
+  'oily-hair': 'Oily hair',
+  'dry-hair': 'Dry hair',
+  'hair-fall': 'Hair fall',
+  hirsutism: 'Excess facial or body hair',
+  'painful-periods': 'Painful periods'
 };
-const DAYS = 28;
-const SHOWN_CYCLES = 12;
-const FLOWS = { light: "Light flow", medium: "Medium flow", heavy: "Heavy flow" };
 
-const pageNotice = document.querySelector("#cycle-notice");
-const status = document.querySelector("#cycle-status");
-const pageError = document.querySelector("#page-error");
-const periodForm = document.querySelector("#period-form");
-const periodTitle = document.querySelector("#period-title");
-const periodError = document.querySelector("#period-error");
-const periodList = document.querySelector("#period-list");
-const cancelEdit = document.querySelector("#cancel-edit");
-const bleedingNote = document.querySelector("#bleeding-note");
-const chartBody = document.querySelector("#cycle-chart");
-const symptomForm = document.querySelector("#symptom-form");
-const symptomRows = document.querySelector("#symptom-rows");
-const symptomDay = document.querySelector("#symptom-day");
-const symptomError = document.querySelector("#symptom-error");
-const symptomLoading = document.querySelector("#symptom-loading");
-const heatmap = document.querySelector("#heatmap-scroll");
+const paths = {
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  drop: '<path d="M12 2.7C10.5 5.2 5 11 5 15.5a7 7 0 0 0 14 0C19 11 13.5 5.2 12 2.7Z"/>',
+  edit: '<path d="m13.5 6.5 4 4M4 20l4-.7L20 7a2.8 2.8 0 0 0-4-4L4.7 15Z"/>',
+  journal: '<rect x="6" y="3" width="14" height="18" rx="2"/><path d="M3 8h5M3 13h5M3 18h5M11 8h5M11 12h5"/>'
+};
 
-const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
-const monthName = new Intl.DateTimeFormat("en-IN", { month: "short" });
-const fullDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const asDate = day => new Date(`${day}T12:00:00`);
-
-let insights;
-let dayRequest = 0;
-let drawnWidth = 0;
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+function icon(name, size = 20) {
+  return `<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
 }
 
-function handleError(error, target) {
-  if (error.status === 401) location.replace("/login.html");
-  else if (error.status === 403) location.replace("/dashboard.html");
-  else if (error.status === 409) location.replace("/onboarding.html");
-  else notice(target, error.message);
+function dateKey(date) {
+  return date.toISOString().slice(0, 10);
 }
 
-// Periods
-
-function showBleedingNote() {
-  bleedingNote.hidden = !(insights?.bleeding.show || periodForm.elements.flow.value === "heavy");
+function parseDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && dateKey(date) === value ? date : null;
 }
 
-function resetPeriodForm() {
-  periodForm.reset();
-  periodForm.elements.start_date.readOnly = false;
-  periodTitle.textContent = "Log a period";
-  cancelEdit.hidden = true;
-  showBleedingNote();
+function todayKey() {
+  const now = new Date();
+  return dateKey(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
 }
 
-function editPeriod(period) {
-  const { elements } = periodForm;
-  elements.start_date.value = period.start_date;
-  elements.end_date.value = period.end_date ?? "";
-  elements.flow.value = period.flow ?? "";
-  // The start date identifies the entry, so changing it would create a second one.
-  elements.start_date.readOnly = true;
-  periodTitle.textContent = `Edit the period from ${fullDate.format(asDate(period.start_date))}`;
-  cancelEdit.hidden = false;
-  notice(periodError);
-  showBleedingNote();
-  elements.end_date.focus();
+function addDays(date, days) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
 }
 
-function periodItem(period) {
-  const started = fullDate.format(asDate(period.start_date));
-  const item = element("li", "food-row");
-  const copy = element("div", "food-copy");
-  copy.append(
-    element("strong", "", period.end_date ? `${started} to ${fullDate.format(asDate(period.end_date))}` : `Started ${started}`),
-    element("span", "", [
-      period.days ? `${period.days} ${period.days === 1 ? "day" : "days"}` : "End date not logged",
-      FLOWS[period.flow] ?? "Flow not set",
-    ].join(" · ")),
-  );
-  const actions = element("div", "row-actions");
-  const edit = element("button", "button secondary compact", "Edit");
-  edit.type = "button";
-  edit.setAttribute("aria-label", `Edit the period from ${started}`);
-  edit.addEventListener("click", () => editPeriod(period));
-  const remove = element("button", "button secondary compact", "Delete");
-  remove.type = "button";
-  remove.setAttribute("aria-label", `Delete the period from ${started}`);
-  remove.addEventListener("click", () => submit(remove, "Deleting…", async () => {
-    try {
-      await api(`/api/cycles/${period.id}`, { method: "DELETE", data: {} });
-      resetPeriodForm();
-      await loadCycles();
-      status.textContent = `Deleted the period from ${started}.`;
-      periodTitle.focus();
-    } catch (error) {
-      handleError(error, periodError);
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function recordedPeriods(entries, today) {
+  const starts = new Map();
+  for (const entry of entries) {
+    if (parseDate(entry.previousPeriodDate) && !starts.has(entry.previousPeriodDate)) {
+      starts.set(entry.previousPeriodDate, null);
     }
-  }));
-  actions.append(edit, remove);
-  item.append(copy, actions);
-  return item;
-}
-
-// Insights
-
-function table(caption, headings, rows) {
-  const node = document.createElement("table");
-  node.createCaption().textContent = caption;
-  const head = node.createTHead().insertRow();
-  for (const heading of headings) {
-    const cell = element("th", "", heading);
-    cell.scope = "col";
-    head.append(cell);
-  }
-  const body = node.createTBody();
-  for (const [name, ...values] of rows) {
-    const row = body.insertRow();
-    const cell = element("th", "", name);
-    cell.scope = "row";
-    row.append(cell);
-    for (const value of values) row.insertCell().textContent = value;
-  }
-  return node;
-}
-
-const LENGTH_WORDS = { short: "short", long: "long", typical: "" };
-
-function drawChart() {
-  drawnWidth = chartBody.clientWidth;
-  const key = document.querySelector("#band-key");
-  key.hidden = !insights.cycles.length;
-  if (!insights.cycles.length) {
-    chartBody.replaceChildren();
-    return;
-  }
-  const { min_days: low, max_days: high } = insights.typical_range;
-  // Only as many bars as can carry readable labels at this width.
-  const room = Math.max(1, Math.floor((Math.max(chartBody.clientWidth, 240) - EDGE.left - EDGE.right) / 34));
-  const shown = insights.cycles.slice(-Math.min(room, SHOWN_CYCLES));
-  key.textContent = `Shaded band: ${low} to ${high} days.${shown.length < insights.cycles.length ? ` Showing the last ${shown.length} cycles.` : ""}`;
-
-  const top = Math.max(high, ...shown.map(cycle => cycle.days)) * 1.2;
-  const summary = shown.map(cycle => `${cycle.days} days from ${shortDate.format(asDate(cycle.start_date))}`).join(", ");
-  const { chart, y, width, inner } = frame(chartBody, `Cycle lengths in days: ${summary}.`, 0, top, { bottom: 38 });
-  chart.append(svg("rect", { class: "typical-band", x: EDGE.left, width: inner, y: y(high), height: y(low) - y(high) }));
-  for (const edge of [low, high]) {
-    chart.append(svg("line", { class: "band-edge", x1: EDGE.left, x2: width - EDGE.right, y1: y(edge), y2: y(edge) }));
-  }
-
-  const slot = inner / shown.length;
-  const bar = Math.min(slot * 0.6, 44);
-  shown.forEach((cycle, index) => {
-    const x = EDGE.left + slot * (index + 0.5);
-    const [barTop, base] = [y(cycle.days), y(0)];
-    const round = Math.min(4, bar / 2);
-    const shape = svg("path", {
-      class: cycle.position === "typical" ? "series-bar" : "series-bar outside",
-      d: `M${x - bar / 2} ${base}V${barTop + round}q0 ${-round} ${round} ${-round}h${bar - 2 * round}q${round} 0 ${round} ${round}V${base}Z`,
-    });
-    const started = shortDate.format(asDate(cycle.start_date));
-    shape.append(svg("title", {}, `From ${started}: ${cycle.days} days`));
-    const word = LENGTH_WORDS[cycle.position];
-    const value = svg("text", { class: "value", x, y: barTop - (word ? 18 : 5), "text-anchor": "middle" }, cycle.days);
-    if (word) value.append(svg("tspan", { x, dy: 13 }, word));
-    const date = asDate(cycle.start_date);
-    const label = svg("text", { x, y: HEIGHT - 20, "text-anchor": "middle" }, date.getDate());
-    label.append(svg("tspan", { x, dy: 13 }, monthName.format(date)));
-    chart.append(shape, value, label);
-  });
-}
-
-function renderInsights() {
-  document.querySelector("#flag-list").replaceChildren(...insights.flags.map(flag => element("li", "", flag.message)));
-  const message = document.querySelector("#insight-message");
-  message.textContent = insights.message ?? "";
-  message.hidden = !insights.message;
-  const stats = document.querySelector("#stats");
-  stats.hidden = !insights.stats;
-  stats.replaceChildren(...(insights.stats ? [
-    ["Cycles", insights.stats.count, ""], ["Average", insights.stats.mean, " days"],
-    ["Spread (SD)", insights.stats.sd, " days"], ["Shortest", insights.stats.min, " days"],
-    ["Longest", insights.stats.max, " days"],
-  ].map(([term, value, unit]) => {
-    const group = element("div");
-    const detail = element("dd");
-    detail.append(element("strong", "", value), unit);
-    group.append(element("dt", "", term), detail);
-    return group;
-  }) : []));
-  document.querySelector("#cycle-table").replaceChildren(...(insights.cycles.length ? [table(
-    "Cycle lengths", ["Cycle started", "Days", "Compared with 21 to 35 days"],
-    insights.cycles.map(cycle => [fullDate.format(asDate(cycle.start_date)), cycle.days, LENGTH_WORDS[cycle.position] || "inside"]),
-  )] : []));
-  bleedingNote.textContent = insights.bleeding.note;
-  showBleedingNote();
-  drawChart();
-}
-
-async function loadCycles() {
-  const empty = document.querySelector("#period-empty");
-  let periods;
-  try {
-    [{ periods }, insights] = await Promise.all([api("/api/cycles"), api("/api/cycle-insights")]);
-  } catch (error) {
-    // After a first successful load, keep what is on screen.
-    if (!insights) {
-      notice(empty, "Periods could not be loaded.");
-      notice(document.querySelector("#insight-message"), "Cycle lengths could not be loaded.");
-    }
-    throw error;
-  }
-  periodList.replaceChildren(...periods.reverse().map(periodItem));
-  notice(empty, periods.length ? "" : "No periods logged yet.");
-  renderInsights();
-}
-
-periodForm.elements.flow.addEventListener("change", showBleedingNote);
-cancelEdit.addEventListener("click", () => {
-  notice(periodError);
-  resetPeriodForm();
-  periodTitle.focus();
-});
-periodForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const button = periodForm.querySelector("[type=submit]");
-  const { start_date, end_date, flow } = periodForm.elements;
-  const data = { start_date: start_date.value, end_date: end_date.value || null, flow: flow.value || null };
-  submit(button, "Saving…", async () => {
-    try {
-      notice(periodError);
-      await api("/api/cycles", { method: "POST", data });
-      resetPeriodForm();
-      await loadCycles();
-      status.textContent = `Saved the period from ${fullDate.format(asDate(data.start_date))}.`;
-    } catch (error) {
-      handleError(error, periodError);
-    }
-  });
-});
-
-// Symptoms
-
-for (const [name, label] of Object.entries(SYMPTOMS)) {
-  const row = element("fieldset", "symptom-row");
-  row.append(element("legend", "", label));
-  const choices = element("div", "severity");
-  for (let value = 0; value <= 5; value += 1) {
-    const choice = element("label");
-    const input = element("input");
-    Object.assign(input, { type: "radio", name, value });
-    choice.append(input, element("span", "", value));
-    choices.append(choice);
-  }
-  row.append(choices);
-  symptomRows.append(row);
-}
-
-function checkDay(logged) {
-  for (const input of symptomRows.querySelectorAll("input")) input.checked = logged[input.name] === Number(input.value);
-}
-
-function setSymptomsDisabled(disabled) {
-  for (const control of symptomForm.querySelectorAll("input, button")) control.disabled = disabled;
-}
-
-// The form stays disabled until the chosen day has loaded, so a save cannot overwrite it blindly.
-async function loadDay() {
-  const request = ++dayRequest;
-  const day = symptomDay.value;
-  setSymptomsDisabled(true);
-  checkDay({});
-  notice(symptomError);
-  symptomLoading.hidden = false;
-  try {
-    const { days } = await api(`/api/symptoms?start=${day}&end=${day}`);
-    if (request !== dayRequest) return;
-    checkDay(days[0]?.symptoms ?? {});
-    setSymptomsDisabled(false);
-  } catch (error) {
-    if (request === dayRequest) handleError(error, symptomError);
-  }
-  if (request === dayRequest) symptomLoading.hidden = true;
-}
-
-async function saveDay(button, symptoms, done) {
-  const day = symptomDay.value;
-  await submit(button, "Saving…", async () => {
-    try {
-      notice(symptomError);
-      await api(`/api/symptoms/${day}`, { method: "PUT", data: { symptoms } });
-      if (symptomDay.value === day) checkDay(symptoms);
-      await loadHeatmap();
-      status.textContent = `${done} for ${fullDate.format(asDate(day))}.`;
-    } catch (error) {
-      handleError(error, symptomError);
-    }
-  });
-}
-
-symptomForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const symptoms = Object.fromEntries([...symptomRows.querySelectorAll("input:checked")].map(input => [input.name, Number(input.value)]));
-  saveDay(symptomForm.querySelector("[type=submit]"), symptoms, Object.keys(symptoms).length ? "Symptoms saved" : "Symptoms cleared");
-});
-document.querySelector("#clear-day").addEventListener("click", event => saveDay(event.currentTarget, {}, "Symptoms cleared"));
-symptomDay.addEventListener("change", () => {
-  if (symptomDay.value >= symptomDay.min && symptomDay.value <= symptomDay.max) loadDay();
-});
-
-// Heatmap
-
-async function loadHeatmap() {
-  const dates = Array.from({ length: DAYS }, (_, index) => {
-    const date = new Date();
-    date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() - (DAYS - 1 - index));
-    return date;
-  });
-  let days;
-  try {
-    ({ days } = await api(`/api/symptoms?start=${localDay(dates[0])}&end=${localDay(dates.at(-1))}`));
-  } catch (error) {
-    if (!heatmap.querySelector("table")) heatmap.replaceChildren(element("p", "card-description", "Symptoms could not be loaded."));
-    throw error;
-  }
-  if (!days.some(entry => Object.keys(entry.symptoms).length)) {
-    heatmap.replaceChildren(element("p", "card-description", "No symptoms logged in the last 28 days. Save a day to start the grid."));
-    return;
-  }
-  const logged = Object.fromEntries(days.map(entry => [entry.day, entry.symptoms]));
-
-  const node = element("table", "heatmap");
-  node.append(element("caption", "sr-only", "Symptom scores from 0 to 5 for each of the last 28 days"));
-  const head = node.createTHead().insertRow();
-  const corner = element("th", "", "Symptom");
-  corner.scope = "col";
-  head.append(corner);
-  dates.forEach((date, index) => {
-    const cell = element("th");
-    cell.scope = "col";
-    // The month is shown on the first column and where it changes.
-    const month = element("span", index === 0 || date.getDate() === 1 ? "" : "sr-only", ` ${monthName.format(date)}`);
-    cell.append(month, element("br"), String(date.getDate()));
-    head.append(cell);
-  });
-  const body = node.createTBody();
-  for (const [name, label] of Object.entries(SYMPTOMS)) {
-    const row = body.insertRow();
-    const title = element("th", "", label);
-    title.scope = "row";
-    row.append(title);
-    for (const date of dates) {
-      const value = logged[localDay(date)]?.[name];
-      const cell = row.insertCell();
-      if (value === undefined) {
-        cell.className = "empty";
-        const dash = element("span", "", "–");
-        dash.setAttribute("aria-hidden", "true");
-        cell.append(dash, element("span", "sr-only", "not logged"));
-      } else {
-        cell.className = `sev-${value}`;
-        cell.textContent = value;
-      }
+    if (parseDate(entry.periodDate) && starts.get(entry.periodDate) == null) {
+      const length = Number(entry.periodLength);
+      starts.set(entry.periodDate, Number.isInteger(length) && length > 0 ? Math.min(length, 90) : null);
     }
   }
-  heatmap.replaceChildren(node);
-  heatmap.scrollLeft = heatmap.scrollWidth;
+  const periodDates = new Map();
+  for (const [start, length] of starts) {
+    for (let offset = 0; offset < (length || 1); offset++) {
+      const date = dateKey(addDays(parseDate(start), offset));
+      if (date > today) break;
+      if (!periodDates.has(date) || offset === 0) periodDates.set(date, offset + 1);
+    }
+  }
+  return periodDates;
 }
 
-new ResizeObserver(() => {
-  if (insights && chartBody.clientWidth !== drawnWidth) requestAnimationFrame(drawChart);
-}).observe(chartBody);
-setupLogout(pageError);
+function symptomsFor(entry) {
+  return (entry.symptoms || []).map(id => symptomLabels[id]).filter(Boolean);
+}
 
-try {
-  const user = await api("/api/me");
-  if (!user.profile) {
-    location.replace("/onboarding.html");
-  } else if (user.track !== "pmos") {
-    location.replace("/dashboard.html");
-  } else {
-    document.querySelector("#account-avatar").textContent = user.full_name.split(/\s+/).slice(0, 2).map(part => [...part][0]).join("").toUpperCase();
-    addCycleLink(user.track);
-    const today = localDay();
-    for (const input of document.querySelectorAll("input[type=date]")) input.max = today;
-    symptomDay.value = today;
-    notice(pageNotice);
-    document.querySelector("#cycle-content").hidden = false;
-    await Promise.all([loadCycles(), loadDay(), loadHeatmap()]);
+function markerSummary(entry) {
+  return [
+    entry.sleep != null && `${Number(entry.sleep.toFixed(1))} h sleep`,
+    entry.stress != null && `Stress ${entry.stress}/5`,
+    entry.steps != null && `${new Intl.NumberFormat('en-IN').format(entry.steps)} steps`,
+    entry.water != null && `${entry.water} L water`
+  ].filter(Boolean);
+}
+
+export function mountCycle(root, { entries = [], sample = false, onLog, onView } = {}) {
+  const page = document.createElement('div');
+  page.className = 'cycle-page';
+  root.replaceChildren(page);
+  const today = todayKey();
+  const records = entries.filter(entry => parseDate(entry.date)).sort((a, b) => b.date.localeCompare(a.date));
+  const entryByDate = new Map(records.map(entry => [entry.date, entry]));
+  const periods = recordedPeriods(records, today);
+  let selected = today;
+  let visible = parseDate(selected);
+
+  function calendar() {
+    const monthStart = new Date(Date.UTC(visible.getUTCFullYear(), visible.getUTCMonth(), 1));
+    const monthEnd = new Date(Date.UTC(visible.getUTCFullYear(), visible.getUTCMonth() + 1, 0));
+    const leading = (monthStart.getUTCDay() + 6) % 7;
+    const count = Math.ceil((leading + monthEnd.getUTCDate()) / 7) * 7;
+    const dates = Array.from({ length: count }, (_, index) => {
+      const day = index - leading + 1;
+      if (day <= 0 || day > monthEnd.getUTCDate()) return '<span class="cycle-cell-blank"></span>';
+      const date = addDays(monthStart, day - 1);
+      const key = dateKey(date);
+      const entry = entryByDate.has(key);
+      const period = periods.has(key);
+      const classes = ['cycle-day', entry && 'cycle-day--logged', period && 'cycle-day--period', key === today && 'cycle-day--today'].filter(Boolean).join(' ');
+      const label = [dayFormatter.format(date), period && 'Period recorded', entry && 'Check-in logged'].filter(Boolean).join(', ');
+      return `<button type="button" class="${classes}" data-cycle-date="${key}" aria-label="${label}" aria-pressed="${key === selected}" ${key === today ? 'aria-current="date"' : ''}>
+        <span>${day}</span><span class="cycle-day-dot" aria-hidden="true"></span>
+      </button>`;
+    }).join('');
+
+    return `<section class="cycle-card cycle-calendar" aria-labelledby="cycle-month">
+      <header class="cycle-card-header">
+        <h2 id="cycle-month" aria-live="polite">${monthFormatter.format(visible)}</h2>
+        <div class="cycle-calendar-controls">
+          <button type="button" class="cycle-icon-button" aria-label="Previous month" data-cycle-month="-1">${icon('left', 16)}</button>
+          <button type="button" class="cycle-icon-button" aria-label="Next month" data-cycle-month="1">${icon('right', 16)}</button>
+        </div>
+      </header>
+      <div class="cycle-grid">
+        ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => `<span class="cycle-weekday">${day}</span>`).join('')}
+        ${dates}
+      </div>
+      <div class="cycle-legend">
+        <span><i class="cycle-legend-period"></i> Period recorded</span>
+        <span><i class="cycle-legend-log"></i> Check-in</span>
+        <button type="button" class="cycle-today-link" data-cycle-today>Today</button>
+      </div>
+    </section>`;
   }
-} catch (error) {
-  // pageError sits inside the content, which is still hidden if the account check failed.
-  handleError(error, document.querySelector("#cycle-content").hidden ? pageNotice : pageError);
+
+  function details() {
+    const entry = entryByDate.get(selected);
+    const markers = entry ? markerSummary(entry) : [];
+    const symptoms = entry ? symptomsFor(entry) : [];
+    const recordedDay = periods.get(selected);
+    const selectedDate = parseDate(selected);
+    const canLog = selected <= today;
+    const body = entry ? `
+      ${symptoms.length ? `<h3>Symptoms logged</h3><div class="cycle-tags">${symptoms.map(symptom => `<span>${symptom}</span>`).join('')}</div>` : '<p class="cycle-muted">No symptoms logged on this check-in.</p>'}
+      ${markers.length ? `<h3>Daily markers</h3><ul class="cycle-marker-list">${markers.map(marker => `<li>${escapeHtml(marker)}</li>`).join('')}</ul>` : ''}
+      ${entry.notes ? `<h3>Notes</h3><p class="cycle-note">${escapeHtml(entry.notes)}</p>` : ''}
+      ${!sample ? `<button type="button" class="cycle-secondary-button" data-cycle-view="${selected}">${icon('edit', 16)} Edit check-in</button>` : ''}
+    ` : `
+      <p class="cycle-muted">${canLog ? 'No check-in for this day yet.' : 'You can log a check-in when this day arrives.'}</p>
+      ${canLog ? `<button type="button" class="cycle-secondary-button" data-cycle-add="${selected}">${icon('plus', 17)} Add check-in</button>` : ''}
+    `;
+
+    return `<section class="cycle-card cycle-detail" aria-labelledby="cycle-selected-title">
+      <div class="cycle-detail-icon">${icon('calendar')}</div>
+      <h2 id="cycle-selected-title">${selected === today ? 'Today' : shortFormatter.format(selectedDate)}</h2>
+      <p class="cycle-selected-date">${dayFormatter.format(selectedDate)}</p>
+      ${recordedDay ? `<div class="cycle-period-callout">${icon('drop', 15)} ${recordedDay === 1 ? 'Period start recorded' : `Recorded period · Day ${recordedDay}`}</div>` : ''}
+      <div class="cycle-detail-body" aria-live="polite">${body}</div>
+    </section>`;
+  }
+
+  function history() {
+    const content = records.length ? records.map(entry => {
+      const symptoms = symptomsFor(entry);
+      const markers = markerSummary(entry);
+      const date = parseDate(entry.date);
+      const line = [...symptoms, ...markers].slice(0, 4).join(' · ') || 'Check-in saved';
+      return `<button class="cycle-history-row" type="button" data-cycle-history="${entry.date}">
+        <span class="cycle-row-icon">${icon('journal', 17)}</span>
+        <span class="cycle-row-text"><strong>${dayFormatter.format(date)}</strong><span>${escapeHtml(line)}</span></span>
+        ${icon('right', 18)}
+      </button>`;
+    }).join('') : `<div class="cycle-empty-history"><span class="cycle-row-icon">${icon('journal', 19)}</span><div><strong>Your check-ins will appear here</strong><p>Add your first entry to start building a record.</p></div></div>`;
+    return `<section class="cycle-card cycle-history" aria-labelledby="cycle-history-title">
+      <div class="cycle-card-header"><h2 id="cycle-history-title">Check-in history</h2>${records.length ? `<span class="cycle-record-count">${records.length} ${records.length === 1 ? 'entry' : 'entries'}</span>` : ''}</div>
+      <div class="cycle-history-rows">${content}</div>
+    </section>`;
+  }
+
+  function render(focusSelector) {
+    page.innerHTML = `      <header class="cycle-page-header">
+        <div><h1>Cycle journal</h1><p>See your recorded periods, symptoms and daily check-ins.</p></div>
+        <button type="button" class="cycle-primary-button" data-cycle-log>${icon('plus', 18)} Log a check-in</button>
+      </header>
+      ${sample ? '<div class="cycle-sample-notice"><span></span> You’re viewing example data. Add a check-in to start your own journal.</div>' : ''}
+      <div class="cycle-layout">${calendar()}${details()}</div>
+      ${history()}`;
+    if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: true });
+  }
+
+  function select(date, focusSelector) {
+    selected = date;
+    visible = parseDate(date);
+    render(focusSelector);
+  }
+
+  function moveMonth(offset) {
+    const nextMonth = new Date(Date.UTC(visible.getUTCFullYear(), visible.getUTCMonth() + offset, 1));
+    const todayDate = parseDate(today);
+    const isCurrentMonth = nextMonth.getUTCFullYear() === todayDate.getUTCFullYear()
+      && nextMonth.getUTCMonth() === todayDate.getUTCMonth();
+    select(isCurrentMonth ? today : dateKey(nextMonth), `[data-cycle-month="${offset}"]`);
+  }
+
+  page.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.cycleDate) {
+      select(button.dataset.cycleDate, `[data-cycle-date="${button.dataset.cycleDate}"]`);
+    } else if (button.dataset.cycleMonth) {
+      moveMonth(Number(button.dataset.cycleMonth));
+    } else if ('cycleToday' in button.dataset) {
+      select(today, '[data-cycle-today]');
+    } else if ('cycleLog' in button.dataset) {
+      onLog?.('cycle', today);
+    } else if (button.dataset.cycleAdd) {
+      onLog?.('cycle', button.dataset.cycleAdd);
+    } else if (button.dataset.cycleView) {
+      onView?.(entryByDate.get(button.dataset.cycleView));
+    } else if (button.dataset.cycleHistory) {
+      const date = button.dataset.cycleHistory;
+      select(date, `[data-cycle-date="${date}"]`);
+      root.querySelector('.cycle-layout')?.scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  page.addEventListener('keydown', event => {
+    const date = event.target.dataset?.cycleDate;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (!date || !step) return;
+    event.preventDefault();
+    const next = dateKey(addDays(parseDate(date), step));
+    select(next, `[data-cycle-date="${next}"]`);
+  });
+
+  render();
 }

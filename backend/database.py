@@ -128,6 +128,16 @@ CREATE TABLE IF NOT EXISTS chat_history (
 );
 
 CREATE INDEX IF NOT EXISTS chat_history_user ON chat_history(user_id, id);
+
+-- One check-in per user and day from the PMOS-SAKHI app (sleep, stress, cycle dates, symptoms and so on).
+-- The payload is validated by models.WellnessEntry before it is written.
+CREATE TABLE IF NOT EXISTS wellness_entries (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day TEXT NOT NULL CHECK (day IS date(day)),
+    payload TEXT NOT NULL CHECK (json_valid(payload) AND json_extract(payload, '$.date') = day),
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, day)
+);
 """
 
 

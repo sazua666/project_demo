@@ -32,11 +32,14 @@ from backend.database import DATABASE  # noqa: E402
 from scripts.seed_demo import DEMO_EMAILS, PASSWORD  # noqa: E402
 
 PMOS_EMAIL, GENERAL_EMAIL = DEMO_EMAILS
-FOOTER = "Self-management support, not medical advice."
-PUBLIC_PAGES = ("/", "/index.html", "/login.html")
-APP_PAGES = ("/dashboard.html", "/log.html", "/trends.html", "/plans.html", "/chat.html", "/cycle.html")
-SIGNUP_PAGES = ("/track.html", "/onboarding.html")
-OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout")}
+APP_NAME = "PMOS-SAKHI"
+PUBLIC_PAGES = ("/", "/index.html")
+# Addresses of the earlier multi-page build, which now open a section of the app.
+OLD_PAGES = {"/login.html": "privacy", "/track.html": "privacy", "/onboarding.html": "privacy",
+             "/dashboard.html": "dashboard", "/log.html": "food", "/plans.html": "food",
+             "/trends.html": "trends", "/chat.html": "chat", "/cycle.html": "cycle"}
+OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
+                  ("GET", "/api/session")}
 PMOS_ONLY = ("/api/cycles", "/api/symptoms", "/api/cycle-insights")
 
 
@@ -103,9 +106,10 @@ class Checker:
 def signed_out(check: Checker, spec: dict):
     client, today = check.client(), date.today().isoformat()
     for path in PUBLIC_PAGES:
-        check.check("anon", client, "GET", path, contains=FOOTER)
-    for path in (*SIGNUP_PAGES, *APP_PAGES):
-        check.check("anon", client, "GET", path, goes_to="/login.html")
+        check.check("anon", client, "GET", path, contains=APP_NAME)
+    for path, section in OLD_PAGES.items():
+        check.check("anon", client, "GET", path, goes_to=f"/#{section}")
+    check.check("anon", client, "GET", "/api/session", contains='"authenticated":false')
     for asset in sorted((ROOT / "frontend" / "assets").iterdir()):
         if asset.is_file() and not asset.name.startswith("."):
             check.check("anon", client, "GET", f"/assets/{asset.name}")
@@ -125,15 +129,16 @@ def sign_in(check: Checker, who: str, email: str):
     client = check.client()
     check.check(who, client, "POST", "/api/auth/login", data={"email": email, "password": PASSWORD},
                 contains="/dashboard.html")
-    check.check(who, client, "GET", "/login.html", goes_to="/dashboard.html")
-    for path in SIGNUP_PAGES:
-        check.check(who, client, "GET", path, goes_to="/dashboard.html")
+    check.check(who, client, "GET", "/api/session", contains=email)
+    check.check(who, client, "GET", "/", contains=APP_NAME)
     return client
 
 
 def shared_endpoints(check: Checker, who: str, client, email: str):
     today = date.today().isoformat()
     check.check(who, client, "GET", "/api/me", contains=email)
+    check.check(who, client, "GET", "/api/entries", contains=f'"date":"{today}"')
+    check.check(who, client, "PUT", f"/api/entries/{today}", data={"date": today, "sleep": 7.5, "stress": 2, "water": 1.75})
     check.check(who, client, "PUT", f"/api/check-ins/{today}", data={"water_glasses": 3, "habits": ["pause"]})
     check.check(who, client, "GET", f"/api/check-ins?end_date={today}", contains="entries")
     found = check.check(who, client, "GET", "/api/foods?q=dal", contains="per_100g")
@@ -160,8 +165,6 @@ def shared_endpoints(check: Checker, who: str, client, email: str):
 def pmos_user(check: Checker):
     who, today = "pmos", date.today().isoformat()
     client = sign_in(check, who, PMOS_EMAIL)
-    for path in APP_PAGES:
-        check.check(who, client, "GET", path, contains=FOOTER)
     shared_endpoints(check, who, client, PMOS_EMAIL)
     check.check(who, client, "GET", "/api/cycles", contains="periods")
     period = check.check(who, client, "POST", "/api/cycles", expect=201, data={
@@ -180,11 +183,6 @@ def pmos_user(check: Checker):
 def general_user(check: Checker, spec: dict):
     who, today = "general", date.today().isoformat()
     client = sign_in(check, who, GENERAL_EMAIL)
-    for path in APP_PAGES:
-        if path == "/cycle.html":
-            check.check(who, client, "GET", path, goes_to="/dashboard.html")
-        else:
-            check.check(who, client, "GET", path, contains=FOOTER)
     shared_endpoints(check, who, client, GENERAL_EMAIL)
     for path, operations in spec["paths"].items():
         if path.startswith(PMOS_ONLY):
@@ -194,20 +192,22 @@ def general_user(check: Checker, spec: dict):
 
 
 def new_account(check: Checker):
-    """Sign up, finish a profile and delete it, in the temporary copy only."""
-    who, client = "new", check.client()
+    """Sign up from the app, use check-ins and chat, finish a profile and delete it, in the temporary copy only."""
+    who, client, today = "new", check.client(), date.today().isoformat()
     check.check(who, client, "POST", "/api/auth/register", expect=201, data={
         "full_name": "Demo Check", "email": f"check-{uuid4().hex[:12]}@example.test",
         "phone": "9876543210", "password": PASSWORD, "consent": True,
     })
-    check.check(who, client, "GET", "/track.html", contains=FOOTER)
+    check.check(who, client, "PUT", f"/api/entries/{today}", data={"date": today, "sleep": 6.5, "symptoms": ["cramps"]})
+    check.check(who, client, "POST", "/api/entries/import", data={"entries": [{"date": today, "sleep": 9}]}, contains='"sleep":6.5')
+    check.check(who, client, "POST", "/api/chat", data={"message": "How much did I sleep?"}, contains="6.5 hours")
+    check.check(who, client, "DELETE", "/api/entries", expect=204)
+    check.check(who, client, "GET", "/api/entries", contains='"entries":[]')
     check.check(who, client, "PUT", "/api/track", data={"track": "general"})
-    check.check(who, client, "GET", "/onboarding.html", contains=FOOTER)
     check.check(who, client, "PUT", "/api/profile", data={
         "track": "general", "date_of_birth": "1995-06-15", "height_cm": 165, "gender": "female", "diet": "veg",
         "allergies": "", "food_preferences": [], "activity": "moderate", "goal": "maintain",
     })
-    check.check(who, client, "GET", "/dashboard.html", contains=FOOTER)
     check.check(who, client, "DELETE", "/api/profile", expect=204)
     check.check(who, client, "GET", "/api/me", expect=401)
 
