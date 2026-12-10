@@ -1,12 +1,12 @@
-# PMOS Wellness Companion
+# PMOS-SAKHI
 
-A self-management wellness app, PCOS/PMOS-first and usable by anyone. It is a BCA final-year prototype, not a medical product: it does not diagnose, name medicines or predict periods.
+A cycle and wellness self-management app, PCOS/PMOS-first and usable by anyone. It is a BCA final-year prototype, not a medical product: it does not diagnose, name medicines or predict periods.
 
-There are two tracks, chosen after sign-up: **PMOS** and **General wellness**. The frontend is plain HTML, CSS and JavaScript, served by FastAPI. Data is saved in SQLite. The app runs offline and loads nothing from other hosts.
+The interface is one page with a sidebar: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends** and **Ask Sakhi** under *Workspace*, and **Evidence library** and **Data & privacy** under *Resources*. Check-ins can stay in the browser or sync to an account on the server. The frontend is plain HTML, CSS and JavaScript, served by FastAPI. Data is saved in SQLite. The app runs offline and loads nothing from other hosts.
 
 ## Run it
 
-You need Python 3.11 or newer (tested on 3.14 only) and SQLite 3.38 or newer, which Python's installer normally includes. Open a terminal in the project folder. Installing needs an internet connection once.
+You need Python 3.11 or newer (tested on 3.12 and 3.14) and SQLite 3.38 or newer, which Python's installer normally includes. Open a terminal in the project folder. Installing needs an internet connection once.
 
 **Windows (PowerShell)**
 
@@ -28,44 +28,49 @@ python3 -m venv .venv
 
 Open <http://127.0.0.1:8000>. Add `--reload` to the last command while changing code. The database `data/pmos.sqlite3` is created on first use.
 
-## Demo accounts
+## Seeded accounts
 
-`scripts/seed_demo.py` creates two accounts with 30 days of made-up data ending today.
+`scripts/seed_demo.py` creates 32 accounts with 30 days of made-up data ending today. All of them use the password `Demo-pass-123!`.
 
-| Email | Password | Profile |
-| --- | --- | --- |
-| `demo.pmos@example.test` | `Demo-pass-123!` | PMOS track, vegetarian, peanut allergy |
-| `demo.general@example.test` | `Demo-pass-123!` | General wellness, fat loss, non-vegetarian |
+| Email | Profile |
+| --- | --- |
+| `demo.pmos@example.test` | PMOS track, vegetarian, peanut allergy, six irregular periods |
+| `demo.general@example.test` | General wellness, fat loss, non-vegetarian |
+| The 30 emails in `database/pmos_users_synthetic.csv` | PMOS track, one per row, e.g. `diya.nair@example.test` |
 
-- Add `--reset` to recreate both so the data ends today again.
+Each account gets app check-ins, daily metrics, meals chosen from `database/foods_demo.csv` (respecting diet and listed allergies), exercise and, on the PMOS track, periods and daily symptom scores.
+
+- **The dataset accounts** take their profile, last period, usual cycle length, symptoms, sleep and fatigue from their CSV row. The CSV is treated as a snapshot taken on 2026-12-10: its dates move forward by the days since then, so the data always ends on the day you seed.
+- Add `--reset` to recreate them all so the data ends today again.
 - The script refuses to touch the default database if it holds other accounts, unless you pass `--force`.
 - All of this data is synthetic. The app's pages do not label it.
 - These passwords are public. Do not seed a database that other people can reach.
 
 For a guided walk-through, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
-## What each page does
+## What each section does
 
-Every page ends with: "Self-management support, not medical advice. If something worries you, talk to a doctor."
+Each section is a `#hash` of the one page at `/`. Old addresses such as `/dashboard.html` or `/chat.html` redirect to their section.
 
-| Page | What it does |
+| Section | What it does |
 | --- | --- |
-| Landing (`/`) | Introduces the app |
-| Log in (`login.html`) | Sign in, or create an account with consent |
-| Choose track (`track.html`) | PMOS or General wellness. Can be changed until the profile is saved |
-| Set up (`onboarding.html`) | Four steps: about you, food, health or goal, review |
-| Overview (`dashboard.html`) | Daily check-in (mood, habits, water, sleep, weight, fatigue), the last 7 days, patterns in your logs, and your profile with download and delete |
-| Food log (`log.html`) | Search 36 Indian foods that fit your diet, log them by grams, see warnings for listed allergies and day totals. Also logs exercise |
-| Trends (`trends.html`) | 28 days of weight, sleep, weekly exercise, daily energy and macro split. Days with nothing logged are left as gaps |
-| Plans (`plans.html`) | A week of meals and exercise from fixed rules, with the reasons shown. Needs a logged weight |
-| Chat (`chat.html`) | Keyword-based answers. No AI model is called |
-| Cycle (`cycle.html`, PMOS only) | Period dates, flow and symptom scores; cycle lengths and a 28-day symptom grid. Flags patterns worth discussing with a doctor and never predicts a period |
+| Overview (`#dashboard`) | Today's snapshot (sleep, stress, water, steps), a 7- or 14-day trend chart, cycle day at a glance and the latest guidance |
+| Cycle tracker (`#cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. Never predicts a period |
+| Daily check-in (`#check-in`) | Three optional steps: daily wellbeing, cycle and symptoms, movement and food. A panel for symptoms that need medical care is always available |
+| Your insights (`#insights`) | Care level (emergency, same day, book a clinician visit, routine), what prompted it, cycle interval and BMI, everyday next steps and a downloadable clinician visit summary |
+| Food guide (`#food`) | Indian meal ideas that follow the diet and food preferences in the check-in |
+| Trends (`#trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
+| Ask Sakhi (`#chat`) | The offline chatbot. Needs a signed-in account |
+| Evidence library (`#evidence`) | The guidelines and research each rule cites |
+| Data & privacy (`#privacy`) | Sign in or create an account for server sync, download and import logs as JSON, switch to the sample dashboard, delete personal logs |
 
-**Patterns in your logs** compare sleep with fatigue and mood, and set water, exercise, protein and fibre beside targets. They need at least 14 logged days in the last 28, and each states how much data it rests on.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. **Use this browser only** signs out. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat), but keeps the account.
 
-**Chat** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days or from the draft notes in [knowledge_base/](knowledge_base/).
+**Guidance and cautions** come from fixed rules in `frontend/assets/guidance.js`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 
-The rules behind the numbers: [plans](docs/plan_rules.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
+**Ask Sakhi** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
+
+The rules behind the older API features: [plans](docs/plan_rules.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
 
 ## Checks
 
@@ -81,23 +86,24 @@ Run these with the virtual environment's Python (`.venv/bin/python`, or `.\.venv
 
 ```text
 backend/
-  main.py            app setup, account, profile and check-in routes, page routes
+  main.py            app setup, account, profile and check-in routes, the app page
   deps.py            sessions, sign-in checks, same-origin check, rate limit
   models.py          request validation
   database.py        schema and connections
-  routers/           API routes for each feature
-  services/          rules and calculations (plans, insights, cycle, chat, trends)
+  routers/           API routes for each feature (entries.py: session status and app check-ins)
+  services/          rules and calculations (plans, insights, cycle, chat, trends, entries)
   repos/             SQL, one module per feature
-database/            demo food data (CSV) and its loader
-frontend/            one HTML page per screen
-  assets/            stylesheets, one JavaScript module per page, icons
+database/            demo food data and synthetic users (CSV) and the food loader
+frontend/
+  index.html         the one app page
+  assets/            app.js (shell and routing), one module per section, stylesheets, fonts, images
 knowledge_base/      draft notes the chat answers from
-scripts/             demo seed, demo check, chat scorer
+scripts/             seed, demo check, chat scorer
 tests/               test suite and chat evaluation cases
 docs/                rules, ER diagram, demo script
 ```
 
-Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in your logs).
+Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in the insights API). The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/assets/`.
 
 ## Settings and security
 
@@ -121,15 +127,16 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 
 **Accounts and data**
 
-- The sign-up consent text mentions account details, onboarding answers and check-ins, but not the food, exercise, period, symptom and chat logs.
-- A saved profile cannot be edited. There is no password change, password recovery or email verification.
+- Profiles cannot be completed or edited from the app: accounts created there have no profile, so the energy split in Trends stays hidden for them. The older profile, plan, food-log and cycle APIs still work and are tested.
+- There is no password change, password recovery or email verification.
+- Browser-only check-ins are not encrypted and can be lost when site data is cleared.
 - Everything is stored unencrypted in one SQLite file.
 
 **Testing and deployment**
 
 - Built for a local demo. It has not been deployed or load-tested.
-- Tested on macOS with Python 3.14. Not run on Windows or Linux.
-- Browser checks used automated Chromium and WebKit. Not checked: Firefox, real Safari, phones, screen readers or a printer.
+- Tested on macOS with Python 3.14 and on Windows 11 with Python 3.12. Not run on Linux.
+- The PMOS-SAKHI interface was checked in headless Chrome at desktop and phone widths. Not checked: Firefox, Safari, real phones, screen readers or a printer.
 - Some "today" checks use the server's date, so a server in another time zone could disagree with the browser.
 
 ## SQLite now, MySQL later

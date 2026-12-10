@@ -41,12 +41,11 @@ class PlanApiTests(ServerTestCase):
         self.assertEqual([plan["meals"][0]["date"], plan["exercise"]["days"][6]["date"]], [WEEK, "2026-12-13"])
         self.assertNotEqual(self.plan(owner, f"week_start={WEEK}&variant=1")[1]["meals"], plan["meals"])
 
-    def test_page_is_guarded_like_the_dashboard(self):
+    def test_old_page_address_opens_the_food_guide(self):
         anonymous, _ = self.client()
-        unfinished, _ = self.register("unfinished@example.test", complete=False)
         owner, _ = self.register("owner@example.test")
-        for client, expected in ((anonymous, "/login.html"), (unfinished, "/track.html"), (owner, "/plans.html")):
-            self.assertTrue(self.request(client, "/plans.html")[3].endswith(expected), expected)
+        for client in (anonymous, owner):
+            self.assertTrue(self.request(client, "/plans.html")[3].endswith("/#food"))
 
     def test_access_and_limits(self):
         anonymous, _ = self.client()

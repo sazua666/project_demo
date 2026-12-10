@@ -166,6 +166,90 @@ class ChatMessage(Payload):
         return value
 
 
+EntrySymptom = Literal[
+    "spotting", "cramps", "painful-periods", "breast-tenderness", "acne", "bloating", "headache",
+    "fatigue", "mood-changes", "oily-skin", "dry-skin", "oily-hair", "dry-hair", "hair-fall", "hirsutism",
+]
+HairArea = Literal["face", "chin", "lower-belly", "chest", "back", "other"]
+RedFlag = Literal[
+    "heavy-bleeding", "heavy-bleeding-with-symptoms", "fainting", "severe-pelvic-pain",
+    "fever-pelvic-pain", "possible-pregnancy-with-pain-or-bleeding", "rapid-hair-growth",
+]
+FoodPreference = Literal[
+    "high-protein", "quick-meals", "budget-friendly", "north-indian", "south-indian", "dairy-free", "gluten-free",
+]
+EARLIEST_ENTRY = date(2000, 1, 1)
+MAX_IMPORT_ENTRIES = 500
+
+
+def unique(values: list) -> list:
+    return list(dict.fromkeys(values))
+
+
+class WellnessEntry(Payload):
+    """One day's check-in from the app. Every answer is optional; the same rules as the browser's import check."""
+
+    date: date
+    age: int | None = Field(default=None, ge=8, le=120, strict=True)
+    stress: int | None = Field(default=None, ge=1, le=5, strict=True)
+    sleep: float | None = Field(default=None, ge=0, le=24, strict=True, allow_inf_nan=False)
+    sleepQuality: Literal["poor", "fair", "good", "great"] | None = None
+    water: float | None = Field(default=None, ge=0, le=15, strict=True, allow_inf_nan=False)
+    steps: int | None = Field(default=None, ge=0, le=150000, strict=True)
+    activity: Literal["low", "moderate", "high"] | None = None
+    exerciseType: str = Field(default="", max_length=80)
+    exerciseMinutes: int | None = Field(default=None, ge=0, le=1440, strict=True)
+    weight: float | None = Field(default=None, ge=15, le=500, strict=True, allow_inf_nan=False)
+    height: float | None = Field(default=None, ge=70, le=265, strict=True, allow_inf_nan=False)
+    cycleRegularity: Literal["regular", "irregular", "unsure"] | None = None
+    periodDate: date | None = None
+    previousPeriodDate: date | None = None
+    periodLength: int | None = Field(default=None, ge=1, le=90, strict=True)
+    symptoms: list[EntrySymptom] = Field(default_factory=list, max_length=15)
+    hairAreas: list[HairArea] = Field(default_factory=list, max_length=6)
+    redFlags: list[RedFlag] = Field(default_factory=list, max_length=7)
+    pregnancy: Literal["yes", "no", "unsure"] | None = None
+    diet: Literal["vegetarian", "vegan", "eggetarian", "non-vegetarian"] | None = None
+    foodPreferences: list[FoodPreference] = Field(default_factory=list, max_length=7)
+    notes: str = Field(default="", max_length=600)
+
+    @field_validator("symptoms", "hairAreas", "redFlags", "foodPreferences")
+    @classmethod
+    def no_repeats(cls, value):
+        return unique(value)
+
+    @field_validator("exerciseType", "notes")
+    @classmethod
+    def trim(cls, value: str) -> str:
+        return value.strip()
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        # One day of leeway: the browser's "today" can be ahead of the server's in another time zone.
+        if not EARLIEST_ENTRY <= self.date <= date.fromordinal(date.today().toordinal() + 1):
+            raise ValueError("The check-in date must be between 2000 and today.")
+        for value, label in ((self.periodDate, "most recent period start"), (self.previousPeriodDate, "previous period start")):
+            if value is not None and not EARLIEST_ENTRY <= value <= self.date:
+                raise ValueError(f"The {label} must be on or before the check-in date.")
+        if self.periodDate and self.previousPeriodDate and self.previousPeriodDate >= self.periodDate:
+            raise ValueError("The previous period start must come before the most recent period start.")
+        return self
+
+    def stored(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class EntryImport(Payload):
+    entries: list[WellnessEntry] = Field(max_length=MAX_IMPORT_ENTRIES)
+
+    @model_validator(mode="after")
+    def one_per_day(self):
+        days = [entry.date for entry in self.entries]
+        if len(days) != len(set(days)):
+            raise ValueError("Keep one check-in per date and try again.")
+        return self
+
+
 class Profile(Payload):
     date_of_birth: date
     height_cm: float = Field(ge=50, le=275)

@@ -14,12 +14,12 @@ from fastapi.staticfiles import StaticFiles
 
 from .database import ROOT, connection, init_database
 from .deps import (
-    COOKIE, PASSWORDS, SECURE_COOKIE, current_user, destination, limit_auth,
+    COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
 from .models import DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
 from .repos import checkins
-from .routers import chat, cycle, exercise, foods, insights, meals, plans, trends
+from .routers import chat, cycle, entries, exercise, foods, insights, meals, plans, trends
 
 FRONTEND = ROOT / "frontend"
 HASH_SLOTS = BoundedSemaphore(3)
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 
 # The built-in API reference pages load scripts from a CDN, so they are off.
-app = FastAPI(title="PMOS Wellness Companion", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="PMOS-SAKHI", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
 app.include_router(foods.router)
 app.include_router(meals.router)
@@ -43,6 +43,7 @@ app.include_router(plans.router)
 app.include_router(cycle.router)
 app.include_router(insights.router)
 app.include_router(chat.router)
+app.include_router(entries.router)
 
 
 @app.middleware("http")
@@ -67,83 +68,27 @@ async def validation_error(_request: Request, error: RequestValidationError):
     return JSONResponse({"detail": detail}, status_code=422)
 
 
-def page(name: str):
-    return FileResponse(FRONTEND / name)
-
-
-def profile_page(user: sqlite3.Row | None, name: str):
-    """A page that needs a signed-in user with a completed profile."""
-    if user is None:
-        return RedirectResponse("/login.html")
-    if user["answers"] is None:
-        return RedirectResponse("/onboarding.html")
-    return page(name)
+# The app is one page; each screen is a #section of it. Addresses of the earlier multi-page build
+# redirect to the matching section so old bookmarks keep working.
+LEGACY_PAGES = {
+    "dashboard.html": "dashboard", "cycle.html": "cycle", "log.html": "food", "plans.html": "food",
+    "trends.html": "trends", "chat.html": "chat", "login.html": "privacy", "track.html": "privacy",
+    "onboarding.html": "privacy",
+}
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/index.html", include_in_schema=False)
-def landing():
-    return page("index.html")
+def app_page():
+    return FileResponse(FRONTEND / "index.html")
 
 
-@app.get("/login.html", include_in_schema=False)
-def login_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    if user is not None:
-        return RedirectResponse(destination(user["answers"] is not None, user["track"]))
-    return page("login.html")
-
-
-@app.get("/onboarding.html", include_in_schema=False)
-def onboarding_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    if user is None:
-        return RedirectResponse("/login.html")
-    if user["answers"] is not None:
-        return RedirectResponse("/dashboard.html")
-    if user["track"] is None:
-        return RedirectResponse("/track.html")
-    return page("onboarding.html")
-
-
-@app.get("/track.html", include_in_schema=False)
-def track_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    if user is None:
-        return RedirectResponse("/login.html")
-    if user["answers"] is not None:
-        return RedirectResponse("/dashboard.html")
-    return page("track.html")
-
-
-@app.get("/dashboard.html", include_in_schema=False)
-def dashboard_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    return profile_page(user, "dashboard.html")
-
-
-@app.get("/log.html", include_in_schema=False)
-def log_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    return profile_page(user, "log.html")
-
-
-@app.get("/trends.html", include_in_schema=False)
-def trends_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    return profile_page(user, "trends.html")
-
-
-@app.get("/plans.html", include_in_schema=False)
-def plans_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    return profile_page(user, "plans.html")
-
-
-@app.get("/chat.html", include_in_schema=False)
-def chat_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    return profile_page(user, "chat.html")
-
-
-@app.get("/cycle.html", include_in_schema=False)
-def cycle_page(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
-    # Cycle tracking is part of the PMOS track only.
-    if user is not None and user["answers"] is not None and user["track"] != "pmos":
-        return RedirectResponse("/dashboard.html")
-    return profile_page(user, "cycle.html")
+@app.get("/{name}.html", include_in_schema=False)
+def legacy_page(name: str):
+    section = LEGACY_PAGES.get(f"{name}.html")
+    if section is None:
+        raise HTTPException(404, "Page not found.")
+    return RedirectResponse(f"/#{section}")
 
 
 @app.post("/api/auth/register", status_code=201, dependencies=[Depends(same_origin_json)])
