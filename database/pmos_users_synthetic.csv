@@ -1,0 +1,31 @@
+user_id,name,email,age,date_of_birth,gender,height_cm,weight_kg,bmi,diet,allergies,food_preferences,activity,diagnosis,cycle_pattern,last_period,usual_cycle_length_days,symptoms,fatigue_0_to_5,sleep_hours
+S01,Aanya Sharma,aanya.sharma@example.test,30,1996-03-20,female,163,48.9,18.4,veg,,dairy; grains; pulses; vegetables,mostly-seated,not-diagnosed,regular,2026-12-05,28,hair-changes; fatigue,5,7
+S02,Diya Nair,diya.nair@example.test,23,2003-07-28,female,170,66.3,22.9,eggetarian,,eggs; vegetables,light,diagnosed,irregular,2026-12-04,19,acne; fatigue,3,7
+S03,Ishita Banerjee,ishita.banerjee@example.test,28,1998-01-05,female,165,64.1,23.5,non-veg,,pulses; vegetables,mostly-seated,diagnosed,regular,2026-11-29,33,,1,8
+S04,Kavya Reddy,kavya.reddy@example.test,31,1995-07-13,female,163,77.1,29.0,veg,,dairy; grains,light,not-diagnosed,prefer-not-to-say,,,acne; hair-changes; fatigue,4,5
+S05,Meera Iyer,meera.iyer@example.test,22,2004-01-19,female,165,51.0,18.7,veg,,dairy; vegetables,moderate,diagnosed,irregular,2026-10-15,19,cramps; mood-changes,1,8.5
+S06,Priya Verma,priya.verma@example.test,22,2004-02-28,female,162,69.5,26.5,non-veg,,dairy; eggs; vegetables,moderate,diagnosed,prefer-not-to-say,,,bloating,1,8.5
+S07,Sneha Patil,sneha.patil@example.test,41,1985-03-17,female,154,92.6,39.0,veg,Milk,dairy; grains; pulses; vegetables,moderate,suspected,irregular,2026-10-22,19,hair-changes; cramps; fatigue; mood-changes; bloating,3,6.5
+S08,Ananya Das,ananya.das@example.test,26,2000-07-24,female,154,71.4,30.1,veg,"Peanuts, milk",grains; pulses; vegetables,very-active,diagnosed,irregular,2026-11-09,37,cramps; bloating,1,5.5
+S09,Ritika Chawla,ritika.chawla@example.test,26,2000-02-08,non-binary,154,62.5,26.4,non-veg,Wheat,dairy; eggs; grains; pulses,light,suspected,irregular,2026-11-09,20,fatigue,3,8
+S10,Pooja Menon,pooja.menon@example.test,39,1987-06-03,female,162,65.7,25.0,non-veg,,meat; pulses,light,suspected,irregular,2026-12-08,17,fatigue; mood-changes; bloating,4,6
+S11,Neha Joshi,neha.joshi@example.test,36,1990-09-05,female,148,85.2,38.9,veg,Fish,dairy; grains; pulses; vegetables,light,prefer-not-to-say,unsure,,,hair-changes,0,7
+S12,Shreya Ghosh,shreya.ghosh@example.test,25,2001-05-17,female,172,74.7,25.3,veg,Egg,dairy; grains; pulses; vegetables,very-active,diagnosed,absent,2026-07-02,,fatigue; mood-changes; bloating,3,6
+S13,Tanvi Kulkarni,tanvi.kulkarni@example.test,35,1991-09-01,female,172,55.0,18.6,non-veg,Peanuts,eggs; vegetables,light,suspected,unsure,,,acne; hair-changes; cramps; fatigue; mood-changes; bloating,5,5.5
+S14,Aditi Rao,aditi.rao@example.test,36,1990-01-08,female,156,48.1,19.8,veg,,grains; vegetables,light,suspected,irregular,2026-12-08,64,cramps; fatigue; bloating,5,6.5
+S15,Sana Sheikh,sana.sheikh@example.test,41,1985-09-09,female,174,67.9,22.4,veg,,grains; vegetables,moderate,not-diagnosed,absent,2026-05-23,,acne; hair-changes; fatigue; bloating,3,7
+S16,Nisha Pillai,nisha.pillai@example.test,22,2004-03-23,female,152,58.4,25.3,eggetarian,,dairy; eggs; vegetables,very-active,diagnosed,absent,2026-08-02,,hair-changes; mood-changes; bloating,2,8
+S17,Riya Kapoor,riya.kapoor@example.test,35,1991-07-11,female,154,63.5,26.8,non-veg,Soy,dairy; grains; meat,very-active,suspected,regular,2026-11-16,25,acne; fatigue; bloating,4,7
+S18,Divya Hegde,divya.hegde@example.test,35,1991-02-04,female,151,50.1,22.0,veg,,pulses; vegetables,moderate,diagnosed,irregular,2026-10-22,38,hair-changes; cramps; fatigue; bloating,4,5.5
+S19,Farah Khan,farah.khan@example.test,27,1999-01-26,female,161,89.9,34.7,veg,,dairy; grains; pulses; vegetables,mostly-seated,suspected,regular,2026-12-09,28,acne; cramps; fatigue; mood-changes,4,8
+S20,Gauri Deshpande,gauri.deshpande@example.test,27,1999-10-05,female,164,80.8,30.0,veg,,dairy; pulses,light,suspected,absent,2026-08-09,,hair-changes,1,7
+S21,Harpreet Kaur,harpreet.kaur@example.test,35,1991-04-10,female,164,78.9,29.3,non-veg,,dairy; grains,mostly-seated,diagnosed,regular,2026-11-28,28,acne; hair-changes; mood-changes,2,8.5
+S22,Kiran Bhat,kiran.bhat@example.test,26,2000-08-04,non-binary,169,70.3,24.6,non-veg,Peanuts,eggs; grains,light,diagnosed,irregular,2026-11-26,55,fatigue,4,5
+S23,Lavanya Subramanian,lavanya.subramanian@example.test,23,2003-01-03,female,161,54.0,20.8,eggetarian,,dairy; eggs; grains; vegetables,light,diagnosed,irregular,2026-11-21,68,hair-changes; cramps,1,5
+S24,Mansi Agarwal,mansi.agarwal@example.test,27,1999-06-11,female,155,47.7,19.9,eggetarian,,dairy; eggs; vegetables,very-active,suspected,regular,2026-12-03,28,acne; fatigue,4,6.5
+S25,Nandini Mukherjee,nandini.mukherjee@example.test,26,2000-09-25,female,150,58.9,26.2,veg,,dairy; grains; pulses,light,not-diagnosed,irregular,2026-12-07,61,acne; mood-changes,2,6
+S26,Pallavi Shetty,pallavi.shetty@example.test,39,1986-12-26,female,172,62.0,21.0,non-veg,Milk,dairy; eggs; grains; meat,light,diagnosed,irregular,2026-10-31,54,acne; cramps; fatigue; mood-changes; bloating,2,5
+S27,Radhika Bose,radhika.bose@example.test,20,2006-03-21,female,151,64.5,28.3,eggetarian,,dairy; eggs,very-active,diagnosed,regular,2026-11-22,31,acne; cramps; fatigue,2,5.5
+S28,Simran Gill,simran.gill@example.test,40,1986-09-03,female,156,85.7,35.2,non-veg,Peanuts,dairy; meat; pulses; vegetables,very-active,diagnosed,irregular,2026-10-23,19,cramps; bloating,0,6.5
+S29,Swati Mishra,swati.mishra@example.test,21,2005-10-05,female,156,77.9,32.0,eggetarian,,dairy; eggs; pulses,mostly-seated,prefer-not-to-say,irregular,2026-12-09,19,hair-changes; bloating,2,8.5
+S30,Zoya Ansari,zoya.ansari@example.test,27,1998-12-17,female,162,68.8,26.2,eggetarian,,dairy; eggs; grains,mostly-seated,suspected,irregular,2026-12-04,71,hair-changes; cramps; fatigue; mood-changes,3,6.5

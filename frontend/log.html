@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff0f6">
+  <title>Food log | PMOS Wellness Companion</title>
+  <link rel="icon" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <link rel="stylesheet" href="/assets/log.css">
+  <script type="module" src="/assets/log.js"></script>
+</head>
+<body class="workspace dashboard-page">
+  <header class="site-header frame">
+    <a class="brand" href="/">
+      <img src="/assets/brand.svg" alt="" width="40" height="40">
+      <span>PMOS <small>Wellness Companion</small></span>
+    </a>
+    <nav class="app-nav" aria-label="Main">
+      <a href="/dashboard.html">Overview</a>
+      <a href="/log.html" aria-current="page">Food log</a>
+      <a href="/trends.html">Trends</a>
+      <a href="/plans.html">Plans</a>
+      <a href="/chat.html">Chat</a>
+    </nav>
+    <div class="dashboard-account">
+      <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+      <button type="button" class="text-link" data-logout>Log out</button>
+    </div>
+  </header>
+  <main class="dashboard frame">
+    <p id="log-notice" class="notice" role="status">Loading your food log…</p>
+    <div id="log-content" hidden>
+      <div class="dashboard-toolbar">
+        <div>
+          <p class="eyebrow">One meal at a time</p>
+          <h1 class="dashboard-page-title">Food log</h1>
+        </div>
+        <div class="day-picker" role="group" aria-label="Choose a day">
+          <button type="button" class="counter-button" id="previous-day" aria-label="Previous day">‹</button>
+          <label class="field"><span class="sr-only">Day</span><input type="date" id="log-day" min="2000-01-01"></label>
+          <button type="button" class="counter-button" id="next-day" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <p class="log-status" id="log-status" role="status"></p>
+      <div class="notice dashboard-feedback" id="load-error" role="alert" hidden>
+        <p id="load-error-message"></p>
+        <button type="button" class="text-link" id="retry-load">Try again</button>
+      </div>
+
+      <div class="log-grid">
+        <div class="log-main">
+          <section class="wellness-card" aria-labelledby="add-title">
+            <p class="eyebrow">What did you have?</p>
+            <h2 id="add-title">Add food</h2>
+            <div class="search-controls">
+              <label class="field">Meal
+                <select id="meal-type">
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack">Snack</option>
+                </select>
+              </label>
+              <label class="field">Search foods
+                <input type="search" id="food-search" maxlength="60" autocomplete="off" placeholder="For example, dal or roti">
+              </label>
+            </div>
+            <p class="notice" id="add-error" role="alert" hidden></p>
+            <p class="card-description" id="search-status" role="status"></p>
+            <ul class="food-list" id="search-results" aria-label="Search results"></ul>
+          </section>
+
+          <div id="meals" aria-busy="true"></div>
+
+          <section class="wellness-card" aria-labelledby="exercise-title">
+            <header class="wellness-card-head">
+              <div><p class="eyebrow">Move at your pace</p><h2 id="exercise-title" tabindex="-1">Exercise</h2></div>
+              <span class="week-total" id="exercise-total">0 min</span>
+            </header>
+            <form class="exercise-form" id="exercise-form">
+              <label class="field">Activity
+                <select name="activity">
+                  <option value="walking">Walking</option>
+                  <option value="yoga">Yoga</option>
+                  <option value="cycling">Cycling</option>
+                  <option value="running">Running</option>
+                  <option value="strength">Strength</option>
+                  <option value="swimming">Swimming</option>
+                  <option value="dance">Dance</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label class="field">Minutes<input type="number" name="minutes" min="1" max="600" step="1" inputmode="numeric" required></label>
+              <label class="field">Intensity
+                <select name="intensity" aria-describedby="intensity-hint">
+                  <option value="light">Light</option>
+                  <option value="moderate" selected>Moderate</option>
+                  <option value="vigorous">Vigorous</option>
+                </select>
+              </label>
+              <button type="submit" class="button primary compact">Add exercise</button>
+            </form>
+            <p class="card-hint" id="intensity-hint">Moderate: you can talk but not sing. Vigorous: only a few words at a time.</p>
+            <p class="notice" id="exercise-error" role="alert" hidden></p>
+            <ul class="food-list" id="exercise-list"></ul>
+            <p class="card-description" id="exercise-empty"></p>
+          </section>
+        </div>
+
+        <section class="wellness-card totals-card" aria-labelledby="totals-title">
+          <p class="eyebrow" id="totals-day"></p>
+          <h2 id="totals-title">Day totals</h2>
+          <dl class="totals">
+            <div><dt>Energy</dt><dd><strong id="total-kcal">0</strong> kcal</dd></div>
+            <div><dt>Fibre</dt><dd><strong id="total-fibre">0</strong> g</dd></div>
+          </dl>
+          <h3>Where the energy comes from</h3>
+          <svg class="donut" id="donut" viewBox="0 0 120 120" role="img" aria-label="No foods logged yet">
+            <circle class="donut-track" cx="60" cy="60" r="48"/>
+          </svg>
+          <ul class="legend" id="legend"></ul>
+          <p class="card-hint">The ring runs clockwise from the top: carbs, protein, then fat.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-footer">Self-management support, not medical advice. If something worries you, talk to a doctor.</footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+.plan-disclaimer { margin-top: 1rem; padding: .6rem .8rem; border-left: 4px solid var(--berry); background: var(--powder); color: var(--plum); font-size: .84rem; font-weight: 650; }
+.plan-status { min-height: 1.5rem; margin-top: .5rem; color: var(--berry); font-size: .82rem; font-weight: 650; }
+.weight-card { max-width: 34rem; }
+.weight-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .8rem; margin-top: 1rem; }
+.weight-row .field { flex: 1 1 9rem; }
+.plan-warnings { margin: 0 0 1rem; padding-left: 2rem; }
+.why-card ul { margin: .8rem 0; padding-left: 1.2rem; display: grid; gap: .4rem; font-size: .85rem; }
+.panel-title { margin-bottom: .4rem; color: var(--plum); font: normal 1.8rem/1.1 var(--serif); }
+#exercise-safety { margin-top: .8rem; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; align-items: start; }
+.day-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; }
+.day-card h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; color: var(--plum); font: normal 1.4rem/1.2 var(--serif); }
+.day-card h3 small { color: var(--muted); font: .75rem "Segoe UI", system-ui, sans-serif; }
+.day-card h4 { margin: .4rem 0 0; color: var(--berry); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; }
+.plan-items { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.plan-items li { display: grid; justify-items: start; gap: .15rem; font-size: .84rem; }
+.plan-items li > span:not(.tag) { color: var(--muted); font-size: .78rem; }
+.day-total { display: grid; gap: .15rem; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .82rem; }
+.day-total strong { color: var(--plum); }
+.day-total small { color: var(--muted); }
+
+@media (max-width: 500px) {
+  .weight-row .button { width: 100%; }
+}
+
+@media print {
+  .app-nav, .account-avatar, .text-link, .dashboard-nav, #regenerate, .weight-card, .plan-status { display: none !important; }
+  body.workspace { background: #fff; font-size: 10pt; }
+  .frame { width: 100%; }
+  .dashboard-page .dashboard { padding: 0; }
+  .site-header { min-height: 0; }
+  /* Print both tabs, whichever one is showing. */
+  #meals-panel[hidden], #exercise-panel[hidden] { display: block !important; }
+  #exercise-panel { margin-top: 1.5rem; break-before: page; }
+  .wellness-card { box-shadow: none; animation: none; }
+  .day-card, .why-card { break-inside: avoid; }
+  /* Compact enough for the week to fit on a few sheets. */
+  .plan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .5rem; }
+  .why-card ul { margin: .4rem 0; gap: .15rem; font-size: .75rem; }
+  .why-card, .day-card { padding: .6rem; }
+  .panel-title { font-size: 1.3rem; }
+  .day-card { gap: .2rem; }
+  .day-card h3 { font-size: 1.05rem; }
+  .day-card h4 { margin-top: .25rem; font-size: .6rem; }
+  .plan-items { gap: .2rem; }
+  .plan-items li { display: flex; flex-wrap: wrap; align-items: center; column-gap: .35rem; row-gap: 0; font-size: .72rem; }
+  .plan-items li > strong { flex-basis: 100%; }
+  .plan-items li > span:not(.tag) { font-size: .68rem; }
+  .plan-items .tag { padding: 0 .3rem; font-size: .58rem; }
+  .day-total { margin-top: .3rem; padding-top: .3rem; font-size: .7rem; }
+  .tag { border-color: #000; }
+}

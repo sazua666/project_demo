@@ -1,0 +1,58 @@
+.cycle-disclaimer { margin-top: 1rem; padding: .6rem .8rem; border-left: 4px solid var(--berry); background: var(--powder); color: var(--plum); font-size: .84rem; font-weight: 650; }
+.cycle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: .6rem; align-items: start; }
+.cycle-grid h3 { margin: 1.3rem 0 0; color: var(--plum); font-size: .92rem; }
+.period-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; gap: .7rem; margin-top: 1rem; }
+.period-form .field :is(input, select) { min-height: 2.7rem; }
+.form-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
+.period-form .form-actions { grid-column: 1 / -1; margin-top: 0; }
+.care-note, #period-error, #symptom-error { margin-top: .8rem; }
+.care-note { border-width: 2px; border-color: var(--berry); font-weight: 650; }
+.row-actions { display: flex; gap: .5rem; }
+
+.flag-list { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.flag-list:empty { display: none; }
+.flag-list li { padding: .6rem .8rem; border: 2px solid #892348; border-radius: .6rem; color: #892348; font-size: .85rem; font-weight: 700; }
+.flag-list li::before { content: "⚠ " / ""; }
+#stats { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); gap: .5rem; }
+#stats div { padding: .6rem; }
+#stats strong { font-size: 1.4rem; }
+.band-key { margin-top: .9rem; }
+.chart-key.band-key::before { height: .7rem; border: 1px dashed var(--ink); border-inline: 0; background: #7c1f4b1f; }
+.typical-band { fill: var(--berry); fill-opacity: .12; }
+.band-edge { stroke: var(--berry); stroke-width: 1; stroke-dasharray: 3 3; }
+.series-bar.outside { fill: var(--plum); }
+
+.symptom-card { grid-column: 1 / -1; }
+.symptom-day { margin-top: 1rem; max-width: 14rem; }
+#symptom-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); column-gap: 2.5rem; margin-top: .5rem; }
+.symptom-day input { min-height: 2.7rem; }
+.symptom-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; margin: 0; padding: .55rem 0; border: 0; border-bottom: 1px solid var(--line); }
+.symptom-row legend { float: left; padding: 0; color: var(--plum); font-size: .88rem; font-weight: 700; }
+.severity { display: flex; gap: .3rem; margin-left: auto; }
+.severity label { position: relative; cursor: pointer; }
+.severity input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.severity span { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid #d7a9bf; border-radius: .55rem; background: var(--paper); color: var(--ink); font-weight: 650; }
+.severity input:checked + span { border: 3px double #fff; background: var(--plum); color: #fff; font-weight: 800; box-shadow: 0 0 0 2px var(--plum); }
+.severity input:focus-visible + span { outline: 2px solid var(--berry); outline-offset: 3px; }
+.severity input:disabled + span { opacity: .5; }
+
+.heatmap-card { grid-column: 1 / -1; }
+/* Positioned so the screen-reader text inside is clipped here and cannot widen the page. */
+.heatmap-scroll { position: relative; margin-top: .9rem; overflow-x: auto; }
+.heatmap { border-collapse: separate; border-spacing: 2px; font-size: .75rem; }
+.heatmap th { color: var(--muted); font-weight: 650; }
+.heatmap thead th { min-width: 1.75rem; text-align: center; vertical-align: bottom; line-height: 1.2; }
+.heatmap th:first-child { position: sticky; left: 0; z-index: 1; padding-right: .5rem; background: var(--paper); text-align: left; white-space: nowrap; }
+.heatmap td { height: 1.75rem; border: 1px solid transparent; border-radius: .3rem; text-align: center; font-weight: 700; }
+.heatmap .empty { border: 1px dashed var(--line); color: var(--muted); font-weight: 400; }
+/* One hue, light to dark. The number in each square carries the same information. */
+.sev-0 { border-color: var(--line) !important; background: var(--paper); color: var(--ink); }
+.sev-1 { background: #fbe0ec; color: var(--ink); }
+.sev-2 { background: #f2b8d0; color: var(--ink); }
+.sev-3 { background: #de86ac; color: #26101c; }
+.sev-4 { background: #a83a69; color: #fff; }
+.sev-5 { background: #5e1438; color: #fff; }
+
+@media (max-width: 870px) {
+  .cycle-grid { grid-template-columns: minmax(0, 1fr); }
+}

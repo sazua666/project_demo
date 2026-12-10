@@ -1,0 +1,44 @@
+.day-picker { display: flex; align-items: center; gap: .5rem; }
+.day-picker .field input { min-height: 2.7rem; background: var(--paper); }
+/* Stays in view so an add or delete is confirmed even when scrolled down. */
+.log-status { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; min-height: 1.8rem; margin-top: .6rem; color: var(--berry); font-size: .82rem; font-weight: 650; }
+.log-status:not(:empty) { padding: .25rem .65rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); box-shadow: var(--shadow); }
+.log-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.2rem; margin-top: .6rem; align-items: start; }
+.log-main, #meals { display: grid; gap: 1.2rem; min-width: 0; }
+.search-controls { display: grid; grid-template-columns: minmax(8rem, .6fr) minmax(0, 1.4fr); gap: .8rem; margin-top: 1rem; }
+#add-error { margin-top: .8rem; }
+
+.exercise-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); align-items: end; gap: .7rem; margin-top: 1rem; }
+.exercise-form .field :is(input, select) { min-height: 2.7rem; }
+#exercise-error { margin-top: .8rem; }
+
+.food-list { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .65rem; }
+.food-list:empty { display: none; }
+.food-row, .food-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; padding: .8rem; border: 1px solid var(--line); border-radius: .8rem; }
+.food-copy { display: grid; gap: .2rem; min-width: 0; flex: 1 1 14rem; }
+.food-copy strong { color: var(--plum); }
+.food-copy > span { font-size: .84rem; }
+.food-copy small { color: var(--muted); font-size: .75rem; }
+.allergy-warning { justify-self: start; margin-top: .25rem; padding: .25rem .55rem; border: 2px solid #892348; border-radius: .45rem; color: #892348; font-size: .8rem; font-weight: 750; }
+.allergy-warning::before { content: "⚠ " / ""; }
+.add-form { display: flex; align-items: flex-end; gap: .55rem; }
+.add-form .field input { width: 6.5rem; min-height: 2.7rem; }
+.button.compact { min-height: 2.7rem; padding: .4rem .85rem; font-size: .82rem; }
+
+.totals-card h3 { margin: 1.3rem 0 .7rem; color: var(--plum); font-size: .92rem; }
+.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0 0; }
+.totals div { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--mist); }
+.totals dt { color: var(--muted); font-size: .75rem; }
+.totals dd { margin: 0; color: var(--muted); font-size: .8rem; }
+.totals strong { color: var(--plum); font: normal 2rem/1.2 var(--serif); }
+
+@media (max-width: 870px) {
+  .log-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 500px) {
+  .search-controls { grid-template-columns: minmax(0, 1fr); }
+  .add-form { width: 100%; }
+  .add-form .field { flex: 1; }
+  .add-form .field input { width: 100%; }
+}

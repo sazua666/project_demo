@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5e1438">
+  <title>Log in | PMOS Wellness Companion</title>
+  <link rel="icon" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/auth.js"></script>
+</head>
+<body class="auth">
+  <div class="auth-decoration" aria-hidden="true">
+    <div class="auth-flower petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <header class="site-header frame">
+    <a class="brand" href="/">
+      <img src="/assets/brand.svg" alt="" width="40" height="40">
+      <span>PMOS <small>Wellness Companion</small></span>
+    </a>
+  </header>
+  <main class="auth-main frame">
+    <section class="auth-intro" aria-labelledby="auth-intro-title">
+      <h2 id="auth-intro-title">Care that begins<br><em>with you.</em></h2>
+      <ul>
+        <li>Your health information, organised in one place</li>
+        <li>Simple tools for everyday wellbeing</li>
+        <li>Designed with care for women’s health</li>
+      </ul>
+    </section>
+    <section class="auth-card" aria-label="Your PMOS account">
+      <div class="auth-switch" aria-label="Account actions">
+        <button type="button" aria-pressed="true" data-mode="login">Log in</button>
+        <button type="button" aria-pressed="false" data-mode="register">Create account</button>
+      </div>
+      <div id="login-panel" class="auth-panel">
+        <header class="panel-heading">
+          <img src="/assets/brand.svg" alt="" width="48" height="48">
+          <h1 tabindex="-1">PMOS First Wellness for All</h1>
+          <p>Your wellness journey starts here.</p>
+        </header>
+        <form id="login-form" novalidate>
+          <div class="field float">
+            <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" placeholder=" " required>
+            <label for="login-email">Email address</label>
+            <span class="field-error" id="login-email-error" hidden></span>
+          </div>
+          <div class="field float password">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder=" " required>
+            <label for="login-password">Password</label>
+            <button type="button" class="password-toggle" aria-controls="login-password" aria-label="Show password">Show</button>
+            <span class="field-error" id="login-password-error" hidden></span>
+          </div>
+          <div class="form-meta">
+            <label class="check-label"><input type="checkbox" name="remember"> Remember me</label>
+            <button type="button" class="text-link" id="recovery">Forgot password?</button>
+          </div>
+          <p class="notice" id="login-notice" role="alert" hidden></p>
+          <button class="button primary wide" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      <div id="register-panel" class="auth-panel" hidden>
+        <header class="panel-heading">
+          <p class="eyebrow" id="register-step">Step 1 of 2</p>
+          <h1 id="register-heading" tabindex="-1">Create your account</h1>
+          <p id="register-subtitle">Start with a few account details.</p>
+        </header>
+        <form id="register-form" novalidate>
+          <fieldset id="account-step" class="field-stack">
+            <legend class="sr-only">Account details</legend>
+            <div class="field float">
+              <input id="reg-name" name="full_name" autocomplete="name" minlength="2" maxlength="100" placeholder=" " required>
+              <label for="reg-name">Full name</label>
+              <span class="field-error" id="reg-name-error" hidden></span>
+            </div>
+            <div class="field float">
+              <input id="reg-email" name="email" type="email" autocomplete="username" maxlength="254" placeholder=" " required>
+              <label for="reg-email">Email address</label>
+              <span class="field-error" id="reg-email-error" hidden></span>
+            </div>
+            <div class="field float">
+              <input id="reg-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder=" " required>
+              <label for="reg-phone">Phone number</label>
+              <span class="field-error" id="reg-phone-error" hidden></span>
+            </div>
+            <div class="field float password">
+              <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="password-rules" placeholder=" " required>
+              <label for="reg-password">Password</label>
+              <button type="button" class="password-toggle" aria-controls="reg-password" aria-label="Show password">Show</button>
+              <span class="field-error" id="reg-password-error" hidden></span>
+            </div>
+            <div class="password-requirements" id="password-rules">
+              <meter id="strength" min="0" max="5" value="0" aria-label="Password strength"></meter>
+              <small>Use 8+ characters with uppercase, lowercase, a number and a symbol.</small>
+            </div>
+            <div class="field float password">
+              <input id="reg-confirm" name="confirmation" type="password" autocomplete="new-password" maxlength="128" placeholder=" " required>
+              <label for="reg-confirm">Confirm password</label>
+              <button type="button" class="password-toggle" aria-controls="reg-confirm" aria-label="Show password">Show</button>
+              <span class="field-error" id="reg-confirm-error" hidden></span>
+            </div>
+          </fieldset>
+          <fieldset id="consent-step" class="field-stack" hidden>
+            <legend class="sr-only">Consent</legend>
+            <div class="consent-box">
+              <h2>Your information</h2>
+              <p>We save your account details, onboarding answers and daily wellness check-ins to show them when you sign in. The PMOS track includes health information you choose to share.</p>
+              <label class="check-label"><input id="reg-consent" name="consent" type="checkbox" required> I consent to storing my account details, onboarding answers and wellness check-ins for this purpose.</label>
+              <p class="field-error" id="reg-consent-error" hidden>Consent is required to create an account.</p>
+            </div>
+            <button type="button" class="text-link step-back" id="back-to-account">← Account details</button>
+          </fieldset>
+          <p id="register-notice" class="notice" role="alert" hidden></p>
+          <button id="register-submit" class="button primary wide" type="submit">Continue <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="app-footer">Self-management support, not medical advice. If something worries you, talk to a doctor.</footer>
+  <div class="veil" id="account-veil" role="status" hidden>
+    <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2>Your account is ready</h2>
+    <p>Let’s find the track that fits you.</p>
+  </div>
+  <dialog id="recovery-dialog">
+    <h2>Forgot your password?</h2>
+    <p>Password reset by email is unavailable in this version.</p>
+    <form method="dialog"><button class="button primary" autofocus>Back to log in</button></form>
+  </dialog>
+</body>
+</html>
