@@ -33,6 +33,7 @@ export const getSession = () => api('session');
 export const login = (email, password, remember) => api('auth/login', { method: 'POST', body: { email, password, remember } });
 export const register = details => api('auth/register', { method: 'POST', body: details });
 export const logout = () => api('auth/logout', { method: 'POST' });
+export const deleteAccount = password => api('account', { method: 'DELETE', body: { password } });
 export const readEntries = async () => (await api('entries')).entries;
 export const putEntry = entry => api(`entries/${encodeURIComponent(entry.date)}`, { method: 'PUT', body: entry });
 export const clearEntries = () => api('entries', { method: 'DELETE' });

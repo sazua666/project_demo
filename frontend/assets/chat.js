@@ -38,20 +38,21 @@ function bubble({ role, message, outcome }) {
   return item;
 }
 
-function signedOutView(root) {
+// `access` is the sign-in form built by app.js; its events are handled there.
+function signedOutView(root, access) {
   root.innerHTML = `<header class="page-heading"><h1>Ask Sakhi</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
     <section class="surface chat-signin" aria-labelledby="chat-signin-title">
       <span class="chat-empty-icon">${icon('chat', 25)}</span>
       <h2 id="chat-signin-title">Sign in to chat with Sakhi</h2>
       <p>Sakhi reads the logs in your account to answer questions about your week, so it needs server sync. Your browser-only check-ins stay where they are.</p>
-      <a class="button button-primary" href="#privacy">${icon('user', 17)} Sign in or create an account</a>
+      ${access}
     </section>
     <p class="page-footnote">${icon('shield', 15)} General information and your own logs only, not medical advice. In an emergency call 112.</p>`;
 }
 
-export function mountChat(root, { signedIn = false, track = 'pmos', history, send, onSignedOut } = {}) {
+export function mountChat(root, { signedIn = false, access = '', track = 'pmos', history, send, onSignedOut } = {}) {
   if (!signedIn) {
-    signedOutView(root);
+    signedOutView(root, access);
     return;
   }
   root.innerHTML = `<header class="page-heading"><h1>Ask Sakhi</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>

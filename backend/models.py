@@ -49,6 +49,12 @@ class Credentials(Payload):
         return value
 
 
+class AccountDeletion(Payload):
+    """The account's password, asked again before the account is deleted."""
+
+    password: str = Field(min_length=1, max_length=128)
+
+
 class Login(Credentials):
     remember: bool = False
 

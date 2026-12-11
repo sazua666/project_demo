@@ -17,7 +17,7 @@ from .deps import (
     COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
-from .models import DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
+from .models import AccountDeletion, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
 from .repos import checkins
 from .routers import chat, cycle, entries, exercise, foods, insights, meals, plans, trends
 
@@ -187,6 +187,31 @@ def delete_profile(
         raise HTTPException(409, "Complete your profile before deleting it from the dashboard.")
     with connection() as db:
         # Foreign keys cascade to the profile and every session for this account.
+        db.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+    response.delete_cookie(
+        COOKIE, httponly=True, secure=SECURE_COOKIE or request.url.scheme == "https", samesite="lax",
+    )
+
+
+@app.delete("/api/account", status_code=204, dependencies=[Depends(same_origin_json)])
+def delete_account(
+    data: AccountDeletion,
+    request: Request,
+    response: Response,
+    user: Annotated[sqlite3.Row, Depends(require_user)],
+):
+    """Delete the signed-in account and everything saved for it, after checking the password again."""
+    limit_auth(request, "delete-account", 5)
+    with connection() as db:
+        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+    try:
+        with HASH_SLOTS:
+            PASSWORDS.verify(saved["password_hash"], data.password)
+    except VerifyMismatchError:
+        # 403, not 401: the person is still signed in, only the password was wrong.
+        raise HTTPException(403, "That password is not correct.") from None
+    with connection() as db:
+        # Foreign keys cascade to the profile, every log, the chat history and every session.
         db.execute("DELETE FROM users WHERE id = ?", (user["id"],))
     response.delete_cookie(
         COOKIE, httponly=True, secure=SECURE_COOKIE or request.url.scheme == "https", samesite="lax",

@@ -8,7 +8,7 @@ export const sources = [
     year: 2023,
     journal: 'The Journal of Clinical Endocrinology & Metabolism',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/',
-    summary: 'Defines age-sensitive cycle patterns that warrant evaluation and supports sustainable lifestyle choices tailored to individual preferences.',
+    summary: 'Sets out how PCOS/PMOS is diagnosed in adults and teenagers, which cycle patterns need evaluation, and supports lifestyle choices suited to each person.',
   },
   {
     id: 'hirsutism',
@@ -20,121 +20,13 @@ export const sources = [
     summary: 'Explains when excess coarse hair growth, accompanying menstrual changes, or rapid progression warrants clinical evaluation.',
   },
   {
-    id: 'bleeding',
-    title: 'Abnormal uterine bleeding',
-    authors: 'American College of Obstetricians and Gynecologists',
-    year: 2021,
-    journal: 'ACOG patient guidance',
-    url: 'https://www.acog.org/womens-health/faqs/abnormal-uterine-bleeding',
-    summary: 'Describes heavy or prolonged bleeding, between-period bleeding, and when to seek emergency help.',
-  },
-  {
-    id: 'acute-bleeding',
-    title: 'Management of acute abnormal uterine bleeding',
-    authors: 'American College of Obstetricians and Gynecologists',
-    year: 2013,
-    journal: 'Obstetrics & Gynecology',
-    url: 'https://www.acog.org/clinical/guidance/committee-opinion/2013/04/management-of-acute-abnormal-uterine-bleeding-in-nonpregnant-reproductive-aged-women/',
-    summary: 'Recommends prompt assessment for signs of heavy blood loss when bleeding is acute.',
-  },
-  {
-    id: 'pregnancy',
-    title: 'Ectopic pregnancy',
-    authors: 'American College of Obstetricians and Gynecologists',
-    year: 2020,
-    journal: 'ACOG patient guidance',
-    url: 'https://www.acog.org/womens-health/faqs/ectopic-pregnancy',
-    summary: 'Describes the importance of evaluating pelvic pain or bleeding when pregnancy is possible.',
-  },
-  {
-    id: 'acute-pregnancy',
-    title: 'Tubal ectopic pregnancy',
-    authors: 'American College of Obstetricians and Gynecologists',
-    year: 2018,
-    journal: 'Obstetrics & Gynecology',
-    url: 'https://www.acog.org/clinical/guidance/practice-bulletin/2018/03/tubal-ectopic-pregnancy/',
-    summary: 'Outlines the evaluation of suspected ectopic pregnancy and the need for rapid care when signs of rupture are present.',
-  },
-  {
-    id: 'pelvic-pain',
-    title: 'Pelvic inflammatory disease',
-    authors: 'National Health Service',
-    year: 2025,
-    journal: 'NHS patient guidance',
-    url: 'https://www.nhs.uk/conditions/pelvic-inflammatory-disease-pid/',
-    summary: 'Describes when pelvic pain and fever or feeling faint require prompt assessment.',
-  },
-  {
-    id: 'period-pain',
-    title: 'Dysmenorrhea: Painful periods',
-    authors: 'American College of Obstetricians and Gynecologists',
-    year: 2020,
-    journal: 'ACOG patient guidance',
-    url: 'https://www.acog.org/womens-health/faqs/dysmenorrhea-painful-periods',
-    summary: 'Describes period pain that interferes with normal activities and the role of clinical assessment.',
-  },
-  {
-    id: 'youth-sleep',
-    title: 'Recommended amount of sleep for pediatric populations',
-    authors: 'Paruthi et al.',
-    year: 2016,
-    journal: 'Journal of Clinical Sleep Medicine',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308/',
-    summary: 'Recommends age-specific sleep durations, including eight to ten hours for healthy teens aged 13 to 18.',
-  },
-  {
-    id: 'sleep',
-    title: 'Recommended amount of sleep for a healthy adult',
-    authors: 'Watson et al.',
-    year: 2015,
-    journal: 'Sleep',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/',
-    summary: 'Recommends at least seven hours of sleep regularly for most healthy adults.',
-  },
-  {
-    id: 'stress',
-    title: 'Brief structured respiration practices enhance mood and reduce physiological arousal',
-    authors: 'Balban et al.',
-    year: 2023,
-    journal: 'Cell Reports Medicine',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/',
-    summary: 'A randomized study evaluated brief daily breathing exercises for mood and stress-related outcomes.',
-  },
-  {
-    id: 'movement',
-    title: 'WHO guidelines on physical activity and sedentary behaviour',
-    authors: 'Bull et al.',
-    year: 2020,
-    journal: 'British Journal of Sports Medicine',
-    url: 'https://bjsm.bmj.com/content/54/24/1451',
-    summary: 'Summarizes adult activity recommendations and the benefit of gradually moving more at any starting level.',
-  },
-  {
-    id: 'hydration',
-    title: 'Water, drinks and hydration',
-    authors: 'National Health Service',
-    year: 2022,
-    journal: 'NHS patient guidance',
-    url: 'https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/',
-    summary: 'Explains everyday hydration cues and how needs can change with activity, weather, and illness.',
-  },
-  {
-    id: 'indian-diet',
-    title: 'Dietary Guidelines for Indians',
-    authors: 'ICMR–National Institute of Nutrition',
-    year: 2024,
-    journal: 'National dietary guidelines',
-    url: 'https://www.nin.res.in/downloads/DietaryGuidelinesforNINwebsite.pdf',
-    summary: 'Applies principles of dietary variety and balance to Indian foods, including vegetables, pulses, grains, and protein-rich foods.',
-  },
-  {
-    id: 'fibre',
-    title: 'Carbohydrate quality and human health',
-    authors: 'Reynolds et al.',
-    year: 2019,
+    id: 'pmos-name',
+    title: 'Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: a multistep global consensus process',
+    authors: 'Teede et al.',
+    year: 2026,
     journal: 'The Lancet',
-    url: 'https://doi.org/10.1016/S0140-6736(18)31809-9',
-    summary: 'Systematic reviews and meta-analyses support fibre-rich foods and whole grains as part of a healthy diet.',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/42119588/',
+    summary: 'Explains why PCOS was renamed PMOS: the old name wrongly suggests ovarian cysts and misses the hormonal and metabolic features.',
   },
 ];
 
@@ -177,42 +69,42 @@ const urgentSigns = [
     emergency: true,
     title: 'Heavy bleeding with other symptoms',
     body: 'Bleeding through a pad or tampon every hour with dizziness, chest pain, or trouble breathing needs emergency assessment.',
-    sourceIds: ['bleeding', 'acute-bleeding'],
+    sourceIds: [],
   },
   {
     id: 'fainting',
     emergency: true,
     title: 'Fainting or feeling about to faint',
     body: 'Fainting or near-fainting alongside current bleeding or pelvic symptoms needs emergency assessment.',
-    sourceIds: ['bleeding', 'pregnancy', 'pelvic-pain'],
+    sourceIds: [],
   },
   {
     id: 'severe-pelvic-pain',
     emergency: true,
     title: 'Sudden, severe pelvic pain',
     body: 'Sudden, severe pain in the lower belly or pelvis needs emergency assessment, especially if pregnancy is possible.',
-    sourceIds: ['pregnancy', 'pelvic-pain'],
+    sourceIds: [],
   },
   {
     id: 'possible-pregnancy-with-pain-or-bleeding',
     emergency: false,
     title: 'Possible pregnancy with pain or bleeding',
     body: 'Pelvic pain or bleeding when pregnancy is possible needs prompt assessment, even before a positive pregnancy test.',
-    sourceIds: ['pregnancy', 'acute-pregnancy'],
+    sourceIds: [],
   },
   {
     id: 'heavy-bleeding',
     emergency: false,
     title: 'Heavy bleeding for two or more hours',
     body: 'Soaking a pad or tampon every hour for at least two hours warrants same-day care. Seek emergency care if you also feel faint, have chest pain, or have trouble breathing.',
-    sourceIds: ['bleeding', 'acute-bleeding'],
+    sourceIds: [],
   },
   {
     id: 'fever-pelvic-pain',
     emergency: false,
     title: 'Fever with pelvic pain',
     body: 'Pelvic pain with fever warrants same-day assessment. Seek emergency care if the pain is severe, you develop a very high fever, or you feel very unwell.',
-    sourceIds: ['pelvic-pain'],
+    sourceIds: [],
   },
 ];
 
@@ -329,14 +221,14 @@ function appointmentFlags(entry, symptoms, hair, cycle) {
       body: daysOfBleeding > 7
         ? 'You logged bleeding that lasted more than seven days. Share the duration and flow with your clinician.'
         : 'If spotting is new, unexplained, recurring, or happens after sex, share its timing with your clinician.',
-      sourceIds: ['bleeding'],
+      sourceIds: [],
     });
   }
   if (symptoms.has('painful-periods')) {
     result.push({
       title: 'Period pain that disrupts daily life',
       body: 'Talk with a clinician about pain that regularly keeps you from normal activities. Write down when it starts and what makes it better or worse.',
-      sourceIds: ['period-pain'],
+      sourceIds: [],
     });
   }
   if (hair && !entry.redFlags?.includes('rapid-hair-growth') && (entry.cycleRegularity === 'irregular' || cycle.daysSince > 90 || symptoms.has('hair-fall'))) {
@@ -368,7 +260,7 @@ function buildInsights(entry, symptoms, hair, cycle) {
       : 'Count from the first day of one period to the first day of the next. Patterns often change in the first few years after periods begin.';
     add('cycle', `${cycle.interval}-day cycle interval`, body, ['cycles']);
   } else if (entry.periodDate || entry.cycleRegularity) {
-    add('cycle', 'Track the first day of bleeding', 'Record two period start dates to calculate an interval. Note any spotting separately from your period flow.', ['cycles', 'bleeding']);
+    add('cycle', 'Track the first day of bleeding', 'Record two period start dates to calculate an interval. Note any spotting separately from your period flow.', ['cycles']);
   }
   if (hair || symptoms.has('hair-fall') || symptoms.has('acne')) {
     add('skin', 'Track skin and hair changes', 'Log where changes appear, when they started, and whether they are progressing. Mention new coarse facial or body hair or persistent scalp thinning at a clinician visit.', ['hirsutism', 'cycles']);
@@ -378,21 +270,21 @@ function buildInsights(entry, symptoms, hair, cycle) {
     const body = adultSleep
       ? 'Most adults benefit from at least seven hours of regular sleep. Try a consistent wake time and track how rested you feel.'
       : 'Try a consistent bedtime and wake time. If you often feel tired or struggle to sleep, talk with a trusted adult or clinician.';
-    add('sleep', title, body, [adultSleep ? 'sleep' : 'youth-sleep']);
+    add('sleep', title, body, []);
   }
   if (stress !== null) {
     const title = stress >= 4 ? 'Try a short reset' : 'Notice what helps you unwind';
-    add('stress', title, 'Set aside five minutes for gentle, paced breathing if it feels comfortable. Note whether it helps you feel calmer.', ['stress']);
+    add('stress', title, 'Set aside five minutes for gentle, paced breathing if it feels comfortable. Note whether it helps you feel calmer.', []);
   }
   if (entry.activity || steps !== null || entry.exerciseType || exerciseMinutes !== null) {
     const title = entry.activity === 'low' || steps === 0 ? 'Start with a few minutes of movement' : 'Build on activity you enjoy';
     const body = adult
       ? 'Try a walk, cycling, or a home workout at a comfortable pace. If you are able, build gradually toward 150 minutes of moderate activity per week.'
       : 'Choose an activity you enjoy and build up gradually at a comfortable pace.';
-    add('movement', title, body, ['movement']);
+    add('movement', title, body, []);
   }
   if (water !== null) {
-    add('hydration', 'Space drinks across the day', 'Drink regularly and adjust for heat, sweating, and activity. If your clinician has given you a fluid target, follow it.', ['hydration']);
+    add('hydration', 'Space drinks across the day', 'Drink regularly and adjust for heat, sweating, and activity. If your clinician has given you a fluid target, follow it.', []);
   }
   if (symptoms.has('cramps') || symptoms.has('breast-tenderness') || symptoms.has('bloating') || symptoms.has('headache') || symptoms.has('fatigue') || symptoms.has('mood-changes') || symptoms.has('oily-skin') || symptoms.has('dry-skin') || symptoms.has('oily-hair') || symptoms.has('dry-hair')) {
     add('general', 'Notice when symptoms change', 'Make a brief note of when symptoms start, how long they last, and how much they affect your day. Bring recurring or worsening changes to a clinician.', ['cycles']);
@@ -461,7 +353,7 @@ function buildMeals(entry) {
   return [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]].map(([label, meal]) => ({
     label,
     ...meal,
-    sourceIds: ['indian-diet', 'fibre'],
+    sourceIds: [],
   }));
 }
 

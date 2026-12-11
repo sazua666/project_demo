@@ -61,8 +61,8 @@ Each section is a `#hash` of the one page at `/`. Old addresses such as `/dashbo
 | Food guide (`#food`) | Indian meal ideas that follow the diet and food preferences in the check-in |
 | Trends (`#trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
 | Ask Sakhi (`#chat`) | The offline chatbot. Needs a signed-in account |
-| Evidence library (`#evidence`) | The guidelines and research each rule cites |
-| Data & privacy (`#privacy`) | Sign in or create an account for server sync, download and import logs as JSON, switch to the sample dashboard, delete personal logs |
+| Evidence library (`#evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed |
+| Data & privacy (`#privacy`) | Sign in or create an account for server sync, download and import logs as JSON, switch to the sample dashboard, delete personal logs, delete the account (password required) |
 
 **Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. **Use this browser only** signs out. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat), but keeps the account.
 

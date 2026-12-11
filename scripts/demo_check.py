@@ -192,7 +192,7 @@ def general_user(check: Checker, spec: dict):
 
 
 def new_account(check: Checker):
-    """Sign up from the app, use check-ins and chat, finish a profile and delete it, in the temporary copy only."""
+    """Sign up from the app, use check-ins and chat, delete a profile and an account, in the temporary copy only."""
     who, client, today = "new", check.client(), date.today().isoformat()
     check.check(who, client, "POST", "/api/auth/register", expect=201, data={
         "full_name": "Demo Check", "email": f"check-{uuid4().hex[:12]}@example.test",
@@ -210,6 +210,15 @@ def new_account(check: Checker):
     })
     check.check(who, client, "DELETE", "/api/profile", expect=204)
     check.check(who, client, "GET", "/api/me", expect=401)
+    # A second sign-up, deleted from Data & privacy with its password, as the app does.
+    client = check.client()
+    check.check(who, client, "POST", "/api/auth/register", expect=201, data={
+        "full_name": "Demo Check", "email": f"check-{uuid4().hex[:12]}@example.test",
+        "phone": "9876543210", "password": PASSWORD, "consent": True,
+    })
+    check.check(who, client, "DELETE", "/api/account", expect=403, data={"password": "Wrong-password-1!"})
+    check.check(who, client, "DELETE", "/api/account", expect=204, data={"password": PASSWORD})
+    check.check(who, client, "GET", "/api/session", contains='"authenticated":false')
 
 
 def coverage(check: Checker, spec: dict):
