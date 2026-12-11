@@ -621,3 +621,20 @@
 }
 .aara-ins-method summary { cursor: pointer; font-weight: 700; }
 .aara-ins-method p { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+.aara-ins-diagnosis {
+  margin-bottom: 16px;
+}
+
+.aara-ins-diagnosis ul {
+  margin: 8px 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  list-style: disc;
+}
+
+.aara-ins-diagnosis p + p {
+  margin-top: 8px;
+}

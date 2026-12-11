@@ -89,5 +89,5 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 
 - **Is the data real?** No. All accounts and logs are synthetic, from `scripts/seed_demo.py` and `database/pmos_users_synthetic.csv`.
 - **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data.
-- **Where does the guidance come from?** The rules in the **Evidence library**, which cites each guideline.
+- **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.
 - **Is it medical advice?** No. It is self-management support.

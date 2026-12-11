@@ -148,14 +148,25 @@ function mealPanel(meals, entry, urgent) {
 function libraryPanel() {
   return `<section class="aara-ins-section" aria-labelledby="aara-ins-library">
     <div class="aara-ins-section-heading">
-      <h2 id="aara-ins-library">Where your guidance comes from</h2>
-      <p>Clinical guidelines, research and public health references that inform the check-in. The source numbers on your guidance cards link here.</p>
+      <h2 id="aara-ins-library">PCOS/PMOS research and diagnosis</h2>
+      <p>The guidelines and research on PCOS/PMOS behind this app. Source numbers on your guidance cards link here.</p>
     </div>
     <details class="aara-ins-method">
       <summary>How guidance is generated</summary>
       <p>PMOS-SAKHI checks your reported symptoms against care rules first. For example, sudden severe pelvic pain triggers emergency guidance. Persistent cycle changes or coarse hair growth with irregular periods can prompt a clinician visit.</p>
       <p>Habit suggestions use the logs you enter, and meal ideas use your food preferences. Period starts are used to calculate past intervals. The rules have not been clinically validated for use as a diagnostic or prediction tool.</p>
     </details>
+    <div class="aara-ins-card aara-ins-diagnosis">
+      <h3>How PCOS/PMOS is diagnosed ${references(['cycles'])}</h3>
+      <p>In adults, a clinician looks for at least two of these three, after ruling out other causes:</p>
+      <ul>
+        <li>Irregular or absent ovulation, usually noticed as irregular cycles</li>
+        <li>Higher androgen levels, shown by coarse hair growth, acne or hair thinning, or by a blood test</li>
+        <li>Polycystic ovaries on ultrasound, or a raised anti-Müllerian hormone (AMH) level</li>
+      </ul>
+      <p>With both irregular cycles and signs of higher androgens, a scan or AMH test is not needed. Teenagers need both of those, and ultrasound and AMH are not used for them.</p>
+      <p>Only a clinician can diagnose PCOS/PMOS. This app does not.</p>
+    </div>
     <ol class="aara-ins-library">${sources.map((source, index) => {
       const authors = Array.isArray(source.authors) ? source.authors.join(', ') : source.authors;
       const details = [authors, source.journal, source.year].filter(Boolean).join(' · ');

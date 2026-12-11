@@ -51,6 +51,8 @@
 .chat-signin h2 { font: 400 32px/1.05 var(--serif); color: var(--plum); }
 .chat-signin p { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .chat-signin .button { margin-top: 6px; }
+.chat-signin .sync-form { width: 100%; max-width: 340px; }
+.chat-signin .sync-switch { margin-top: 4px; }
 
 @keyframes chat-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes chat-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }

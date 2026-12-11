@@ -229,7 +229,7 @@ function render() {
     loadAccount: syncActive && !sample ? days => server.accountTrends(today(), days) : null,
   });
   if (page === 'chat') mountChat(content, {
-    signedIn: syncActive, track: sessionInfo?.user?.track,
+    signedIn: syncActive, track: sessionInfo?.user?.track, access: syncActive ? '' : chatAccess(),
     history: server.chatHistory, send: server.sendChat, onSignedOut: signedOut,
   });
   if (page === 'privacy') mountPrivacy(content);
@@ -450,25 +450,15 @@ function mountPrivacy(content) {
       <section class="surface data-card" id="sync-card">${syncCard()}</section>
       <section class="surface data-card"><div class="metric-icon peach">${icon('chart', 20)}</div><h2>Sample dashboard</h2><p>Explore the app with fictional check-ins. Your personal records stay saved separately.</p><button type="button" class="button button-outline" data-action="toggle-sample">${icon(showingSample() ? 'user' : 'chart', 17)} ${showingSample() ? 'Switch to my dashboard' : 'Show sample dashboard'}</button></section>
       <section class="surface data-card"><div class="metric-icon peach">${icon('trash', 20)}</div><h2>Clear my logs</h2><p>Permanently delete the personal check-ins in ${location}.</p><button type="button" class="button button-danger" data-action="delete" ${count ? '' : 'disabled'}>${icon('trash', 17)} Delete personal logs</button></section>
+      ${syncActive ? `<section class="surface data-card"><div class="metric-icon peach">${icon('user', 20)}</div><h2>Delete my account</h2><p>Permanently delete your account, profile, logs and chat history from the server. Check-ins kept in this browser are not affected.</p><button type="button" class="button button-danger" data-action="delete-account">${icon('trash', 17)} Delete my account</button></section>` : ''}
     </div>`;
   if (sessionInfo === null && !checkingSession) refreshSession();
 }
 
-function syncCard() {
-  let details;
-  const user = sessionInfo?.user;
-  if (syncActive) {
-    details = `<p>${user ? `Signed in as <strong>${escape(user.full_name)}</strong> (${escape(user.email)}). ` : ''}New check-ins go to your database. You can use this browser only again at any time.</p>
-      <div class="data-actions"><button type="button" class="button button-outline" data-action="stop-sync">Use this browser only</button>
-      ${state.entries.length ? '<button type="button" class="button button-outline" data-action="copy-browser">Copy browser logs to server</button>' : ''}</div>`;
-  } else if (sessionInfo === null) {
-    details = '<p>Checking the connection…</p>';
-  } else if (sessionInfo.enabled === false) {
-    details = '<p>Server sync is unavailable in this setup. Browser storage and JSON downloads are available.</p>';
-  } else if (sessionInfo.authenticated) {
-    details = '<p>Activate sync to save new check-ins to your database and access them when you reconnect.</p><button type="button" class="button button-primary" data-action="start-sync">Use server sync</button>';
-  } else if (syncMode === 'register') {
-    details = `<p>Create an account to keep check-ins in your database and chat with Sakhi.</p>
+// The sign-in or sign-up form, shown in Data & privacy and in Ask Sakhi.
+function accountForm() {
+  if (syncMode === 'register') {
+    return `
       <form class="sync-form" data-sync-form="register">
         <label for="sync-name">Full name</label>
         <input id="sync-name" type="text" name="full_name" autocomplete="name" required maxlength="100">
@@ -484,8 +474,8 @@ function syncCard() {
         <button type="submit" class="button button-primary">Create account and use sync</button>
       </form>
       <button type="button" class="text-link sync-switch" data-action="sync-mode" data-mode="signin">Already have an account? Sign in</button>`;
-  } else {
-    details = `<p>Sign in to your ${BRAND} account to keep check-ins in your database and chat with Sakhi.</p>
+  }
+  return `
       <form class="sync-form" data-sync-form="signin">
         <label for="sync-email">Email</label>
         <input id="sync-email" type="email" name="email" autocomplete="email" required maxlength="254">
@@ -495,6 +485,34 @@ function syncCard() {
         <button type="submit" class="button button-primary">Sign in and use sync</button>
       </form>
       <button type="button" class="text-link sync-switch" data-action="sync-mode" data-mode="register">New here? Create an account</button>`;
+}
+
+// What a signed-out visitor can do from the chat page without leaving it.
+function chatAccess() {
+  if (sessionInfo === null) return '<p>Checking the connection…</p>';
+  if (sessionInfo.enabled === false) return '<p>Server sync is unavailable in this setup, so chat is off.</p>';
+  if (sessionInfo.authenticated) return `<button type="button" class="button button-primary" data-action="start-sync">${icon('user', 17)} Use server sync</button>`;
+  return accountForm();
+}
+
+function syncCard() {
+  let details;
+  const user = sessionInfo?.user;
+  if (syncActive) {
+    details = `<p>${user ? `Signed in as <strong>${escape(user.full_name)}</strong> (${escape(user.email)}). ` : ''}New check-ins go to your database. You can use this browser only again at any time.</p>
+      <div class="data-actions"><button type="button" class="button button-outline" data-action="stop-sync">Use this browser only</button>
+      ${state.entries.length ? '<button type="button" class="button button-outline" data-action="copy-browser">Copy browser logs to server</button>' : ''}</div>`;
+  } else if (sessionInfo === null) {
+    details = '<p>Checking the connection…</p>';
+  } else if (sessionInfo.enabled === false) {
+    details = '<p>Server sync is unavailable in this setup. Browser storage and JSON downloads are available.</p>';
+  } else if (sessionInfo.authenticated) {
+    details = '<p>Activate sync to save new check-ins to your database and access them when you reconnect.</p><button type="button" class="button button-primary" data-action="start-sync">Use server sync</button>';
+  } else {
+    const intro = syncMode === 'register'
+      ? 'Create an account to keep check-ins in your database and chat with Sakhi.'
+      : `Sign in to your ${BRAND} account to keep check-ins in your database and chat with Sakhi.`;
+    details = `<p>${intro}</p>${accountForm()}`;
   }
   return `<div class="metric-icon sage">${icon('cycle', 20)}</div><h2>Server sync</h2>${details}`;
 }
@@ -572,6 +590,44 @@ function dialog({ title, body, label, action, danger = false }) {
   modal.showModal();
 }
 
+function accountDeletionDialog() {
+  const modal = document.querySelector('#aara-dialog');
+  modal.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">Delete your account?</h2><button class="icon-button" type="button" aria-label="Close dialog" data-action="close-dialog">${icon('close', 21)}</button></div>
+    <p>This permanently deletes your account, profile, check-ins, logs and chat history. It cannot be undone.</p>
+    <form class="dialog-form" data-delete-account>
+      <label for="delete-password">Enter your password to confirm</label>
+      <input id="delete-password" type="password" name="password" autocomplete="current-password" required maxlength="128" aria-describedby="delete-error">
+      <p class="dialog-error" id="delete-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancel</button><button class="button button-danger" type="submit">${icon('trash', 17)} Delete my account</button></div>
+    </form>`;
+  modal.setAttribute('aria-labelledby', 'dialog-title');
+  modal.showModal();
+  modal.querySelector('#delete-password').focus();
+}
+
+async function deleteAccount(form) {
+  const error = form.querySelector('.dialog-error');
+  const button = form.querySelector('[type="submit"]');
+  error.textContent = '';
+  button.disabled = true;
+  try {
+    await server.deleteAccount(form.elements.password.value);
+    document.querySelector('#aara-dialog').close();
+    sessionInfo = { enabled: true, authenticated: false };
+    syncActive = false;
+    syncSample = false;
+    syncEntries = [];
+    syncMode = 'signin';
+    render();
+    showToast('Your account and everything saved in it were deleted.');
+  } catch (problem) {
+    form.elements.password.value = '';
+    error.textContent = problem.message;
+    form.elements.password.focus();
+    button.disabled = false;
+  }
+}
+
 function exportLogs() {
   const file = new Blob([JSON.stringify({ entries: personalEntries() }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(file);
@@ -616,6 +672,7 @@ app.addEventListener('click', async event => {
   if (name === 'close-dialog') document.querySelector('#aara-dialog').close();
   if (name === 'export') exportLogs();
   if (name === 'delete') dialog({ title:'Delete your personal logs?', body:syncActive ? 'This permanently removes all your check-ins, logs and chat messages saved in your account database.' : 'This permanently removes all personal check-ins saved in this browser.', label:'Delete logs', action:'confirm-delete', danger:true });
+  if (name === 'delete-account') accountDeletionDialog();
   if (name === 'confirm-delete') {
     await perform(async () => {
       let saved = true;
@@ -633,8 +690,9 @@ app.addEventListener('click', async event => {
   if (name === 'sync-mode') {
     syncMode = action.dataset.mode === 'register' ? 'register' : 'signin';
     const card = document.querySelector('#sync-card');
-    card.innerHTML = syncCard();
-    card.querySelector('input')?.focus();
+    if (card) card.innerHTML = syncCard();
+    else render();
+    document.querySelector('.sync-form input')?.focus();
   }
   if (name === 'start-sync') await perform(startSync);
   if (name === 'stop-sync') await perform(stopSync);
@@ -658,6 +716,11 @@ async function perform(work) {
 }
 
 app.addEventListener('submit', async event => {
+  if (event.target.matches('[data-delete-account]')) {
+    event.preventDefault();
+    if (event.target.reportValidity()) await perform(() => deleteAccount(event.target));
+    return;
+  }
   if (!event.target.matches('.sync-form')) return;
   event.preventDefault();
   const form = event.target;
