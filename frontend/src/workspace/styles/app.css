@@ -1,62 +1,4 @@
-@font-face {
-  font-family: 'DM Sans';
-  src: url('./dm-sans.woff2') format('woff2');
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  src: url('./instrument-serif.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  src: url('./instrument-serif-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: light;
-  --sans: 'DM Sans', system-ui, sans-serif;
-  --serif: 'Instrument Serif', Georgia, serif;
-  --ink: #30232c;
-  --muted: #6e626a;
-  --plum: #4b263e;
-  --plum-hover: #633653;
-  --line: #eadfe5;
-  --paper: #fffdfb;
-  --canvas: #faf8f5;
-  --lavender: #efe5f4;
-  --peach: #f7c1a2;
-  --sidebar-width: 224px;
-  --gutter: clamp(25px, 3.1vw, 49px);
-  --card-shadow: 0 2px 7px #4b263e05;
-  font-family: var(--sans);
-  font-size: 14px;
-  background: var(--canvas);
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 300px; min-height: 100vh; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; opacity: .52; }
-a { color: inherit; text-decoration: none; }
-h1, h2, h3, p { margin: 0; }
-img { display: block; max-width: 100%; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid #9d5b92; outline-offset: 3px; }
-#main-content:focus { outline: none; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.skip-link { position: fixed; z-index: 20; top: 10px; left: 10px; padding: 10px 15px; color: white; background: var(--plum); border-radius: 8px; transform: translateY(-150%); }
-.skip-link:focus { transform: none; }
+/* Fonts, colour variables and element resets live in src/styles/base.css. */
 
 .sidebar {
   position: fixed;
@@ -224,7 +166,7 @@ img { display: block; max-width: 100%; }
   position: absolute;
   z-index: -1;
   inset: 0 0 0 34%;
-  background: linear-gradient(90deg, #401b2e, transparent 32%), url('./hero.webp') right 48% / auto 130% no-repeat, linear-gradient(90deg,#401b2e,#51243b);
+  background: linear-gradient(90deg, #401b2e, transparent 32%), url('/assets/hero.webp') right 48% / auto 130% no-repeat, linear-gradient(90deg,#401b2e,#51243b);
 }
 .hero-content { max-width: 530px; }
 .hero-kicker { display: inline-flex; align-items: center; gap: 7px; color: #f3c8bb; font-size: 10px; font-weight: 700; letter-spacing: .10em; }
@@ -442,7 +384,7 @@ img { display: block; max-width: 100%; }
   *, *::before, *::after { transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
-/* PMOS-SAKHI additions: a longer wordmark, account sign-in fields and notes shared by the Trends and Ask Sakhi pages. */
+/* Additions for PMOSathi: a longer wordmark, account sign-in fields and notes shared by the Trends and Ask Sakhi pages. */
 .brand { font-size: 27px; letter-spacing: -.035em; gap: 9px; padding-inline: 4px; }
 .brand-word { white-space: nowrap; }
 .mobile-brand { white-space: nowrap; }
@@ -467,3 +409,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 360px) {
   .mobile-brand { font-size: 21px; }
 }
+
+/* Sign out, under "Server sync on" in the sidebar (added with the React version). */
+.sidebar-privacy .sidebar-signout { display: block; margin-top: 3px; font-size: 11px; }
+.page-loading { padding: 40px 0; color: var(--muted); }
