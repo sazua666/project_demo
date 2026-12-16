@@ -147,7 +147,7 @@ class FoodApiTests(ServerTestCase):
         for client in (anonymous, owner):
             status, _, _, url = self.request(client, "/log.html")
             self.assertEqual(status, 200)
-            self.assertTrue(url.endswith("/#food"), url)
+            self.assertTrue(url.endswith("/dashboard/food"), url)
 
     def test_add_list_and_delete_a_meal(self):
         owner, _ = self.register("owner@example.test")

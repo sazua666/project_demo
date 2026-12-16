@@ -51,7 +51,7 @@ class CycleApiTests(ServerTestCase):
         owner, _ = self.register("owner@example.test", "pmos")
         anonymous, _ = self.client()
         for client in (owner, anonymous):
-            self.assertTrue(self.request(client, "/cycle.html")[3].endswith("/#cycle"))
+            self.assertTrue(self.request(client, "/cycle.html")[3].endswith("/dashboard/cycle"))
 
     def test_log_a_period_then_add_its_end(self):
         owner, _ = self.register("owner@example.test", "pmos")

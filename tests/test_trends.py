@@ -85,7 +85,7 @@ class TrendApiTests(ServerTestCase):
             self.assertEqual(self.trends(owner, query)[0], 422, query)
         self.assertEqual(len(self.trends(owner, f"end_date={END}&days=90")[1]["days"]), 90)
         for client in (anonymous, unfinished, owner):
-            self.assertTrue(self.request(client, "/trends.html")[3].endswith("/#trends"))
+            self.assertTrue(self.request(client, "/trends.html")[3].endswith("/dashboard/trends"))
 
 
 if __name__ == "__main__":

@@ -150,6 +150,18 @@ class SeedScriptTests(unittest.TestCase):
         )
         self.assertEqual(differing, [(0,)])
 
+    def test_bloom_circle_has_synthetic_posts_once(self):
+        posts, replies, members = self.query("""SELECT (SELECT COUNT(*) FROM community_posts),
+            (SELECT COUNT(*) FROM community_replies), (SELECT COUNT(*) FROM community_members)""")[0]
+        self.assertEqual((posts, members), (10, 32))
+        self.assertGreater(replies, 10)
+        demo = self.query("""SELECT COUNT(*) FROM community_posts JOIN users ON users.id = user_id WHERE email = ?""", PMOS)
+        self.assertEqual(demo, [(1,)])
+        nicknames = [row[0] for row in self.query("SELECT nickname FROM community_members")]
+        self.assertEqual(len(set(nicknames)), 32)
+        self.run_script()
+        self.assertEqual(self.query("SELECT COUNT(*) FROM community_posts"), [(10,)])
+
     def test_meals_respect_diet_and_allergy(self):
         eaten = self.query(
             """SELECT DISTINCT diet_type, allergen FROM meal_logs JOIN users ON users.id = user_id

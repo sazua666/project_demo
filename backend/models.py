@@ -22,6 +22,8 @@ ExerciseActivity = Literal["walking", "yoga", "cycling", "running", "strength", 
 Intensity = Literal["light", "moderate", "vigorous"]
 Flow = Literal["light", "medium", "heavy"]
 Severity = Annotated[int, Field(ge=0, le=5, strict=True)]
+CommunityTopic = Literal["general", "diet-nutrition", "fertility-ttc", "mind-wellbeing", "skin-hair", "movement", "small-wins"]
+ReportReason = Literal["unkind", "unsafe", "spam", "other"]
 
 EMAIL_PATTERN = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}")
 PHONE_PATTERN = re.compile(r"\+?[0-9]{10,15}")
@@ -306,4 +308,54 @@ class PMOSProfile(Profile):
         if self.last_period and not self.date_of_birth <= self.last_period <= date.today():
             raise ValueError("Your last period date must be between your date of birth and today.")
         self.symptoms = list(dict.fromkeys(self.symptoms))
+        return self
+
+
+class NewPost(Payload):
+    """A Bloom Circle post. Text is trimmed; the title needs a few words."""
+
+    topic: CommunityTopic
+    title: str = Field(max_length=120)
+    body: str = Field(max_length=2000)
+
+    @field_validator("title")
+    @classmethod
+    def check_title(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 4:
+            raise ValueError("Give your post a short title of at least 4 characters.")
+        return value
+
+    @field_validator("body")
+    @classmethod
+    def check_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Write a few words first.")
+        return value
+
+
+class NewReply(Payload):
+    body: str = Field(max_length=1000)
+
+    @field_validator("body")
+    @classmethod
+    def check_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Write a few words first.")
+        return value
+
+
+class Report(Payload):
+    """Report one post or one reply."""
+
+    post_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
+    reply_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
+    reason: ReportReason
+
+    @model_validator(mode="after")
+    def one_target(self):
+        if (self.post_id is None) == (self.reply_id is None):
+            raise ValueError("Report one post or one reply.")
         return self

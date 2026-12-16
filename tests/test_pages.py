@@ -1,4 +1,4 @@
-"""The app page, its assets, old page addresses, and pages that must not be served."""
+"""The React app page, its built files, the addresses it answers, and pages that must not be served."""
 
 from pathlib import Path
 import re
@@ -7,61 +7,88 @@ import unittest
 from tests.server_case import ROOT, ServerTestCase
 
 FRONTEND = Path(ROOT, "frontend")
-ASSETS = FRONTEND / "assets"
+SOURCE = FRONTEND / "src"
+DIST = FRONTEND / "dist"
+BUILT = (DIST / "index.html").is_file()
+NOT_BUILT = "The frontend is not built. Run npm install and npm run build in frontend/."
+APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/bloom-circle", "/bloom-circle/12", "/dashboard",
+                 "/dashboard/overview", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
 
 
-class AppFilesTest(unittest.TestCase):
-    def test_one_app_page_with_no_inline_script_style_or_external_host(self):
-        self.assertEqual(sorted(page.name for page in FRONTEND.glob("*.html")), ["index.html"])
+class SourceFilesTest(unittest.TestCase):
+    def test_the_entry_page_loads_one_module_and_nothing_inline(self):
         html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-        self.assertIn("<title>PMOS-SAKHI", html)
-        self.assertIn('<script type="module" src="/assets/app.js"></script>', html)
-        self.assertNotRegex(html, r"<script(?![^>]*\ssrc=)")
-        for path in [FRONTEND / "index.html", *ASSETS.glob("*.js"), *ASSETS.glob("*.css")]:
+        self.assertIn("<title>PMOSathi", html)
+        self.assertEqual(re.findall(r"<script[^>]*>", html), ['<script type="module" src="/src/main.tsx">'])
+        self.assertNotIn("style=", html)
+
+    def test_components_set_no_inline_styles_and_load_nothing_from_other_hosts(self):
+        files = [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), *SOURCE.rglob("*.css")]
+        self.assertGreater(len(files), 20)
+        for path in files:
             text = path.read_text(encoding="utf-8")
             with self.subTest(path.name):
-                self.assertNotIn("style=", text)
-                self.assertNotRegex(text, r"https?://(?!www\.w3\.org)[^\s'\"]*\.(js|css|woff2?)\b")
+                self.assertNotRegex(text, r"\bstyle=\{")
+                self.assertNotRegex(text, r"https?://(?!www\.w3\.org)[^\s'\"`]*\.(js|css|woff2?|png|jpe?g|webp|svg)\b")
+                self.assertNotRegex(text, r"@import\s+url\(\s*['\"]?https?:")
 
-    def test_every_linked_asset_and_imported_module_exists(self):
-        html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-        for name in re.findall(r'(?:href|src)="/assets/([^"]+)"', html):
-            self.assertTrue((ASSETS / name).is_file(), name)
-        for module in ASSETS.glob("*.js"):
-            for name in re.findall(r"from '\./([^']+)'", module.read_text(encoding="utf-8")):
-                self.assertTrue((ASSETS / name).is_file(), f"{module.name} imports {name}")
-        for sheet in ASSETS.glob("*.css"):
-            for name in re.findall(r"url\('\./([^']+)'\)", sheet.read_text(encoding="utf-8")):
-                self.assertTrue((ASSETS / name).is_file(), f"{sheet.name} uses {name}")
-
-    def test_the_old_name_is_not_shown(self):
-        for path in [FRONTEND / "index.html", *ASSETS.glob("*.js")]:
-            text = re.sub(r"aara-(ins|reference|insights|dialog)[\w-]*", "", path.read_text(encoding="utf-8"))
+    def test_the_old_names_are_not_shown(self):
+        for path in [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), FRONTEND / "index.html"]:
+            text = re.sub(r"aara-(ins|reference|insights|dialog)[\w-]*|pmos-sakhi-wellness-v1", "", path.read_text(encoding="utf-8"))
             with self.subTest(path.name):
-                self.assertNotRegex(text, r"(?i)\baara\b")
+                self.assertNotRegex(text, r"(?i)\baara\b|PMOS-SAKHI")
+
+
+@unittest.skipUnless(BUILT, NOT_BUILT)
+class BuiltFilesTest(unittest.TestCase):
+    def test_the_built_page_has_no_inline_script_or_style(self):
+        html = (DIST / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<title>PMOSathi", html)
+        self.assertNotRegex(html, r"<script(?![^>]*\ssrc=)")
+        self.assertNotRegex(html, r"<style|style=")
+        for name in re.findall(r'(?:href|src)="/assets/([^"]+)"', html):
+            self.assertTrue((DIST / "assets" / name).is_file(), name)
+
+    def test_built_files_load_nothing_from_other_hosts(self):
+        for path in [*DIST.rglob("*.js"), *DIST.rglob("*.css")]:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path.name):
+                self.assertNotRegex(text, r"https?://(?!www\.w3\.org)[^\s'\"`)]*\.(js|css|woff2?)\b")
+                self.assertNotRegex(text, r"url\(\s*['\"]?https?:")
 
 
 class PageRoutesTest(ServerTestCase):
-    def test_the_app_is_served_with_a_strict_content_policy(self):
+    @unittest.skipUnless(BUILT, NOT_BUILT)
+    def test_every_app_address_gets_the_page_with_a_strict_content_policy(self):
         client, _ = self.client()
-        for path in ("/", "/index.html"):
-            status, headers, body, _ = self.request(client, path)
-            self.assertEqual(status, 200)
-            self.assertIn(b"PMOS-SAKHI", body)
-            self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
-        status, headers, _, _ = self.request(client, "/assets/app.js")
+        for path in APP_ADDRESSES:
+            with self.subTest(path):
+                status, headers, body, _ = self.request(client, path)
+                self.assertEqual(status, 200)
+                self.assertIn(b"PMOSathi", body)
+                self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
+                self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        script = re.search(rb'src="(/assets/[^"]+\.js)"', self.request(client, "/")[2]).group(1).decode()
+        status, headers, _, _ = self.request(client, script)
         self.assertEqual(status, 200)
         self.assertIn("javascript", headers["Content-Type"])
+        self.assertEqual(self.request(client, "/assets/fonts/dm-sans.woff2")[0], 200)
 
-    def test_old_page_addresses_open_their_section(self):
+    def test_unknown_addresses_are_not_found(self):
         client, _ = self.client()
-        for page, section in (("dashboard", "dashboard"), ("login", "privacy"), ("track", "privacy"),
-                              ("onboarding", "privacy"), ("trends", "trends"), ("chat", "chat")):
+        for path in ("/dashboard/settings", "/bloom-circle/abc", "/nothing.html", "/api/nothing"):
+            with self.subTest(path):
+                self.assertEqual(self.request(client, path)[0], 404)
+
+    def test_old_page_addresses_open_their_screen(self):
+        client, _ = self.client()
+        for page, target in (("dashboard", "/dashboard/overview"), ("login", "/dashboard"), ("track", "/dashboard"),
+                             ("onboarding", "/dashboard"), ("trends", "/dashboard/trends"), ("chat", "/dashboard/chat")):
             with self.subTest(page):
                 status, _, _, url = self.request(client, f"/{page}.html")
-                self.assertEqual(status, 200)
-                self.assertTrue(url.endswith(f"/#{section}"), url)
-        self.assertEqual(self.request(client, "/nothing.html")[0], 404)
+                self.assertTrue(url.endswith(target), url)
+                if BUILT:
+                    self.assertEqual(status, 200)
 
     def test_the_cdn_backed_api_reference_pages_are_off(self):
         client, _ = self.client()

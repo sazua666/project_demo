@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS chat_history (
 
 CREATE INDEX IF NOT EXISTS chat_history_user ON chat_history(user_id, id);
 
--- One check-in per user and day from the PMOS-SAKHI app (sleep, stress, cycle dates, symptoms and so on).
+-- One check-in per user and day from the PMOSathi app (sleep, stress, cycle dates, symptoms and so on).
 -- The payload is validated by models.WellnessEntry before it is written.
 CREATE TABLE IF NOT EXISTS wellness_entries (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -138,6 +138,56 @@ CREATE TABLE IF NOT EXISTS wellness_entries (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, day)
 );
+
+-- Bloom Circle, the anonymous community. Members appear only under a random nickname.
+CREATE TABLE IF NOT EXISTS community_members (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    nickname TEXT NOT NULL UNIQUE CHECK (length(nickname) BETWEEN 3 AND 40),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS community_posts (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    topic TEXT NOT NULL CHECK (topic IN ('general', 'diet-nutrition', 'fertility-ttc', 'mind-wellbeing',
+                                         'skin-hair', 'movement', 'small-wins')),
+    title TEXT NOT NULL CHECK (length(title) BETWEEN 4 AND 120),
+    body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS community_posts_listing ON community_posts(hidden, topic, id);
+
+CREATE TABLE IF NOT EXISTS community_replies (
+    id INTEGER PRIMARY KEY,
+    post_id INTEGER NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS community_replies_post ON community_replies(post_id, id);
+
+CREATE TABLE IF NOT EXISTS community_hearts (
+    post_id INTEGER NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (post_id, user_id)
+);
+
+-- One report per person and post or reply. Enough reports hide the post or reply.
+CREATE TABLE IF NOT EXISTS community_reports (
+    post_id INTEGER REFERENCES community_posts(id) ON DELETE CASCADE,
+    reply_id INTEGER REFERENCES community_replies(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (reason IN ('unkind', 'unsafe', 'spam', 'other')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((post_id IS NULL) <> (reply_id IS NULL))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS community_reports_post ON community_reports(post_id, user_id) WHERE post_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS community_reports_reply ON community_reports(reply_id, user_id) WHERE reply_id IS NOT NULL;
 """
 
 

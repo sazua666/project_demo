@@ -45,7 +45,7 @@ class PlanApiTests(ServerTestCase):
         anonymous, _ = self.client()
         owner, _ = self.register("owner@example.test")
         for client in (anonymous, owner):
-            self.assertTrue(self.request(client, "/plans.html")[3].endswith("/#food"))
+            self.assertTrue(self.request(client, "/plans.html")[3].endswith("/dashboard/food"))
 
     def test_access_and_limits(self):
         anonymous, _ = self.client()
