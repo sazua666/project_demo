@@ -1,0 +1,88 @@
+/* Tailwind without its preflight reset: base.css carries the project's own reset, so the workspace
+   keeps the exact look it had before the move to React. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./base.css" layer(base);
+/* Workspace styles: unchanged from the pre-React version. */
+@import "../workspace/styles/app.css";
+@import "../workspace/styles/checkin.css";
+@import "../workspace/styles/cycle.css";
+@import "../workspace/styles/insights.css";
+@import "../workspace/styles/trends.css";
+@import "../workspace/styles/chat.css";
+
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --color-ink: #30232c;
+  --color-muted: #6e626a;
+  --color-plum: #4b263e;
+  --color-plum-deep: #401b2e;
+  --color-plum-soft: #633653;
+  --color-rose: #a95668;
+  --color-rose-soft: #f3dbe2;
+  --color-peach: #f7c1a2;
+  --color-peach-soft: #fcebe1;
+  --color-lavender: #efe5f4;
+  --color-lilac: #c9a9d6;
+  --color-line: #eadfe5;
+  --color-paper: #fffdfb;
+  --color-canvas: #faf8f5;
+  --color-sage: #e3ecdf;
+  --animate-petal: petal-bloom 0.7s cubic-bezier(.2, .8, .25, 1) both;
+}
+
+@layer components {
+  .site-root { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-canvas); color: var(--color-ink); font-size: 16px; }
+  .site-root button { background: none; border: 0; padding: 0; color: inherit; }
+  .site-root ul, .site-root ol { margin: 0; padding: 0; list-style: none; }
+  .site-root input, .site-root textarea, .site-root select { color: inherit; }
+  .field { display: block; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-paper); color: var(--color-ink); }
+  .field:focus { outline: 2px solid #9d5b92; outline-offset: 1px; border-color: transparent; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-band { background: linear-gradient(100deg, #401b2e 0%, #5a2a47 45%, #7d3a5c 100%); }
+  .hero-band-art { background: linear-gradient(90deg, #401b2e 0%, #401b2e 38%, rgb(64 27 46 / .55) 56%, transparent 78%), url('/assets/hero.webp') right center / auto 100% no-repeat; }
+  @media (max-width: 767px) { .hero-band-art { background: linear-gradient(180deg, rgb(64 27 46 / .7), rgb(64 27 46 / .92)), url('/assets/hero.webp') 70% center / cover no-repeat; } }
+  .bloom-band { background: linear-gradient(120deg, #f6c9d4 0%, #e7c6ec 55%, #cdb9ee 100%); }
+  .circle-band { background: linear-gradient(120deg, #401b2e, #5b2846 60%, #6f3150); }
+  .petal-card { background: linear-gradient(160deg, #fffdfb, #f8eef5); }
+  /* Sections fade up as they scroll into view. In this layer so delay utilities apply. */
+  .reveal { opacity: 0; transform: translateY(22px); transition-property: opacity, transform; transition-duration: .7s; transition-timing-function: ease; }
+  .reveal.is-visible { opacity: 1; transform: none; }
+}
+
+/* Load animation: the logo blooms, then the page fades in. Played once per visit. */
+.intro-overlay {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 45%, #fffaf6 0%, #f6ebf2 60%, #efe0ec 100%);
+  animation: intro-leave .5s ease 1.75s forwards;
+}
+.intro-overlay .intro-ring { stroke-dasharray: 140; stroke-dashoffset: 140; animation: ring-draw 1s cubic-bezier(.6, .1, .2, 1) .1s forwards; }
+.intro-overlay .intro-petal { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: scale(.2); animation: petal-bloom .7s cubic-bezier(.2, .8, .25, 1) forwards; }
+.intro-overlay .intro-petal-1 { animation-delay: .55s; }
+.intro-overlay .intro-petal-2 { animation-delay: .7s; }
+.intro-overlay .intro-petal-3 { animation-delay: .85s; }
+.intro-overlay .intro-arm { stroke-dasharray: 30; stroke-dashoffset: 30; animation: ring-draw .6s ease .45s forwards; }
+.intro-overlay .intro-word { opacity: 0; transform: translateY(8px); animation: rise .6s ease 1.05s forwards; }
+.page-enter { animation: rise .7s ease both; }
+.page-enter-late { animation: rise .7s ease 1.85s both; }
+
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes petal-bloom { to { opacity: 1; transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes intro-leave { to { opacity: 0; visibility: hidden; } }
+@keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+.float-slow { animation: float-slow 6s ease-in-out infinite; }
+.spin-slow { animation: spin-slow 40s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay { display: none; }
+  .page-enter, .page-enter-late, .float-slow, .spin-slow { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
