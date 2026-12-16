@@ -1,8 +1,9 @@
-"""Create the synthetic accounts for PMOS-SAKHI, with 30 days of data ending today.
+"""Create the synthetic accounts for PMOSathi, with 30 days of data ending today.
 
 Two demo accounts (one PMOS, one General wellness) plus one account for each of the 30 people in
 database/pmos_users_synthetic.csv. Every account gets daily check-ins, meals from database/foods_demo.csv,
-exercise and, on the PMOS track, periods and daily symptom scores.
+exercise and, on the PMOS track, periods and daily symptom scores. Some of them also write the
+synthetic Bloom Circle posts, replies and hearts.
 
     .venv/bin/python scripts/seed_demo.py            # create any seeded account that is missing
     .venv/bin/python scripts/seed_demo.py --reset    # delete the seeded accounts and recreate them
@@ -12,7 +13,7 @@ All values are made up. The same day and fixed random seed give the same data.
 
 import argparse
 import csv
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -25,10 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.database import DATABASE, ROOT, connection, init_database  # noqa: E402
 from backend.deps import PASSWORDS  # noqa: E402
 from backend.models import (  # noqa: E402
-    DailyCheckIn, ExerciseEntry, GeneralProfile, MealEntry, PeriodEntry, PMOSProfile, Registration, SymptomDay,
-    WellnessEntry,
+    DailyCheckIn, ExerciseEntry, GeneralProfile, MealEntry, NewPost, NewReply, PeriodEntry, PMOSProfile, Registration,
+    SymptomDay, WellnessEntry,
 )
-from backend.repos import checkins, cycles, entries, exercise, foods, meals  # noqa: E402
+from backend.services.community import nickname  # noqa: E402
+from backend.repos import checkins, community, cycles, entries, exercise, foods, meals  # noqa: E402
 from backend.services.food_filters import allowed_diet_types, listed_allergens  # noqa: E402
 
 PASSWORD = "Demo-pass-123!"
@@ -359,6 +361,81 @@ def seed_user(db, account: dict, today: date, password_hash: str):
         entries.save(db, user_id, wellness_entry(day, log, profile, periods, symptom_scores, preferences, entry_rng))
 
 
+# Bloom Circle: synthetic posts by seeded people. (author, topic, title, body, hours ago, replies)
+# Replies are (author, text). Authors are row numbers in the dataset (1 = first person), or "demo".
+COMMUNITY = (
+    (1, "mind-wellbeing", "Can we talk about PMOS fatigue for a minute?",
+     "Does anyone else wake up feeling tired even after 7 to 8 hours of sleep? Some days it is hard to explain to people at work.",
+     5, ((3, "Yes! The afternoon slump is real for me. A short walk in the sun helps a little."),
+         (8, "You are not alone. Tracking sleep and stress helped me explain it to my doctor."),
+         (12, "Sending you a hug. Rest is productive too."))),
+    (4, "general", "Doing everything right but symptoms won't budge?",
+     "Eating better, walking most days, trying to sleep on time, and still dealing with irregular periods and acne. How do you stay patient?",
+     26, ((2, "Patience is so hard. I remind myself these habits help my long-term health even when I cannot see it yet."),
+          (9, "Same here. Writing down small changes helped: my energy improved before anything else did."),
+          ("demo", "This circle makes me feel less alone, honestly. Cheering for you."))),
+    (6, "small-wins", "Small win: three walks this week!",
+     "Nothing big, but I walked after dinner three times this week and my mood felt lighter. Cheering for anyone starting small.",
+     30, ((5, "That's a great win! Three walks is three more than zero."),
+          (14, "Love this. Starting small is how it sticks."))),
+    (10, "diet-nutrition", "Easy high-protein breakfast ideas?",
+     "I am vegetarian and mornings are rushed. What do you eat? I have been making besan chilla but need more ideas.",
+     47, ((7, "Moong dal chilla with curd, or poha with roasted chana, are my go-to."),
+          (15, "Paneer bhurji wraps! I prep the filling the night before."))),
+    (11, "fertility-ttc", "Feeling nervous about planning a pregnancy",
+     "We are starting to think about it next year. Did talking to a gynecologist early help you? What did you ask?",
+     70, ((13, "Talking early really helped me. I asked which check-ups to do first and how to track my cycles."),)),
+    (16, "skin-hair", "Chin hair is wrecking my confidence",
+     "I know it is common with PMOS but it still gets to me. What helped you feel better about it? Did you see a dermatologist?",
+     95, ((18, "It got to me too. A dermatologist walked me through the options and that alone eased my mind."),
+          (20, "You are so much more than one symptom. Sending kindness."))),
+    ("demo", "general", "Just heard PCOS is now called PMOS",
+     "My doctor mentioned the new name. The old one confused my family: they thought it was only about cysts. Does the new name help you explain it?",
+     120, ((17, "Yes! 'Metabolic' finally explains the tiredness and weight changes to my family."),)),
+    (19, "movement", "Yoga or strength training?",
+     "Trying to build a routine I can stick to. Which one do you enjoy more, and why?",
+     150, ()),
+    (21, "mind-wellbeing", "Explaining PMOS to my parents",
+     "They think I just need to eat less. How did you help your family understand?",
+     190, ((22, "I showed my mom the lifestyle page here. It helped that it says PMOS happens at every body size."),)),
+    (23, "small-wins", "Logged my cycle for three months straight",
+     "Finally I have dates to show my doctor instead of just saying it is irregular. Feels good to be prepared.",
+     240, ((24, "This is amazing. Proud of you!"), (25, "Goals! Starting my own log today."))),
+)
+
+
+def seed_community(db, accounts: list[dict], now: datetime | None = None) -> int:
+    """Synthetic Bloom Circle posts, replies and hearts. Skipped when seeded people have posted already."""
+    emails = [account["email"] for account in accounts]
+    marks = ", ".join("?" * len(emails))
+    ids = {row["email"]: row["id"] for row in db.execute(f"SELECT id, email FROM users WHERE email IN ({marks})", emails)}
+    if db.execute(f"SELECT 1 FROM community_posts WHERE user_id IN ({', '.join('?' * len(ids))}) LIMIT 1", list(ids.values())).fetchone():
+        return 0
+    people = [account["email"] for account in accounts if account["email"] not in DEMO_EMAILS]
+
+    def user(author) -> int:
+        return ids[DEMO_EMAILS[0] if author == "demo" else people[author - 1]]
+
+    for email, user_id in ids.items():
+        rng = random.Random(f"{SEED}:nickname:{email}")
+        while not community.add_member(db, user_id, nickname(rng)) and community.nickname(db, user_id) is None:
+            pass
+    now = now or datetime.now(timezone.utc).replace(microsecond=0)
+    stamp = lambda hours: (now - timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M:%S")  # noqa: E731
+    rng = random.Random(f"{SEED}:hearts")
+    count = 0
+    # Oldest first, so newer posts get higher ids, as they would in real use.
+    for author, topic, title, body, hours, replies in sorted(COMMUNITY, key=lambda post: -post[4]):
+        post = NewPost(topic=topic, title=title, body=body)
+        post_id = community.add_post(db, user(author), post.topic, post.title, post.body, stamp(hours))
+        for index, (replier, text) in enumerate(replies):
+            community.add_reply(db, post_id, user(replier), NewReply(body=text).body, stamp(hours - 1 - index * 2))
+        for hearter in rng.sample(list(ids.values()), rng.randint(2, 9)):
+            community.set_heart(db, hearter, post_id, True)
+        count += 1
+    return count
+
+
 def seed(db, today: date, reset: bool = False) -> list[str]:
     accounts = [*ACCOUNTS, *dataset_accounts(today)]
     emails = [account["email"] for account in accounts]
@@ -373,6 +450,7 @@ def seed(db, today: date, reset: bool = False) -> list[str]:
             password_hash = password_hash or PASSWORDS.hash(PASSWORD)
             seed_user(db, account, today, password_hash)
             created.append(account["email"])
+    seed_community(db, accounts)
     return created
 
 

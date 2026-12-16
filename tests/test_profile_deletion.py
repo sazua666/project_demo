@@ -35,6 +35,13 @@ class ProfileDeletionTests(ServerTestCase):
             })[0], 200)
         for client in (owner, pmos_other):
             self.assertEqual(self.request(client, "/api/chat", "POST", {"message": "How was my week?"})[0], 200)
+        post = {"topic": "general", "title": "Hello circle", "body": "Glad to be here."}
+        owner_post = json.loads(self.request(owner, "/api/community/posts", "POST", post)[2])["post"]["id"]
+        other_post = json.loads(self.request(pmos_other, "/api/community/posts", "POST", post)[2])["post"]["id"]
+        self.assertEqual(self.request(owner, f"/api/community/posts/{other_post}/replies", "POST", {"body": "Welcome!"})[0], 201)
+        self.assertEqual(self.request(pmos_other, f"/api/community/posts/{owner_post}/replies", "POST", {"body": "Hi!"})[0], 201)
+        self.assertEqual(self.request(owner, f"/api/community/posts/{other_post}/heart", "PUT", {})[0], 200)
+        self.assertEqual(self.request(owner, "/api/community/reports", "POST", {"post_id": other_post, "reason": "other"})[0], 200)
         second, _ = self.client()
         self.assertEqual(self.request(second, "/api/auth/login", "POST", {
             "email": "owner@example.test", "password": PASSWORD, "remember": True,
@@ -52,8 +59,12 @@ class ProfileDeletionTests(ServerTestCase):
         with closing(sqlite3.connect(self.database)) as db:
             self.assertIsNone(db.execute("SELECT id FROM users WHERE id = ?", (owner_id,)).fetchone())
             for table in ("profiles", "sessions", "daily_checkins", "meal_logs", "exercise_logs",
-                          "cycle_logs", "symptom_logs", "chat_history", "wellness_entries"):
+                          "cycle_logs", "symptom_logs", "chat_history", "wellness_entries", "community_members",
+                          "community_posts", "community_replies", "community_hearts", "community_reports"):
                 self.assertEqual(db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ?", (owner_id,)).fetchone()[0], 0)
+            # Replies others wrote under the deleted person's post go with it; their own post stays.
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM community_replies WHERE post_id = ?", (owner_post,)).fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM community_posts WHERE id = ?", (other_post,)).fetchone()[0], 1)
         self.assertEqual(self.request(owner, "/api/me")[0], 401)
         self.assertEqual(self.request(second, "/api/me")[0], 401)
         anonymous, _ = self.client()

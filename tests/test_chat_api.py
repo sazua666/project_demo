@@ -64,7 +64,7 @@ class ChatApiTests(ServerTestCase):
         anonymous, _ = self.client()
         owner, _ = self.register("owner@example.test")
         for client in (anonymous, owner):
-            self.assertTrue(self.request(client, "/chat.html")[3].endswith("/#chat"))
+            self.assertTrue(self.request(client, "/chat.html")[3].endswith("/dashboard/chat"))
 
     def test_bad_messages_are_refused(self):
         owner, _ = self.register("owner@example.test")

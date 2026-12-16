@@ -16,7 +16,7 @@ from ..services.trends import build_trends, period_days
 
 router = APIRouter(prefix="/api/chat")
 KNOWLEDGE_BASE = ROOT / "knowledge_base"
-# Accounts made in the app have no track until one is chosen; PMOS-SAKHI is PMOS-first.
+# Accounts made in the app have no track until one is chosen; PMOSathi is PMOS-first.
 DEFAULT_TRACK = "pmos"
 
 

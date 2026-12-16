@@ -32,14 +32,16 @@ from backend.database import DATABASE  # noqa: E402
 from scripts.seed_demo import DEMO_EMAILS, PASSWORD  # noqa: E402
 
 PMOS_EMAIL, GENERAL_EMAIL = DEMO_EMAILS
-APP_NAME = "PMOS-SAKHI"
-PUBLIC_PAGES = ("/", "/index.html")
-# Addresses of the earlier multi-page build, which now open a section of the app.
-OLD_PAGES = {"/login.html": "privacy", "/track.html": "privacy", "/onboarding.html": "privacy",
-             "/dashboard.html": "dashboard", "/log.html": "food", "/plans.html": "food",
-             "/trends.html": "trends", "/chat.html": "chat", "/cycle.html": "cycle"}
+APP_NAME = "PMOSathi"
+# The React app answers every one of these addresses with the same built page.
+PUBLIC_PAGES = ("/", "/index.html", "/lifestyle", "/bloom-circle", "/dashboard", "/dashboard/overview", "/dashboard/chat")
+# Addresses of the earlier multi-page build, which now open a screen of the app.
+OLD_PAGES = {"/login.html": "/dashboard", "/track.html": "/dashboard", "/onboarding.html": "/dashboard",
+             "/dashboard.html": "/dashboard/overview", "/log.html": "/dashboard/food", "/plans.html": "/dashboard/food",
+             "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle"}
 OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
-                  ("GET", "/api/session")}
+                  ("GET", "/api/session"), ("GET", "/api/community/posts"), ("GET", "/api/community/posts/{post_id}")}
+COMMUNITY_POST = {"topic": "small-wins", "title": "Demo check post", "body": "Three walks this week."}
 PMOS_ONLY = ("/api/cycles", "/api/symptoms", "/api/cycle-insights")
 
 
@@ -107,12 +109,17 @@ def signed_out(check: Checker, spec: dict):
     client, today = check.client(), date.today().isoformat()
     for path in PUBLIC_PAGES:
         check.check("anon", client, "GET", path, contains=APP_NAME)
-    for path, section in OLD_PAGES.items():
-        check.check("anon", client, "GET", path, goes_to=f"/#{section}")
+    for path, target in OLD_PAGES.items():
+        check.check("anon", client, "GET", path, goes_to=target)
     check.check("anon", client, "GET", "/api/session", contains='"authenticated":false')
-    for asset in sorted((ROOT / "frontend" / "assets").iterdir()):
+    built = ROOT / "frontend" / "dist" / "assets"
+    check.result(built.is_dir(), "anon     the frontend is built (frontend/dist)")
+    for asset in sorted(built.iterdir()) if built.is_dir() else []:
         if asset.is_file() and not asset.name.startswith("."):
             check.check("anon", client, "GET", f"/assets/{asset.name}")
+    listing = check.check("anon", client, "GET", "/api/community/posts", contains='"topics"')
+    if listing and listing["posts"]:
+        check.check("anon", client, "GET", f"/api/community/posts/{listing['posts'][0]['id']}", contains='"replies"')
     check.check("anon", client, "GET", "/openapi.json")
     for path in ("/docs", "/redoc"):
         check.check("anon", client, "GET", path, expect=404)
@@ -162,6 +169,23 @@ def shared_endpoints(check: Checker, who: str, client, email: str):
     check.check(who, client, "GET", "/api/chat/history", contains="messages")
 
 
+def community(check: Checker, who: str, client) -> None:
+    """Post in Bloom Circle, reply, heart and take it back. The post stays for the general user to report."""
+    check.check(who, client, "GET", "/api/community/me", contains="nickname")
+    created = check.check(who, client, "POST", "/api/community/posts", expect=201, data=COMMUNITY_POST)
+    if not created:
+        return
+    post_id = created["post"]["id"]
+    check.check(who, client, "GET", f"/api/community/posts/{post_id}", contains='"mine":true')
+    reply = check.check(who, client, "POST", f"/api/community/posts/{post_id}/replies", expect=201, data={"body": "Proud of this."})
+    check.check(who, client, "PUT", f"/api/community/posts/{post_id}/heart", contains='"hearted":true')
+    check.check(who, client, "DELETE", f"/api/community/posts/{post_id}/heart", contains='"hearted":false')
+    if reply:
+        check.check(who, client, "DELETE", f"/api/community/replies/{reply['reply']['id']}", expect=204)
+    check.check(who, client, "POST", "/api/community/posts", expect=200, contains='"held":true',
+                data={**COMMUNITY_POST, "body": "I want to end my life"})
+
+
 def pmos_user(check: Checker):
     who, today = "pmos", date.today().isoformat()
     client = sign_in(check, who, PMOS_EMAIL)
@@ -175,6 +199,7 @@ def pmos_user(check: Checker):
     check.check(who, client, "PUT", f"/api/symptoms/{today}", data={"symptoms": {"cramps": 1}})
     check.check(who, client, "GET", f"/api/symptoms?start={today}&end={today}", contains="cramps")
     check.check(who, client, "GET", "/api/cycle-insights", contains="cycles")
+    community(check, who, client)
     check.check(who, client, "POST", "/api/exercise", expect=403, origin="http://example.invalid")
     check.check(who, client, "POST", "/api/auth/logout", expect=204)
     check.check(who, client, "GET", "/api/me", expect=401)
@@ -184,6 +209,10 @@ def general_user(check: Checker, spec: dict):
     who, today = "general", date.today().isoformat()
     client = sign_in(check, who, GENERAL_EMAIL)
     shared_endpoints(check, who, client, GENERAL_EMAIL)
+    mine = check.check(who, client, "GET", "/api/community/posts?topic=small-wins", contains=COMMUNITY_POST["title"])
+    target = next((post for post in (mine or {}).get("posts", []) if post["title"] == COMMUNITY_POST["title"]), None)
+    if target:
+        check.check(who, client, "POST", "/api/community/reports", data={"post_id": target["id"], "reason": "other"})
     for path, operations in spec["paths"].items():
         if path.startswith(PMOS_ONLY):
             for method in (name.upper() for name in operations):
@@ -216,6 +245,9 @@ def new_account(check: Checker):
         "full_name": "Demo Check", "email": f"check-{uuid4().hex[:12]}@example.test",
         "phone": "9876543210", "password": PASSWORD, "consent": True,
     })
+    created = check.check(who, client, "POST", "/api/community/posts", expect=201, data=COMMUNITY_POST)
+    if created:
+        check.check(who, client, "DELETE", f"/api/community/posts/{created['post']['id']}", expect=204)
     check.check(who, client, "DELETE", "/api/account", expect=403, data={"password": "Wrong-password-1!"})
     check.check(who, client, "DELETE", "/api/account", expect=204, data={"password": PASSWORD})
     check.check(who, client, "GET", "/api/session", contains='"authenticated":false')
