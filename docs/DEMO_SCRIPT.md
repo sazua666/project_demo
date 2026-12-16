@@ -1,6 +1,6 @@
 # Demo script
 
-About 8 minutes. All data is synthetic.
+About 10 minutes. All data is synthetic, including the Bloom Circle posts.
 
 ## Before the demo (on the same day)
 
@@ -8,13 +8,14 @@ Run these in the project folder. On Windows use `.\.venv\Scripts\python.exe` in 
 
 ```bash
 .venv/bin/python scripts/seed_demo.py --reset
+(cd frontend && npm run build)
 .venv/bin/python scripts/demo_check.py
 .venv/bin/python -m uvicorn backend.main:app
 ```
 
 - The data ends on the day you seed it, so seed again on the day of the demo.
 - `demo_check.py` must end with `0 failed`.
-- Open <http://127.0.0.1:8000> in a private window, so no earlier sign-in is left over.
+- Open <http://127.0.0.1:8000> in a private window, so no earlier sign-in is left over and the intro animation plays.
 - The app needs no internet connection.
 
 Every seeded account uses the password `Demo-pass-123!`.
@@ -28,19 +29,19 @@ Every seeded account uses the password `Demo-pass-123!`.
 
 The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same way.
 
-## 1. Browser storage and sample data (1 minute)
+## 1. Home, Lifestyle and Bloom Circle (2 minutes)
 
-1. The Overview opens with **Sample data** in the top bar. Click it and say these are fictional check-ins.
-2. Click **Switch to my dashboard**. The page is empty: nothing is logged in this browser yet.
-3. Point out the sidebar footer: **Browser storage. Logs stay in this browser.**
+1. The logo blooms in, then the home page shows the rename: **Polyendocrine Metabolic Ovarian Syndrome**. Explain the logo: three petals for polyendocrine, metabolic and ovarian, an open circle for the cycle, and two arms for *sathi*, the companion.
+2. Scroll through **Explore**, the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
+3. Click **Lifestyle** in the navigation and jump to **Food and the Indian plate**. Say that it is guideline-informed, with no "PCOS diet".
+4. Click **Bloom Circle**. Show the nicknames, topic chips, hearts and **Reply first**. Say that anyone can read, but posting needs an account.
 
-## 2. Sign in (30 seconds)
+## 2. My Dashboard and sign-in (30 seconds)
 
-1. Click **Data & privacy**. Under **Server sync**, enter `demo.pmos@example.test` and the password, then click **Sign in and use sync**.
-2. The toast says **Server sync is on**. The sidebar footer now says **Signed in as Demo PMOS User**.
-3. Show **26 personal check-ins in your server database**, and **Download my logs**.
+1. Click **My Dashboard**. Click **Use demo account**, then **Sign in**.
+2. The workspace opens on **Overview**. The sidebar footer says **Server sync on · Signed in as Demo PMOS User**.
 
-To show sign-up instead, click **New here? Create an account**. The new account starts empty and can chat at once.
+To show browser-only use instead, sign out and click **Continue without an account**: the Overview shows **Sample data**, and nothing leaves the browser. To show sign-up, click **Create account**.
 
 ## 3. Overview and check-in (2 minutes)
 
@@ -77,9 +78,16 @@ Click **Ask Sakhi** and try these in order.
 
 Say that it matches keywords from fixed rules, uses no AI model, and can miss messages worded unexpectedly.
 
-## 8. Another account (30 seconds)
+## 8. Bloom Circle as a member (1 minute)
 
-1. In **Data & privacy**, click **Use this browser only** (this signs out).
+1. Click **Bloom Circle** in the sidebar. The aside shows your nickname.
+2. Click **Post**, choose **Small wins**, write a title and a line, and click **Share**. The post appears at the top, marked **You**.
+3. Open it, reply, send a heart, then **Delete post**.
+4. Optional: post `I want to end my life` to show that it is held, not published, and the helplines are shown.
+
+## 9. Another account (30 seconds)
+
+1. In the sidebar, click **Sign out**, then sign in again on **My Dashboard**.
 2. Sign in as `shreya.ghosh@example.test`. The Overview card and **Your insights** flag **More than 90 days since your last period**.
 3. Sign in as `demo.general@example.test` and ask Sakhi about periods: the General track only covers food and fitness.
 
@@ -89,5 +97,7 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 
 - **Is the data real?** No. All accounts and logs are synthetic, from `scripts/seed_demo.py` and `database/pmos_users_synthetic.csv`.
 - **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data.
+- **Is Bloom Circle moderated by people?** No. Keyword rules hold unsafe posts and refuse unkind words, and three reports hide a post. A real launch would need human moderators.
+- **Why React?** One component per screen, typed with TypeScript, styled with Tailwind, and built by Vite into plain files that FastAPI serves. Nothing loads from outside hosts.
 - **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.
 - **Is it medical advice?** No. It is self-management support.
