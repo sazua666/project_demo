@@ -79,15 +79,15 @@ export function PostCard({ post, signedIn, onUpdate, onNeedSignIn }: { post: api
         <div className="flex items-center gap-3"><Avatar nickname={post.nickname} /><Meta nickname={post.nickname} createdAt={post.created_at} topic={post.topic} />
           {post.mine && <span className="ml-auto shrink-0 rounded-full bg-lavender px-2.5 py-1 text-[12px] font-semibold text-plum">You</span>}</div>
         <h2 id={`post-${post.id}-title`} className="mt-4 text-[19px] font-bold leading-snug text-ink">
-          <Link to={`/bloom-circle/${post.id}`} className="hover:text-plum">{post.title}</Link>
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="hover:text-plum">{post.title}</Link>
         </h2>
         <p className="clamp-2 mt-1.5 text-[15px] leading-relaxed text-ink/75">{post.body}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <HeartButton post={post} signedIn={signedIn} onNeedSignIn={onNeedSignIn} onChange={(hearts, hearted) => onUpdate({ ...post, hearts, hearted })} />
-          <Link to={`/bloom-circle/${post.id}`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold text-plum ring-1 ring-line hover:bg-lavender">
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold text-plum ring-1 ring-line hover:bg-lavender">
             <Icon name="reply" size={15} /> {post.replies ? `${post.replies} ${post.replies === 1 ? 'reply' : 'replies'}` : 'Reply first'}
           </Link>
-          <Link to={`/bloom-circle/${post.id}`} className="ml-auto inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-plum" aria-label={`Open ${post.title}`}>Open <Icon name="chevron-right" size={15} /></Link>
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="ml-auto inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-plum" aria-label={`Open ${post.title}`}>Open <Icon name="chevron-right" size={15} /></Link>
         </div>
       </div>
     </article>

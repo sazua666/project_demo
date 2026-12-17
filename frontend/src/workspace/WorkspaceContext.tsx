@@ -78,8 +78,6 @@ type Workspace = {
   signedOut: () => void;
   announceSync: () => void;
   deleteAccount: (password: string) => Promise<void>;
-  copyBrowserLogs: () => Promise<void>;
-  browserEntryCount: number;
 };
 
 const WorkspaceContext = createContext<Workspace | null>(null);
@@ -286,8 +284,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     signedOut,
     announceSync: () => { announce.current = true; },
     deleteAccount,
-    copyBrowserLogs: () => importRecords(local.entries),
-    browserEntryCount: local.entries.length,
   };
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

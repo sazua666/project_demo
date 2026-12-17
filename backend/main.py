@@ -73,7 +73,7 @@ async def validation_error(_request: Request, error: RequestValidationError):
 
 # The app is one React page. The server sends it for every address the app routes itself.
 # Addresses of the earlier builds redirect to the matching screen so old bookmarks keep working.
-WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "evidence", "privacy"}
+WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "bloom-circle", "evidence", "privacy"}
 LEGACY_PAGES = {
     "dashboard.html": "/dashboard/overview", "cycle.html": "/dashboard/cycle", "log.html": "/dashboard/food",
     "plans.html": "/dashboard/food", "trends.html": "/dashboard/trends", "chat.html": "/dashboard/chat",
@@ -96,7 +96,6 @@ def app_shell():
 @app.get("/", include_in_schema=False)
 @app.get("/index.html", include_in_schema=False)
 @app.get("/lifestyle", include_in_schema=False)
-@app.get("/bloom-circle", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 @app.get("/credits", include_in_schema=False)
 def app_page():
@@ -110,11 +109,20 @@ def workspace_page(section: str):
     return app_shell()
 
 
-@app.get("/bloom-circle/{post_id}", include_in_schema=False)
+@app.get("/dashboard/bloom-circle/{post_id}", include_in_schema=False)
 def post_page(post_id: str):
     if not post_id.isdigit():
         raise HTTPException(404, "Page not found.")
     return app_shell()
+
+
+# Bloom Circle moved into the dashboard; its old addresses still work.
+@app.get("/bloom-circle", include_in_schema=False)
+@app.get("/bloom-circle/{post_id}", include_in_schema=False)
+def old_bloom_circle(post_id: str = ""):
+    if post_id and not post_id.isdigit():
+        raise HTTPException(404, "Page not found.")
+    return RedirectResponse(f"/dashboard/bloom-circle/{post_id}".rstrip("/"))
 
 
 @app.get("/{name}.html", include_in_schema=False)

@@ -24,15 +24,6 @@ export const sources: Source[] = [
     summary: 'Sets out how PCOS/PMOS is diagnosed in adults and teenagers, which cycle patterns need evaluation, and supports lifestyle choices suited to each person.',
   },
   {
-    id: 'hirsutism',
-    title: 'Evaluation and treatment of hirsutism in premenopausal women',
-    authors: 'Martin et al.',
-    year: 2018,
-    journal: 'The Journal of Clinical Endocrinology & Metabolism',
-    url: 'https://www.endocrine.org/clinical-practice-guidelines/hirsutism',
-    summary: 'Explains when excess coarse hair growth, accompanying menstrual changes, or rapid progression warrants clinical evaluation.',
-  },
-  {
     id: 'pmos-name',
     title: 'Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: a multistep global consensus process',
     authors: 'Teede et al.',
@@ -202,7 +193,7 @@ function appointmentFlags(entry: Entry, symptoms: Set<string>, hair: boolean, cy
     result.push({
       title: 'Rapid change in coarse hair growth',
       body: 'Contact a clinician promptly if new coarse hair appeared quickly, is spreading rapidly, or came with changes such as a deeper voice.',
-      sourceIds: ['hirsutism'],
+      sourceIds: ['cycles'],
     });
   }
   if ((cycle.daysSince ?? 0) > 90 && entry.pregnancy !== 'yes') {
@@ -239,7 +230,7 @@ function appointmentFlags(entry: Entry, symptoms: Set<string>, hair: boolean, cy
     result.push({
       title: 'Coarse hair growth with other changes',
       body: 'Mention the timing and location of new coarse hair, along with cycle changes or scalp hair thinning. A clinician can decide whether hormone or other checks would help.',
-      sourceIds: ['hirsutism', 'cycles'],
+      sourceIds: ['cycles'],
     });
   }
 
@@ -267,7 +258,7 @@ function buildInsights(entry: Entry, symptoms: Set<string>, hair: boolean, cycle
     add('cycle', 'Track the first day of bleeding', 'Record two period start dates to calculate an interval. Note any spotting separately from your period flow.', ['cycles']);
   }
   if (hair || symptoms.has('hair-fall') || symptoms.has('acne')) {
-    add('skin', 'Track skin and hair changes', 'Log where changes appear, when they started, and whether they are progressing. Mention new coarse facial or body hair or persistent scalp thinning at a clinician visit.', ['hirsutism', 'cycles']);
+    add('skin', 'Track skin and hair changes', 'Log where changes appear, when they started, and whether they are progressing. Mention new coarse facial or body hair or persistent scalp thinning at a clinician visit.', ['cycles']);
   }
   if (sleep !== null || entry.sleepQuality) {
     const title = adultSleep && sleep !== null && sleep < 7 ? 'Make room for more sleep' : 'Keep a steady sleep routine';

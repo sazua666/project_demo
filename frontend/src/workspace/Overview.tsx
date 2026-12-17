@@ -18,7 +18,7 @@ function Banner({ loggedToday }: { loggedToday: boolean }) {
   const { openCheckin } = useWorkspace();
   return (
     <section className="ov-banner" aria-labelledby="ov-banner-title">
-      <img className="ov-banner-woman" src="/assets/art/banner-woman.webp" alt="" width={360} height={230} />
+      <img className="ov-banner-woman" src="/assets/art/banner-woman-leaves.webp" alt="" width={360} height={230} />
       <img className="ov-banner-flower" src="/assets/art/banner-flower.webp" alt="" width={210} height={228} />
       <div className="ov-banner-text">
         <h2 id="ov-banner-title">Your wellbeing, at your pace</h2>

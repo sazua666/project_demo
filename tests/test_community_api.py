@@ -21,11 +21,14 @@ class CommunityApiTests(ServerTestCase):
         self.assertEqual(status, 200, body)
         return json.loads(body)
 
-    def test_visitors_can_read_and_see_nicknames_only(self):
+    def test_reading_needs_a_session_and_shows_nicknames_only(self):
         owner, _ = self.register("owner@example.test", complete=False)
         created = self.post(owner)["post"]
         anonymous, _ = self.client()
-        listing = self.listing(anonymous)
+        self.assertEqual(self.request(anonymous, "/api/community/posts")[0], 401)
+        self.assertEqual(self.request(anonymous, f"/api/community/posts/{created['id']}")[0], 401)
+        member, _ = self.register("member@example.test", complete=False)
+        listing = self.listing(member)
         self.assertEqual([post["id"] for post in listing["posts"]], [created["id"]])
         text = json.dumps(listing)
         for private in ("owner@example.test", "Example User", "user_id", "9876543210"):

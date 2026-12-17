@@ -73,7 +73,7 @@
 .ws-reminder-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
 .ws-reminder-list li > svg { flex: none; margin-top: 2px; color: #9d5b92; }
 .ws-reminder-list .text-link { display: flex; margin-top: 3px; }
-.ws-sync { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.ws-sync { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
 .ws-sync strong { display: block; color: var(--plum); }
 .ws-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-weight: 600; text-align: left; }
 .ws-menu-item:hover { background: #f6eef4; color: var(--plum); }

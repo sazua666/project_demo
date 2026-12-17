@@ -31,7 +31,7 @@ describe('guidance', () => {
   });
 
   it('cites PCOS/PMOS sources only', () => {
-    expect(sources.map(source => source.id)).toEqual(['cycles', 'hirsutism', 'pmos-name']);
+    expect(sources.map(source => source.id)).toEqual(['cycles', 'pmos-name']);
   });
 });
 
@@ -58,8 +58,9 @@ describe('small helpers', () => {
   });
 
   it('only returns to addresses inside the app after sign-in', () => {
-    expect(safeNext('/bloom-circle')).toBe('/bloom-circle');
-    expect(safeNext('/bloom-circle/12')).toBe('/bloom-circle/12');
+    expect(safeNext('/dashboard/bloom-circle')).toBe('/dashboard/bloom-circle');
+    expect(safeNext('/dashboard/bloom-circle/12')).toBe('/dashboard/bloom-circle/12');
+    expect(safeNext('/bloom-circle')).toBe('/dashboard/overview');
     expect(safeNext('/dashboard/chat')).toBe('/dashboard/chat');
     expect(safeNext('https://evil.example')).toBe('/dashboard/overview');
     expect(safeNext('//evil.example')).toBe('/dashboard/overview');

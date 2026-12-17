@@ -34,13 +34,14 @@ from scripts.seed_demo import DEMO_EMAILS, PASSWORD  # noqa: E402
 PMOS_EMAIL, GENERAL_EMAIL = DEMO_EMAILS
 APP_NAME = "PMOSathi"
 # The React app answers every one of these addresses with the same built page.
-PUBLIC_PAGES = ("/", "/index.html", "/lifestyle", "/bloom-circle", "/dashboard", "/dashboard/overview", "/dashboard/chat")
-# Addresses of the earlier multi-page build, which now open a screen of the app.
+PUBLIC_PAGES = ("/", "/index.html", "/lifestyle", "/dashboard", "/dashboard/overview", "/dashboard/chat", "/dashboard/bloom-circle")
+# Addresses of the earlier builds, which now open a screen of the app.
 OLD_PAGES = {"/login.html": "/dashboard", "/track.html": "/dashboard", "/onboarding.html": "/dashboard",
              "/dashboard.html": "/dashboard/overview", "/log.html": "/dashboard/food", "/plans.html": "/dashboard/food",
-             "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle"}
+             "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle",
+             "/bloom-circle": "/dashboard/bloom-circle"}
 OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
-                  ("GET", "/api/session"), ("GET", "/api/community/posts"), ("GET", "/api/community/posts/{post_id}")}
+                  ("GET", "/api/session")}
 COMMUNITY_POST = {"topic": "small-wins", "title": "Demo check post", "body": "Three walks this week."}
 PMOS_ONLY = ("/api/cycles", "/api/symptoms", "/api/cycle-insights")
 
@@ -117,9 +118,6 @@ def signed_out(check: Checker, spec: dict):
     for asset in sorted(built.iterdir()) if built.is_dir() else []:
         if asset.is_file() and not asset.name.startswith("."):
             check.check("anon", client, "GET", f"/assets/{asset.name}")
-    listing = check.check("anon", client, "GET", "/api/community/posts", contains='"topics"')
-    if listing and listing["posts"]:
-        check.check("anon", client, "GET", f"/api/community/posts/{listing['posts'][0]['id']}", contains='"replies"')
     check.check("anon", client, "GET", "/openapi.json")
     for path in ("/docs", "/redoc"):
         check.check("anon", client, "GET", path, expect=404)

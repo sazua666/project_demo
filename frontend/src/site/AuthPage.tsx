@@ -141,7 +141,7 @@ export function DashboardEntry() {
               </form>
               <div className="mt-7 border-t border-line pt-6">
                 <Link to="/dashboard/overview" className="inline-flex items-center gap-2 text-[15px] font-bold text-rose hover:text-plum">Continue without an account <Icon name="arrow-right" size={15} /></Link>
-                <p className="mt-1 text-[13px] text-muted">Your check-ins stay in this browser. Ask Petal and posting in Bloom Circle need an account.</p>
+                <p className="mt-1 text-[13px] text-muted">Your check-ins stay in this browser. Ask Petal and Bloom Circle need an account.</p>
               </div>
             </>
           )}

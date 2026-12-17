@@ -17,10 +17,13 @@ import { Insights } from './Insights';
 import { Trends } from './Trends';
 import { AskPetal } from './AskPetal';
 import { DataPrivacy } from './DataPrivacy';
+import { BloomCircle } from '../community/BloomCircle';
+import { PostPage } from '../community/PostPage';
+import { signInLink } from '../community/shared';
 
 const BRAND = 'PMOSathi';
 
-type NavItem = { id: string; label: string; icon: IconName; to?: string };
+type NavItem = { id: string; label: string; icon: IconName };
 const nav: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'house' },
   { id: 'cycle', label: 'Cycle tracker', icon: 'calendar' },
@@ -29,20 +32,21 @@ const nav: NavItem[] = [
   { id: 'food', label: 'Food guide', icon: 'apple' },
   { id: 'trends', label: 'Trends', icon: 'chart' },
   { id: 'chat', label: 'Ask Petal', icon: 'chat' },
+  { id: 'bloom-circle', label: 'Bloom Circle', icon: 'flower' },
 ];
 const extraNav: NavItem[] = [
   { id: 'evidence', label: 'Evidence library', icon: 'book' },
-  { id: 'bloom', label: 'Bloom Circle', icon: 'flower', to: '/bloom-circle' },
   { id: 'privacy', label: 'Data & privacy', icon: 'shield' },
 ];
-const SECTIONS = [...nav, ...extraNav].filter(item => !item.to).map(item => item.id);
+const SECTIONS = [...nav, ...extraNav].map(item => item.id);
 
 export function WorkspacePage() {
-  const { section = 'overview' } = useParams();
+  // /dashboard/bloom-circle/:postId has no :section part.
+  const { section = 'bloom-circle', postId } = useParams();
   if (!SECTIONS.includes(section)) return <Navigate to="/dashboard/overview" replace />;
   return (
     <WorkspaceProvider>
-      <WorkspaceLayout section={section} />
+      <WorkspaceLayout section={section} postId={postId} />
     </WorkspaceProvider>
   );
 }
@@ -50,13 +54,13 @@ export function WorkspacePage() {
 function NavLinkItem({ item, active }: { item: NavItem; active: string }) {
   const isActive = active === item.id;
   return (
-    <Link className={`nav-item${isActive ? ' is-active' : ''}`} to={item.to ?? `/dashboard/${item.id}`} aria-current={isActive ? 'page' : undefined}>
+    <Link className={`nav-item${isActive ? ' is-active' : ''}`} to={`/dashboard/${item.id}`} aria-current={isActive ? 'page' : undefined}>
       <Icon name={item.icon} size={19} /><span>{item.label}</span>
     </Link>
   );
 }
 
-function WorkspaceLayout({ section }: { section: string }) {
+function WorkspaceLayout({ section, postId }: { section: string; postId?: string }) {
   const workspace = useWorkspace();
   const session = useSession();
   const location = useLocation();
@@ -109,14 +113,14 @@ function WorkspaceLayout({ section }: { section: string }) {
   }
 
   const startLabel = workspace.personalEntries.some(entry => entry.date === today()) ? 'Edit check-in' : 'Log check-in';
-  const name = workspace.syncActive ? firstName(session.info?.user?.full_name) : '';
+  const name = firstName(session.info?.user?.full_name);
   const overview = section === 'overview';
 
   return (
     <div className={`ws-app${mobileOpen ? ' menu-open' : ''}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <aside className="sidebar" id="site-sidebar" aria-label={BRAND} ref={sidebar}>
-        <Link className="brand" to="/" aria-label={`${BRAND} home page`}>
+        <Link className="brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}>
           <LogoMark size={46} className="brand-mark" />
           <span className="brand-text"><Wordmark className="brand-word" /><span className="brand-tagline">Track • Care • Thrive</span></span>
         </Link>
@@ -137,7 +141,7 @@ function WorkspaceLayout({ section }: { section: string }) {
               <button ref={menuButton} className="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-controls="site-sidebar" aria-expanded={mobileOpen} onClick={() => changeMobile(!mobileOpen)}>
                 <Icon name="menu" size={22} />
               </button>
-              <Link className="mobile-brand" to="/dashboard/overview" aria-label={`${BRAND} overview`}><LogoMark size={28} /><Wordmark /></Link>
+              <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} /><Wordmark /></Link>
             </div>
             {overview && (
               <div className="topbar-greeting">
@@ -165,7 +169,7 @@ function WorkspaceLayout({ section }: { section: string }) {
           </div>
         </header>
         <main className="main-content" id="main-content" tabIndex={-1} ref={main}>
-          <Section section={section} />
+          <Section section={section} postId={postId} />
         </main>
         <footer className="site-footer">
           <span>{BRAND} · Cycle &amp; wellness</span>
@@ -181,13 +185,17 @@ function WorkspaceLayout({ section }: { section: string }) {
   );
 }
 
-function Section({ section }: { section: string }) {
+function Section({ section, postId }: { section: string; postId?: string }) {
   const location = useLocation();
+  const session = useSession();
   const { restoring } = useWorkspace();
   // Wait for the sign-in check, so a signed-in person never sees browser or sample data first.
   if (restoring) return <p className="page-loading" role="status">Loading your dashboard…</p>;
   const state = (location.state ?? {}) as { section?: string; date?: string; entryDate?: string };
   switch (section) {
+    case 'bloom-circle':
+      if (!session.info?.authenticated) return <Navigate to={signInLink(location.pathname)} replace />;
+      return postId ? <PostPage /> : <BloomCircle />;
     case 'cycle': return <CycleTracker />;
     case 'check-in': return <CheckIn key={`${state.date || today()}-${location.key}`} section={state.section} date={state.date} />;
     case 'insights': case 'food': case 'evidence':
@@ -203,9 +211,10 @@ function Avatar({ name }: { name: string }) {
   return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
 }
 
-// The account menu at the foot of the sidebar: sync status, Data & privacy, and sign in or out.
+// The account menu at the foot of the sidebar: who is signed in, Data & privacy, and log in or out.
 function ProfileMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
-  const { syncActive, restoring } = useWorkspace();
+  const { restoring } = useWorkspace();
+  const user = useSession().info?.user;
   const menu = usePopover();
   const close = () => menu.setOpen(false);
   return (
@@ -213,16 +222,16 @@ function ProfileMenu({ name, onSignOut }: { name: string; onSignOut: () => void 
       {menu.open && (
         <div ref={menu.panel} id="ws-profile-menu" className="ws-popover ws-popover-up">
           <p className="ws-sync"><span className="privacy-mark"><Icon name="lock" size={16} /></span>
-            <span><strong>{restoring ? 'Checking sign-in' : syncActive ? 'Server sync on' : 'Browser storage'}</strong>{syncActive ? 'Your logs are saved to your account.' : 'Logs stay in this browser.'}</span></p>
+            <span>{user ? <><strong>Signed in as {user.full_name}</strong>{user.email}</> : <><strong>Not signed in</strong>Logs stay in this browser.</>}</span></p>
           <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
-          {syncActive
-            ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Sign out</button>
-            : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in to sync</Link>}
+          {user
+            ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Log out</button>
+            : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in</Link>}
         </div>
       )}
       <button ref={menu.button} type="button" className="ws-profile-button" aria-expanded={menu.open} aria-controls="ws-profile-menu" onClick={menu.toggle}>
         <Avatar name={name} />
-        <span className="ws-profile-text"><strong>{name || 'Guest'}</strong><span>{syncActive ? 'Your profile' : 'Browser only'}</span></span>
+        <span className="ws-profile-text"><strong>{restoring ? 'Loading…' : name || 'Guest'}</strong><span>{restoring ? '' : user ? 'Your profile' : 'Browser only'}</span></span>
         <Icon name="chevron-down" size={16} />
       </button>
     </div>

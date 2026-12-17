@@ -134,7 +134,7 @@ function EmptyState({ onLog }: { onLog: () => void }) {
   );
 }
 
-const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'With egg', 'non-vegetarian': 'Non-vegetarian' };
+const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'Contains egg', 'non-vegetarian': 'Non-vegetarian' };
 const mealFilters = ['All', 'Breakfast', 'Lunch', 'Dinner'] as const;
 
 function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () => void }) {
