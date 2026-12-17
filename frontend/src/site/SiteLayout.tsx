@@ -85,6 +85,7 @@ function SiteFooter() {
             <li><Link className="hover:text-white" to="/bloom-circle">Bloom Circle</Link></li>
             <li><Link className="hover:text-white" to="/dashboard">My Dashboard</Link></li>
             <li><Link className="hover:text-white" to="/dashboard/evidence">Evidence library</Link></li>
+            <li><Link className="hover:text-white" to="/credits">Photo credits</Link></li>
           </ul>
         </div>
         <div>
