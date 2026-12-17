@@ -69,7 +69,7 @@ type Workspace = {
   setDialog: (dialog: DialogState) => void;
   go: (section: string, state?: Record<string, unknown>) => void;
   openCheckin: (section?: string, date?: string) => void;
-  saveCheckin: (entry: Entry) => Promise<void>;
+  saveCheckin: (entry: Entry, notice?: string) => Promise<void>;
   importRecords: (records: Entry[]) => Promise<void>;
   toggleSample: () => void;
   deleteLogs: () => Promise<void>;
@@ -175,7 +175,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [showToast]);
 
-  const saveCheckin = useCallback(async (entry: Entry) => {
+  // With a notice the page stays put and shows it; otherwise the check-in's guidance opens.
+  const saveCheckin = useCallback(async (entry: Entry, notice?: string) => {
     const validDate = typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : today();
     const nextEntry = { ...entry, date: validDate };
     if (restoring || writing.current) return;
@@ -185,7 +186,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         await api.putEntry(nextEntry);
         setSyncEntries(current => [...(current ?? []).filter(record => record.date !== validDate), nextEntry]);
         setSyncSample(false);
-        go('insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
+        if (notice) showToast(notice);
+        else go('insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
       } catch (error) {
         if ((error as api.ApiError).status === 401) signedOut();
         showToast((error as Error).message);
@@ -195,10 +197,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return;
     }
     const persisted = save({ sample: false, entries: [...local.entries.filter(record => record.date !== validDate), nextEntry] });
-    go('insights', {
-      entryDate: validDate,
-      notice: persisted ? 'Check-in saved on this device.' : 'Browser storage is unavailable. This check-in will last for this visit only.',
-    });
+    const message = persisted ? notice ?? 'Check-in saved on this device.' : 'Browser storage is unavailable. This check-in will last for this visit only.';
+    if (notice) showToast(message);
+    else go('insights', { entryDate: validDate, notice: message });
   }, [restoring, syncActive, go, signedOut, showToast, save, local.entries]);
 
   const importRecords = useCallback(async (incoming: Entry[]) => perform(async () => {

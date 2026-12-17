@@ -38,7 +38,7 @@
 }
 .ov-button:hover { background: var(--plum-hover); transform: translateY(-1px); }
 
-.ov-stale { margin: -6px 0 -8px; color: var(--muted); font-size: .93rem; }
+.ov-banner-last { margin-top: 12px; color: #5a3f50; font-size: .95rem; font-weight: 600; }
 
 /* Stat cards */
 .ov-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -91,11 +91,11 @@
 .ov-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .ov-card-head h2 { display: flex; align-items: center; gap: 10px; color: #3f1f35; font: 400 clamp(24px, 2vw, 28px)/1.1 var(--serif); }
 .ov-card-head h2 svg { color: #5b3a52; }
-.ov-icon-link { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f6eef3; color: #704667; }
+.ov-icon-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f6eef3; color: #704667; }
 .ov-icon-link:hover { background: #eddcea; }
 
 .ov-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 100px; background: #f4edf2; }
-.ov-tabs button { min-height: 34px; padding: 5px 14px; border: 0; border-radius: 100px; background: transparent; color: #5b4553; font-size: .95rem; font-weight: 600; }
+.ov-tabs button { min-height: 44px; padding: 5px 14px; border: 0; border-radius: 100px; background: transparent; color: #5b4553; font-size: .95rem; font-weight: 600; }
 .ov-tabs button:hover { background: #ebdfe8; }
 .ov-tabs button.is-active { background: var(--plum); color: #fff7fb; }
 

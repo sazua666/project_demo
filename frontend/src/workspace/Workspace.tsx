@@ -143,7 +143,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
               </button>
               <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} /><Wordmark /></Link>
             </div>
-            {overview && (
+            {overview && session.info !== null && (
               <div className="topbar-greeting">
                 <h1>{greeting()}{name && `, ${name}`}</h1>
                 <p>A gentle check-in with how you’re feeling today.</p>

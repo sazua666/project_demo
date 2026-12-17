@@ -34,6 +34,16 @@ export const sources: Source[] = [
   },
 ];
 
+// Questions to take to a clinician visit: listed on the home page, ticked and downloaded in Your insights.
+export const doctorQuestions = [
+  'Do my symptoms fit PMOS, and what else could explain them?',
+  'Which tests would help, and what do the results mean for me?',
+  'What can I do about irregular periods, skin or hair changes?',
+  'How often should my blood pressure, blood sugar and cholesterol be checked?',
+  'Who else could help me, such as a dietitian or a counsellor?',
+  'What should I know before planning a pregnancy?',
+];
+
 const guidanceByLevel: Record<string, { level: Level; urgency: string | null; title: string; description: string }> = {
   emergency: {
     level: 'urgent',

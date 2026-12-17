@@ -57,11 +57,11 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
       {!open ? (
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f6c9d4] to-[#cdb9ee] text-plum"><Icon name="flower" size={21} /></span>
-          <button type="button" onClick={start} className="min-w-0 flex-1 text-left">
+          <button type="button" onClick={start} className="min-h-[44px] min-w-0 flex-1 text-left">
             <span className="block text-[16px] font-bold text-ink">What’s on your mind?</span>
             <span className="block truncate text-[14px] text-muted">{signedIn ? 'Ask a question or share a small win' : 'Sign in to ask a question or share a small win'}</span>
           </button>
-          <button type="button" onClick={start} className="shrink-0 rounded-full bg-[#d0607d] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#bb4f6c]">Post</button>
+          <button type="button" onClick={start} className="min-h-[44px] shrink-0 rounded-full bg-[#d0607d] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#bb4f6c]">Post</button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -70,7 +70,7 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
             <legend className="mb-2 text-[14px] font-semibold text-ink">Topic</legend>
             <div className="flex flex-wrap gap-2">
               {TOPICS.map(item => (
-                <label key={item.id} className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition ${topic === item.id ? 'bg-plum text-paper ring-plum' : 'bg-canvas text-ink ring-line hover:bg-lavender'}`}>
+                <label key={item.id} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition ${topic === item.id ? 'bg-plum text-paper ring-plum' : 'bg-canvas text-ink ring-line hover:bg-lavender'}`}>
                   <input type="radio" className="sr-only" name="topic" value={item.id} checked={topic === item.id} onChange={() => setTopic(item.id)} />{item.label}
                 </label>
               ))}
@@ -83,8 +83,8 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
           <p className="text-[13px] text-muted">Please be kind, keep personal details out, and share experiences rather than medicine doses.</p>
           {error && <p role="alert" className="text-[14px] font-semibold text-[#8c2949]">{error}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full px-5 py-2.5 text-[15px] font-semibold text-muted hover:text-plum">Cancel</button>
-            <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-2.5 text-[15px] font-bold text-paper hover:bg-plum-soft"><Icon name="send" size={16} /> {busy ? 'Sharing…' : 'Share'}</button>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] rounded-full px-5 py-2.5 text-[15px] font-semibold text-muted hover:text-plum">Cancel</button>
+            <button type="submit" disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-plum px-6 py-2.5 text-[15px] font-bold text-paper hover:bg-plum-soft"><Icon name="send" size={16} /> {busy ? 'Sharing…' : 'Share'}</button>
           </div>
         </form>
       )}
@@ -154,7 +154,7 @@ export function BloomCircle() {
           <div role="group" aria-label="Filter by topic" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [scrollbar-width:none]">
             {[{ id: '', label: 'All' }, ...TOPICS].map(item => (
               <button key={item.id || 'all'} type="button" aria-pressed={topic === item.id} onClick={() => setTopic(item.id)}
-                className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ring-1 transition ${topic === item.id ? 'bg-[#d0607d] text-white ring-[#d0607d]' : 'bg-paper text-ink ring-line hover:bg-lavender'}`}>
+                className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ring-1 transition ${topic === item.id ? 'bg-[#d0607d] text-white ring-[#d0607d]' : 'bg-paper text-ink ring-line hover:bg-lavender'}`}>
                 {item.label}
               </button>
             ))}
@@ -171,7 +171,7 @@ export function BloomCircle() {
           <div className="space-y-5">
             {posts.map(post => <PostCard key={post.id} post={post} signedIn={signedIn} onUpdate={update} onNeedSignIn={needSignIn} />)}
           </div>
-          {nextBefore && <button type="button" onClick={() => load(topic, nextBefore)} className="mx-auto block rounded-full bg-paper px-6 py-3 font-semibold text-plum ring-1 ring-line hover:bg-lavender">Show older posts</button>}
+          {nextBefore && <button type="button" onClick={() => load(topic, nextBefore)} className="mx-auto block min-h-[44px] rounded-full bg-paper px-6 py-3 font-semibold text-plum ring-1 ring-line hover:bg-lavender">Show older posts</button>}
         </div>
 
         <aside className="space-y-5" aria-label="About Bloom Circle">
