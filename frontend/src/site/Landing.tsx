@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigationType } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
@@ -282,7 +282,8 @@ function Journey() {
 
 export function Landing() {
   const location = useLocation();
-  const requested = (location.state as { intro?: boolean } | null)?.intro === true;
+  // A logo click asks for the intro; going Back or Forward to that page later does not.
+  const requested = useNavigationType() !== 'POP' && (location.state as { intro?: boolean } | null)?.intro === true;
   const [intro, setIntro] = useState(() => shouldPlayIntro(requested));
   const [delayed] = useState(intro);
   const done = useCallback(() => setIntro(false), []);
