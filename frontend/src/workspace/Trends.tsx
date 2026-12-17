@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import * as api from '../lib/api';
 import { readable, today } from '../lib/dates';
+import { sleepLabel } from '../lib/overview';
 import { useWorkspace } from './WorkspaceContext';
 
 const RANGES = [14, 28, 90];
@@ -34,11 +35,6 @@ type Point = { key: string; title: string; value: number | null; short?: string 
 type Select = (chart: string, key: string) => void;
 
 const shortDay = (day: string) => readable(day);
-
-function sleepLabel(value: number): string {
-  const minutes = Math.round(value * 60);
-  return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes / 60}h`;
-}
 
 function ticks(low: number, high: number): number[] {
   const rough = (high - low) / 4 || 1;

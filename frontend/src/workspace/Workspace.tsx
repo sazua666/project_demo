@@ -2,36 +2,40 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
-import { LogoMark } from '../components/Logo';
+import { LogoMark, Wordmark } from '../components/Logo';
+import { Sprig } from '../components/Sprig';
 import { readable, today } from '../lib/dates';
+import { getGuidance } from '../lib/guidance';
+import { firstName, greeting } from '../lib/overview';
 import { useSession } from '../lib/session';
 import { WorkspaceProvider, useWorkspace } from './WorkspaceContext';
+import { usePopover } from './usePopover';
 import { Overview } from './Overview';
 import { CycleTracker } from './CycleTracker';
 import { CheckIn } from './CheckIn';
 import { Insights } from './Insights';
 import { Trends } from './Trends';
-import { AskSakhi } from './AskSakhi';
+import { AskPetal } from './AskPetal';
 import { DataPrivacy } from './DataPrivacy';
 
-export const BRAND = 'PMOSathi';
+const BRAND = 'PMOSathi';
 
 type NavItem = { id: string; label: string; icon: IconName; to?: string };
 const nav: NavItem[] = [
-  { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'overview', label: 'Overview', icon: 'house' },
   { id: 'cycle', label: 'Cycle tracker', icon: 'calendar' },
-  { id: 'check-in', label: 'Daily check-in', icon: 'clipboard' },
-  { id: 'insights', label: 'Your insights', icon: 'sparkles' },
-  { id: 'food', label: 'Food guide', icon: 'plate' },
+  { id: 'check-in', label: 'Daily check-in', icon: 'heart' },
+  { id: 'insights', label: 'Your insights', icon: 'bars' },
+  { id: 'food', label: 'Food guide', icon: 'apple' },
   { id: 'trends', label: 'Trends', icon: 'chart' },
-  { id: 'chat', label: 'Ask Sakhi', icon: 'chat' },
+  { id: 'chat', label: 'Ask Petal', icon: 'chat' },
 ];
 const extraNav: NavItem[] = [
   { id: 'evidence', label: 'Evidence library', icon: 'book' },
   { id: 'bloom', label: 'Bloom Circle', icon: 'flower', to: '/bloom-circle' },
   { id: 'privacy', label: 'Data & privacy', icon: 'shield' },
 ];
-export const SECTIONS = [...nav, ...extraNav].filter(item => !item.to).map(item => item.id);
+const SECTIONS = [...nav, ...extraNav].filter(item => !item.to).map(item => item.id);
 
 export function WorkspacePage() {
   const { section = 'overview' } = useParams();
@@ -105,32 +109,25 @@ function WorkspaceLayout({ section }: { section: string }) {
   }
 
   const startLabel = workspace.personalEntries.some(entry => entry.date === today()) ? 'Edit check-in' : 'Log check-in';
-  const user = session.info?.user;
+  const name = workspace.syncActive ? firstName(session.info?.user?.full_name) : '';
+  const overview = section === 'overview';
 
   return (
     <div className={`ws-app${mobileOpen ? ' menu-open' : ''}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <aside className="sidebar" id="site-sidebar" aria-label={BRAND} ref={sidebar}>
         <Link className="brand" to="/" aria-label={`${BRAND} home page`}>
-          <span className="brand-mark"><LogoMark size={27} tone="light" /></span>
-          <span className="brand-word">PMOSathi<span className="brand-period">.</span></span>
+          <LogoMark size={46} className="brand-mark" />
+          <span className="brand-text"><Wordmark className="brand-word" /><span className="brand-tagline">Track • Care • Thrive</span></span>
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
-          <span className="nav-caption">WORKSPACE</span>
           {nav.map(item => <NavLinkItem key={item.id} item={item} active={section} />)}
         </nav>
         <nav className="utility-nav" aria-label="Resources">
-          <span className="nav-caption">RESOURCES</span>
           {extraNav.map(item => <NavLinkItem key={item.id} item={item} active={section} />)}
         </nav>
-        <div className="sidebar-privacy">
-          <span className="privacy-mark"><Icon name="lock" size={16} /></span>
-          <div>
-            <strong>{workspace.restoring ? 'Checking sign-in' : workspace.syncActive ? 'Server sync on' : 'Browser storage'}</strong>
-            <span>{workspace.restoring ? 'One moment…' : workspace.syncActive ? `Signed in as ${user?.full_name || 'you'}.` : 'Logs stay in this browser.'}</span>
-            {workspace.syncActive && <button type="button" className="text-link sidebar-signout" onClick={signOut}>Sign out</button>}
-          </div>
-        </div>
+        <ProfileMenu name={name} onSignOut={signOut} />
+        <Sprig className="sidebar-sprig" />
       </aside>
       <button className="mobile-scrim" type="button" aria-label="Close navigation" onClick={() => changeMobile(false)} />
       <div className="shell">
@@ -140,9 +137,14 @@ function WorkspaceLayout({ section }: { section: string }) {
               <button ref={menuButton} className="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-controls="site-sidebar" aria-expanded={mobileOpen} onClick={() => changeMobile(!mobileOpen)}>
                 <Icon name="menu" size={22} />
               </button>
-              <Link className="mobile-brand" to="/dashboard/overview" aria-label={`${BRAND} overview`}>PMOSathi<span>.</span></Link>
-              <span className="top-date"><Icon name="calendar" size={16} /> <time dateTime={today()}>{readable(today(), { weekday: 'long', month: 'long', day: 'numeric' })}</time></span>
+              <Link className="mobile-brand" to="/dashboard/overview" aria-label={`${BRAND} overview`}><LogoMark size={28} /><Wordmark /></Link>
             </div>
+            {overview && (
+              <div className="topbar-greeting">
+                <h1>{greeting()}{name && `, ${name}`}</h1>
+                <p>A gentle check-in with how you’re feeling today.</p>
+              </div>
+            )}
             <div className="topbar-actions">
               {workspace.sample && !workspace.restoring && (
                 <button type="button" className="sample-badge" onClick={() => workspace.setDialog({
@@ -151,9 +153,14 @@ function WorkspaceLayout({ section }: { section: string }) {
                   label: 'Switch to my dashboard', onConfirm: workspace.toggleSample,
                 })}><span /> Sample data</button>
               )}
-              <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
-                <Icon name="plus" size={17} /> <span>{startLabel}</span>
-              </button>
+              <span className="top-date"><Icon name="calendar-plain" size={18} /> <time dateTime={today()}>{readable(today(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</time></span>
+              <Reminders />
+              <Link className="top-avatar" to="/dashboard/privacy" aria-label="Your profile and data"><Avatar name={name} /></Link>
+              {!overview && (
+                <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
+                  <Icon name="plus" size={17} /> <span>{startLabel}</span>
+                </button>
+              )}
             </div>
           </div>
         </header>
@@ -162,7 +169,10 @@ function WorkspaceLayout({ section }: { section: string }) {
         </main>
         <footer className="site-footer">
           <span>{BRAND} · Cycle &amp; wellness</span>
-          <Link to="/dashboard/evidence">How guidance is built <Icon name="arrow-up-right" size={12} /></Link>
+          <span className="site-footer-links">
+            <Link to="/dashboard/evidence">How guidance is built <Icon name="arrow-up-right" size={12} /></Link>
+            <Link to="/credits">Photo credits <Icon name="arrow-up-right" size={12} /></Link>
+          </span>
         </footer>
       </div>
       <WorkspaceDialog />
@@ -183,10 +193,76 @@ function Section({ section }: { section: string }) {
     case 'insights': case 'food': case 'evidence':
       return <Insights page={section} entryDate={state.entryDate} />;
     case 'trends': return <Trends />;
-    case 'chat': return <AskSakhi />;
+    case 'chat': return <AskPetal />;
     case 'privacy': return <DataPrivacy />;
     default: return <Overview />;
   }
+}
+
+function Avatar({ name }: { name: string }) {
+  return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
+}
+
+// The account menu at the foot of the sidebar: sync status, Data & privacy, and sign in or out.
+function ProfileMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const { syncActive, restoring } = useWorkspace();
+  const menu = usePopover();
+  const close = () => menu.setOpen(false);
+  return (
+    <div className="ws-profile">
+      {menu.open && (
+        <div ref={menu.panel} id="ws-profile-menu" className="ws-popover ws-popover-up">
+          <p className="ws-sync"><span className="privacy-mark"><Icon name="lock" size={16} /></span>
+            <span><strong>{restoring ? 'Checking sign-in' : syncActive ? 'Server sync on' : 'Browser storage'}</strong>{syncActive ? 'Your logs are saved to your account.' : 'Logs stay in this browser.'}</span></p>
+          <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
+          {syncActive
+            ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Sign out</button>
+            : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in to sync</Link>}
+        </div>
+      )}
+      <button ref={menu.button} type="button" className="ws-profile-button" aria-expanded={menu.open} aria-controls="ws-profile-menu" onClick={menu.toggle}>
+        <Avatar name={name} />
+        <span className="ws-profile-text"><strong>{name || 'Guest'}</strong><span>{syncActive ? 'Your profile' : 'Browser only'}</span></span>
+        <Icon name="chevron-down" size={16} />
+      </button>
+    </div>
+  );
+}
+
+// The bell: reminders worked out from the logs (today's check-in, a care flag). The count is in the label.
+function Reminders() {
+  const { records, personalEntries, restoring, openCheckin } = useWorkspace();
+  const navigate = useNavigate();
+  const panel = usePopover();
+  const latest = records[0];
+  const guidance = latest ? getGuidance(latest, new Date(), records) : null;
+  const items: { id: string; icon: IconName; text: string; label: string; action: () => void }[] = [];
+  if (!restoring && !personalEntries.some(entry => entry.date === today())) {
+    items.push({ id: 'check-in', icon: 'clipboard', text: 'Today’s check-in is waiting.', label: 'Start check-in', action: () => openCheckin('daily') });
+  }
+  if (guidance && (guidance.level === 'urgent' || guidance.level === 'soon')) {
+    items.push({ id: 'care', icon: 'alert', text: guidance.title, label: 'View insights', action: () => navigate('/dashboard/insights') });
+  }
+  return (
+    <div className="ws-bell-wrap">
+      <button ref={panel.button} type="button" className="icon-button ws-bell" aria-expanded={panel.open} aria-controls="ws-reminders"
+        aria-label={items.length ? `Reminders, ${items.length} new` : 'Reminders, none'} onClick={panel.toggle}>
+        <Icon name="bell" size={21} />{items.length > 0 && <span className="ws-bell-dot" />}
+      </button>
+      {panel.open && (
+        <div ref={panel.panel} id="ws-reminders" className="ws-popover" role="region" aria-label="Reminders">
+          <p className="ws-popover-title">Reminders</p>
+          {items.length ? (
+            <ul className="ws-reminder-list">{items.map(item => (
+              <li key={item.id}><Icon name={item.icon} size={18} />
+                <span>{item.text}<button type="button" className="text-link" onClick={() => { panel.setOpen(false); item.action(); }}>{item.label} <Icon name="arrow-right" size={13} /></button></span>
+              </li>
+            ))}</ul>
+          ) : <p className="ws-popover-empty">You’re all caught up.</p>}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function WorkspaceDialog() {

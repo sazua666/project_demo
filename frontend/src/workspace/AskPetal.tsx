@@ -1,4 +1,4 @@
-// Ask Sakhi: the offline, rule-based chatbot. Answers come from the server; nothing calls an AI model.
+// Ask Petal: the offline, rule-based chatbot. Answers come from the server; nothing calls an AI model.
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
@@ -24,7 +24,7 @@ function Bubble({ role, message, outcome }: api.ChatMessage) {
     <li className={`chat-row chat-row--${role}${urgent ? ' chat-row--escalate' : ''}`}>
       {role === 'assistant' && <span className="chat-avatar" aria-hidden="true"><LogoMark size={22} tone="light" /></span>}
       <div className="chat-bubble">
-        <span className="chat-who">{role === 'user' ? 'You' : 'Sakhi'}</span>
+        <span className="chat-who">{role === 'user' ? 'You' : 'Petal'}</span>
         {urgent && <strong className="chat-urgent"><Icon name="alert" size={16} /> Please talk to a doctor</strong>}
         <p className="chat-text">{mark < 0 ? message : message.slice(0, mark)}</p>
       </div>
@@ -35,11 +35,11 @@ function Bubble({ role, message, outcome }: api.ChatMessage) {
 function SignedOut() {
   return (
     <>
-      <header className="page-heading"><h1>Ask Sakhi</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
+      <header className="page-heading"><h1>Ask Petal</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
       <section className="surface chat-signin" aria-labelledby="chat-signin-title">
         <span className="chat-empty-icon"><Icon name="chat" size={25} /></span>
-        <h2 id="chat-signin-title">Sign in to chat with Sakhi</h2>
-        <p>Sakhi reads the logs in your account to answer questions about your week, so it needs server sync. Your browser-only check-ins stay where they are.</p>
+        <h2 id="chat-signin-title">Sign in to chat with Petal</h2>
+        <p>Petal reads the logs in your account to answer questions about your week, so it needs server sync. Your browser-only check-ins stay where they are.</p>
         <AccountAccess />
       </section>
       <p className="page-footnote"><Icon name="shield" size={15} /> General information and your own logs only, not medical advice. In an emergency call 112.</p>
@@ -47,7 +47,7 @@ function SignedOut() {
   );
 }
 
-export function AskSakhi() {
+export function AskPetal() {
   const { syncActive } = useWorkspace();
   return syncActive ? <ChatPanel /> : <SignedOut />;
 }
@@ -135,23 +135,23 @@ function ChatPanel() {
   const busy = sending || loading;
   return (
     <>
-      <header className="page-heading"><h1>Ask Sakhi</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
+      <header className="page-heading"><h1>Ask Petal</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
       <div className="chat-layout">
-        <section className="surface chat-panel" aria-label="Chat with Sakhi">
+        <section className="surface chat-panel" aria-label="Chat with Petal">
           <div className="chat-panel-head">
             <span className="brand-mark chat-head-mark" aria-hidden="true"><LogoMark size={26} tone="light" /></span>
-            <div><h2>Sakhi</h2><p>Your wellness companion · works offline</p></div>
+            <div><h2>Petal</h2><p>Your wellness companion · works offline</p></div>
           </div>
           <div className="chat-scroll" id="chat-scroll" tabIndex={0} role="region" aria-label="Conversation" ref={scroller}>
             {loading && <p className="chat-status" role="status">Loading your conversation…</p>}
             <div className="chat-welcome" hidden={loading || messages.length > 0}>
               <span className="focus-icon"><Icon name="sparkles" size={20} /></span>
-              <div><strong>Namaste! I’m Sakhi.</strong><p>Ask about your sleep, water or exercise this week, or about food and movement. Try one of the questions below.</p></div>
+              <div><strong>Namaste! I’m Petal.</strong><p>Ask about your sleep, water or exercise this week, or about food and movement. Try one of the questions below.</p></div>
             </div>
             <ol className="chat-log" role="log" aria-live="polite" aria-relevant="additions" ref={log}>
               {messages.map(({ key, ...item }) => <Bubble key={key} {...item} />)}
             </ol>
-            <div className="chat-typing" hidden={!sending}><span className="chat-avatar" aria-hidden="true"><LogoMark size={22} tone="light" /></span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span><span className="sr-only">Sakhi is replying</span></div>
+            <div className="chat-typing" hidden={!sending}><span className="chat-avatar" aria-hidden="true"><LogoMark size={22} tone="light" /></span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span><span className="sr-only">Petal is replying</span></div>
           </div>
           <p className="chat-error" role="alert" hidden={!error}>{error}</p>
           <div className="chart-controls chat-prompts" role="group" aria-label="Quick questions">
@@ -163,19 +163,19 @@ function ChatPanel() {
             <button type="submit" className="button button-primary chat-send" disabled={busy}><Icon name="send" size={17} /><span>Send</span></button>
           </form>
         </section>
-        <aside className="chat-rail" aria-label="About Sakhi">
+        <aside className="chat-rail" aria-label="About Petal">
           <section className="focus-card focus-flag">
             <div className="focus-icon"><Icon name="alert" size={20} /></div>
             <div><h2>In an emergency</h2><p>Call 112 or go to the nearest hospital. If you are thinking of harming yourself, call Tele-MANAS on 14416.</p></div>
           </section>
           <section className="focus-card">
             <div className="focus-icon"><Icon name="sparkles" size={20} /></div>
-            <div><h2>How Sakhi answers</h2><p>It checks for urgent warning signs first, never diagnoses or advises on medicines, then answers from your last 7 days of logs or from its notes.</p>
+            <div><h2>How Petal answers</h2><p>It checks for urgent warning signs first, never diagnoses or advises on medicines, then answers from your last 7 days of logs or from its notes.</p>
               <Link to="/dashboard/insights" className="text-link">View your insights <Icon name="arrow-right" size={14} /></Link></div>
           </section>
         </aside>
       </div>
-      <p className="page-footnote"><Icon name="shield" size={15} /> General information and your own logs only, not medical advice. Sakhi matches keywords and can miss things, and its notes are drafts under review.</p>
+      <p className="page-footnote"><Icon name="shield" size={15} /> General information and your own logs only, not medical advice. Petal matches keywords and can miss things, and its notes are drafts under review.</p>
     </>
   );
 }
