@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LogoMark, Wordmark } from './Logo';
 
 const SEEN = 'pmosathi-intro-seen';
+const INTRO_MS = 3300; // matches .intro-overlay in styles/index.css
 
 // Whether the intro plays on this visit: once per browser session, and never with reduced motion.
 export function shouldPlayIntro(): boolean {
@@ -17,7 +18,7 @@ export function IntroAnimation({ onDone }: { onDone: () => void }) {
   const [gone, setGone] = useState(false);
   useEffect(() => {
     try { sessionStorage.setItem(SEEN, '1'); } catch { /* storage may be blocked */ }
-    const timer = window.setTimeout(() => { setGone(true); onDone(); }, 2300);
+    const timer = window.setTimeout(() => { setGone(true); onDone(); }, INTRO_MS);
     return () => window.clearTimeout(timer);
   }, [onDone]);
   if (gone) return null;

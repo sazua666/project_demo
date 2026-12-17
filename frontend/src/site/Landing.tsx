@@ -7,15 +7,23 @@ import { Reveal } from '../components/Reveal';
 import * as api from '../lib/api';
 import { timeAgo } from '../lib/dates';
 
-const explore: { label: string; to: string; icon: IconName; tile: string; shape: string }[] = [
-  { label: 'Causes, diagnosis and symptoms', to: '/lifestyle#understanding', icon: 'search', tile: 'from-lavender to-[#e3d2ee]', shape: 'bg-lilac/50' },
-  { label: 'Periods and cycles', to: '/lifestyle#cycles', icon: 'drop', tile: 'from-rose-soft to-[#f0c9d3]', shape: 'bg-rose/25' },
-  { label: 'Skin and hair', to: '/lifestyle#skin-hair', icon: 'sparkles', tile: 'from-peach-soft to-[#f8d6c1]', shape: 'bg-peach/60' },
-  { label: 'Food and the Indian plate', to: '/lifestyle#plate', icon: 'plate', tile: 'from-sage to-[#cfe0c8]', shape: 'bg-[#a9c79c]/45' },
-  { label: 'Movement that fits you', to: '/lifestyle#movement', icon: 'activity', tile: 'from-[#e5ecf6] to-[#cfdcef]', shape: 'bg-[#9db6dc]/45' },
-  { label: 'Sleep, stress and mood', to: '/lifestyle#mind', icon: 'moon', tile: 'from-lavender to-[#d9c8ea]', shape: 'bg-plum/15' },
-  { label: 'Weight, without stigma', to: '/lifestyle#weight', icon: 'heart', tile: 'from-rose-soft to-peach-soft', shape: 'bg-rose/20' },
-  { label: 'Long-term health', to: '/lifestyle#long-term', icon: 'shield', tile: 'from-[#f1ece4] to-[#e6dccd]', shape: 'bg-[#c8b59a]/45' },
+const explore: { label: string; to: string; image: string }[] = [
+  { label: 'Causes, diagnosis and symptoms', to: '/lifestyle#understanding', image: '/assets/photos/explore/diagnosis.webp' },
+  { label: 'Periods and cycles', to: '/lifestyle#cycles', image: '/assets/photos/explore/cycles.webp' },
+  { label: 'Skin and hair', to: '/lifestyle#skin-hair', image: '/assets/photos/explore/skin-hair.webp' },
+  { label: 'Food and the Indian plate', to: '/lifestyle#plate', image: '/assets/photos/explore/indian-plate.webp' },
+  { label: 'Movement that fits you', to: '/lifestyle#movement', image: '/assets/photos/explore/movement.webp' },
+  { label: 'Sleep, stress and mood', to: '/lifestyle#mind', image: '/assets/photos/explore/sleep.webp' },
+  { label: 'Weight, without stigma', to: '/lifestyle#weight', image: '/assets/photos/explore/weight.webp' },
+  { label: 'Long-term health', to: '/lifestyle#long-term', image: '/assets/photos/explore/long-term.webp' },
+];
+
+const features: { title: string; text: string; to: string; icon: IconName; tone: string }[] = [
+  { title: 'Track your cycle', text: 'Know your body better', to: '/dashboard/cycle', icon: 'calendar', tone: 'bg-rose-soft text-rose' },
+  { title: 'Nutrition guide', text: 'Indian meals and recipes', to: '/dashboard/food', icon: 'apple', tone: 'bg-lavender text-plum' },
+  { title: 'Get insights', text: 'Discover your patterns', to: '/dashboard/insights', icon: 'bars', tone: 'bg-sage text-[#4c7440]' },
+  { title: 'Bloom Circle', text: 'Share and support', to: '/bloom-circle', icon: 'users', tone: 'bg-rose-soft text-rose' },
+  { title: 'Ask Petal', text: 'Answers from your own logs', to: '/dashboard/chat', icon: 'chat', tone: 'bg-lavender text-plum' },
 ];
 
 const doctorQuestions = [
@@ -28,40 +36,97 @@ const doctorQuestions = [
 ];
 
 function Hero({ delayed }: { delayed: boolean }) {
-  const letter = 'text-peach';
+  const enter = delayed ? 'page-enter-late' : 'page-enter';
   return (
-    <section className="hero-band relative overflow-hidden text-paper" aria-labelledby="hero-title">
-      <div className="hero-band-art absolute inset-0 opacity-90" aria-hidden="true" />
-      <div className={`relative mx-auto max-w-6xl px-5 pb-20 pt-16 md:pb-28 md:pt-24 ${delayed ? 'page-enter-late' : 'page-enter'}`}>
-        <p className="eyebrow inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-peach ring-1 ring-white/15">
-          <Icon name="sparkles" size={14} /> PCOS has a new name
-        </p>
-        <h1 id="hero-title" className="mt-6 max-w-3xl font-serif text-[46px] leading-[.98] tracking-tight sm:text-[64px] md:text-[78px]">
-          <span className={letter}>P</span>olyendocrine <span className={letter}>M</span>etabolic <span className={letter}>O</span>varian <span className={letter}>S</span>yndrome
-        </h1>
-        <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-paper/85">
-          In May 2026 a global consensus renamed PCOS to <strong className="text-white">PMOS</strong>, because the condition is about hormones and metabolism, not cysts. PMOSathi is a gentle companion to help you understand it and live well with it.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-3">
-          <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-peach px-6 py-3.5 text-[15px] font-bold text-plum-deep shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#f9cfb6]">
-            <Icon name="user" size={18} /> Open my dashboard
-          </Link>
-          <Link to="/bloom-circle" className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-bold text-paper ring-1 ring-white/40 transition hover:bg-white/10">
-            <Icon name="flower" size={18} /> Visit Bloom Circle
-          </Link>
+    <section className="hero-light relative overflow-hidden" aria-labelledby="hero-title">
+      <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pt-6 md:grid-cols-[1.05fr_1fr] md:gap-2 md:pt-12">
+        <div className={`relative z-10 pb-10 md:pb-20 ${enter}`}>
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#f6dfe9] px-4 py-2 text-[14px] font-semibold text-plum">
+            <Icon name="sparkles" size={15} /> Your wellness companion
+          </p>
+          <h1 id="hero-title" className="mt-6 font-serif text-[42px] leading-[1.02] tracking-tight text-plum-deep sm:text-[56px] lg:text-[68px]">
+            Polyendocrine <span className="text-plum-soft">Metabolic</span> <span className="hero-swash text-rose">Ovarian</span> Syndrome
+          </h1>
+          <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink/85">
+            In May 2026 a global consensus renamed PCOS to <strong className="text-plum">PMOS</strong>, because the condition is about hormones and metabolism, not cysts. PMOSathi is a gentle companion to help you understand it and live well with it.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3.5 text-[15px] font-bold text-paper shadow-lg shadow-plum/20 transition hover:-translate-y-0.5 hover:bg-plum-soft">
+              <Icon name="home" size={18} /> Open my dashboard <Icon name="arrow-right" size={17} />
+            </Link>
+            <Link to="/bloom-circle" className="inline-flex items-center gap-2 rounded-full bg-paper/60 px-6 py-3.5 text-[15px] font-bold text-plum ring-1 ring-plum/35 transition hover:bg-paper">
+              <Icon name="flower" size={18} /> Visit Bloom Circle
+            </Link>
+          </div>
+        </div>
+        <div className={`order-first -mx-5 md:order-none md:mx-0 ${enter}`}>
+          <img className="hero-woman h-auto w-full" src="/assets/art/hero-woman.webp" width={834} height={458}
+            alt="Illustration of a smiling woman with her eyes closed, surrounded by purple flowers, with the words: Know more. Take care better." />
         </div>
       </div>
     </section>
   );
 }
 
-function Welcome() {
-  const chips: { icon: IconName; label: string; place: string }[] = [
-    { icon: 'calendar', label: 'Cycle tracker', place: 'left-2 top-10 sm:left-0' },
-    { icon: 'clipboard', label: 'Daily check-in', place: 'right-0 top-4' },
-    { icon: 'chat', label: 'Ask Sakhi', place: 'left-6 bottom-8 sm:left-2' },
-    { icon: 'flower', label: 'Bloom Circle', place: 'right-2 bottom-14' },
+function Features() {
+  return (
+    <nav className="relative z-10 mx-auto -mt-6 max-w-6xl px-5 md:-mt-10" aria-label="What you can do in PMOSathi">
+      <ul className="grid grid-cols-1 gap-1 rounded-[26px] bg-paper p-2.5 shadow-xl shadow-plum/10 ring-1 ring-line min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        {features.map(item => (
+          <li key={item.title}>
+            <Link to={item.to} className="flex h-full items-center gap-3 rounded-[18px] p-3 transition hover:bg-lavender/60">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${item.tone}`}><Icon name={item.icon} size={22} /></span>
+              <span className="min-w-0"><span className="block text-[15px] font-bold text-ink">{item.title}</span><span className="block text-[13px] text-muted">{item.text}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+// An illustrative dashboard card, labelled as an example.
+function ExampleOverview() {
+  const tiles: { icon: IconName; label: string; value: string; note: string; tone: string }[] = [
+    { icon: 'moon', label: 'Sleep', value: '7h 20m', note: '+30 min', tone: 'bg-lavender text-plum' },
+    { icon: 'droplet', label: 'Water', value: '5/8', note: 'glasses', tone: 'bg-[#e2f0f8] text-[#2f79ad]' },
+    { icon: 'walk', label: 'Movement', value: '32 min', note: 'walking', tone: 'bg-sage text-[#4c7440]' },
+    { icon: 'smile', label: 'Mood', value: 'Calm', note: 'stress 2 of 5', tone: 'bg-peach-soft text-[#b8653a]' },
   ];
+  const line = [32, 26, 22, 18, 14, 16, 22];
+  return (
+    <div className="rounded-[26px] bg-paper p-5 shadow-xl shadow-plum/10 ring-1 ring-line sm:p-6" role="img"
+      aria-label="Example of the dashboard: cycle day 12, 7 hours 20 minutes of sleep, 5 of 8 glasses of water, 32 minutes of movement and a calm mood.">
+      <div aria-hidden="true">
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 font-bold text-ink"><span className="text-rose"><Icon name="sparkles" size={17} /></span> Your wellness overview</p>
+          <span className="rounded-full bg-lavender px-3 py-1 text-[12px] font-semibold text-plum">Example</span>
+        </div>
+        <div className="mt-5 grid items-center gap-4 sm:grid-cols-[auto_1fr]">
+          <div className="relative mx-auto h-36 w-36">
+            <svg viewBox="0 0 120 120" className="h-full w-full"><circle cx="60" cy="60" r="50" fill="none" stroke="#f6e3ea" strokeWidth="11" /><circle cx="60" cy="60" r="50" fill="none" stroke="#d67a96" strokeWidth="11" strokeLinecap="round" pathLength={100} strokeDasharray="43 100" transform="rotate(-90 60 60)" /></svg>
+            <p className="absolute inset-0 grid place-content-center text-center text-plum"><span className="font-serif text-[18px]">Cycle day</span><span className="font-serif text-[44px] leading-none">12</span></p>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {tiles.map(tile => (
+              <div key={tile.label} className="rounded-2xl bg-canvas p-3 ring-1 ring-line">
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-muted"><span className={`grid h-7 w-7 place-items-center rounded-full ${tile.tone}`}><Icon name={tile.icon} size={15} /></span>{tile.label}</p>
+                <p className="mt-1.5 font-serif text-[24px] leading-none text-ink">{tile.value}</p>
+                <p className="mt-1 text-[12px] text-muted">{tile.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <svg viewBox="0 0 300 50" className="mt-4 h-14 w-full" preserveAspectRatio="none">
+          <path d={`M0 ${line[0]} ${line.map((y, index) => `L ${index * 50} ${y}`).join(' ')} L300 50 L0 50 Z`} fill="#efe5f4" />
+          <path d={line.map((y, index) => `${index ? 'L' : 'M'} ${index * 50} ${y}`).join(' ')} fill="none" stroke="#6b3a63" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function Welcome() {
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2" aria-labelledby="welcome-title">
       <Reveal>
@@ -69,24 +134,13 @@ function Welcome() {
         <h2 id="welcome-title" className="mt-3 font-serif text-[46px] leading-none text-plum md:text-[58px]">Welcome to PMOSathi.</h2>
         <p className="mt-6 text-[16px] leading-relaxed text-ink/85">Polyendocrine Metabolic Ovarian Syndrome (PMOS), formerly known as Polycystic Ovary Syndrome (PCOS), is one of the most common hormonal conditions in women of reproductive age. It can affect periods, skin and hair, weight, mood and long-term health.</p>
         <p className="mt-4 text-[16px] leading-relaxed text-ink/85"><em className="font-serif text-[20px] text-rose">Sathi</em> means companion. Log a one-minute check-in, see your patterns over time, get clear signs for when to see a doctor, and find people who understand in Bloom Circle.</p>
-        <p className="mt-4 text-[14px] leading-relaxed text-muted">The guidance is informed by the 2023 International Evidence-based Guideline. PMOSathi never diagnoses: only a clinician can.</p>
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold text-ink">
+          {['Cycle tracking', 'Wellness insights', 'Supportive community'].map(item => <li key={item} className="flex items-center gap-2"><span className="grid h-5 w-5 place-items-center rounded-full bg-plum text-paper"><Icon name="check" size={12} strokeWidth={2.4} /></span>{item}</li>)}
+        </ul>
+        <p className="mt-6 text-[14px] leading-relaxed text-muted">The guidance is informed by the 2023 International Evidence-based Guideline. PMOSathi never diagnoses: only a clinician can.</p>
+        <Link to="/dashboard" className="mt-7 inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3.5 text-[15px] font-bold text-paper transition hover:-translate-y-0.5 hover:bg-plum-soft">Start your wellness journey <Icon name="arrow-right" size={17} /></Link>
       </Reveal>
-      <Reveal delay={1}>
-        <div className="relative mx-auto aspect-square w-full max-w-[440px]">
-          <div className="absolute inset-6 rounded-full bg-gradient-to-br from-lavender via-rose-soft to-peach-soft" />
-          <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
-            <circle className="spin-slow" cx="50" cy="50" r="46" fill="none" stroke="#c9a9d6" strokeWidth=".5" strokeDasharray="1.5 3" />
-          </svg>
-          <div className="float-slow absolute inset-0 grid place-items-center">
-            <div className="grid h-44 w-44 place-items-center rounded-full bg-paper shadow-xl shadow-plum/10"><LogoMark size={120} /></div>
-          </div>
-          {chips.map(chip => (
-            <span key={chip.label} className={`absolute ${chip.place} inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-[14px] font-semibold text-plum shadow-md shadow-plum/10 ring-1 ring-line`}>
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-lavender"><Icon name={chip.icon} size={15} /></span>{chip.label}
-            </span>
-          ))}
-        </div>
-      </Reveal>
+      <Reveal delay={1}><ExampleOverview /></Reveal>
     </section>
   );
 }
@@ -99,11 +153,9 @@ function Explore() {
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {explore.map((item, index) => (
           <Reveal as="li" key={item.label} delay={(index % 4) as 0 | 1 | 2 | 3}>
-            <Link to={item.to} className="group block overflow-hidden rounded-[22px] bg-paper shadow-sm ring-1 ring-line transition hover:-translate-y-1 hover:shadow-lg hover:shadow-plum/10">
-              <div className={`relative h-40 overflow-hidden bg-gradient-to-br ${item.tile}`} aria-hidden="true">
-                <span className={`absolute -right-6 -top-8 h-32 w-32 rounded-full ${item.shape}`} />
-                <span className={`absolute -bottom-10 left-4 h-24 w-24 rounded-full ${item.shape}`} />
-                <span className="absolute inset-0 grid place-items-center text-plum/80 transition group-hover:scale-110"><Icon name={item.icon} size={54} strokeWidth={1.2} /></span>
+            <Link to={item.to} className="group block h-full overflow-hidden rounded-[22px] bg-paper shadow-sm ring-1 ring-line transition hover:-translate-y-1 hover:shadow-lg hover:shadow-plum/10">
+              <div className="aspect-[4/3] overflow-hidden bg-lavender">
+                <img src={item.image} alt="" width={800} height={600} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-4">
                 <span className="text-[15px] font-semibold leading-snug text-ink">{item.label}</span>
@@ -113,6 +165,7 @@ function Explore() {
           </Reveal>
         ))}
       </ul>
+      <p className="mt-4 text-[13px] text-muted">Photos are openly licensed. <Link to="/credits" className="underline underline-offset-2 hover:text-plum">See photo credits</Link>.</p>
     </section>
   );
 }
@@ -250,6 +303,7 @@ export function Landing() {
     <>
       {intro && <IntroAnimation onDone={done} />}
       <Hero delayed={delayed} />
+      <Features />
       <Welcome />
       <Explore />
       <CircleBand />
