@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local database side files and tool output
+*.sqlite3-wal
+*.sqlite3-shm
+.playwright-mcp/
+tests/.test-*.sqlite3*

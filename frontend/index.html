@@ -3,37 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff0f6">
-  <title>PMOS Wellness Companion</title>
-  <link rel="icon" href="/assets/brand.svg">
-  <link rel="stylesheet" href="/assets/styles.css">
-  <script type="module" src="/assets/landing.js"></script>
+  <meta name="description" content="PMOSathi is a companion for people living with PMOS, formerly PCOS: track your cycle, understand your patterns and find support in Bloom Circle.">
+  <meta name="theme-color" content="#faf8f5">
+  <title>PMOSathi · Your PMOS companion</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
-<body class="landing">
-  <header class="site-header frame">
-    <a class="brand" href="/">
-      <img src="/assets/brand.svg" alt="" width="40" height="40">
-      <span>PMOS <small>Wellness Companion</small></span>
-    </a>
-    <a class="text-link" href="/login.html">Log in <span aria-hidden="true">↗</span></a>
-  </header>
-  <main class="landing-main frame" id="intro">
-    <div class="hero-copy">
-      <h1 class="landing-title" aria-label="PMOS Wellness Companion">
-        <span aria-hidden="true" data-reveal>PMOS Wellness</span>
-        <em aria-hidden="true" data-reveal>Companion</em>
-      </h1>
-      <p>PMOS-first. Wellness for all.</p>
-      <div class="hero-actions">
-        <a class="button primary" href="/login.html">Get started <span aria-hidden="true">→</span></a>
-        <button type="button" class="subtle-link" id="skip-intro" hidden>Skip animation</button>
-      </div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-flower petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="art-dot dot-top"></span><span class="art-dot dot-bottom"></span>
-    </div>
-  </main>
-  <footer class="app-footer">Self-management support, not medical advice. If something worries you, talk to a doctor.</footer>
+<body>
+  <div id="root"></div>
+  <noscript>PMOSathi needs JavaScript to show your dashboard and Bloom Circle.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
