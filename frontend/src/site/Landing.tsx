@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
 import { Reveal } from '../components/Reveal';
-import * as api from '../lib/api';
-import { timeAgo } from '../lib/dates';
 
 const explore: { label: string; to: string; image: string }[] = [
   { label: 'Causes, diagnosis and symptoms', to: '/lifestyle#understanding', image: '/assets/photos/explore/diagnosis.webp' },
@@ -22,7 +20,7 @@ const features: { title: string; text: string; to: string; icon: IconName; tone:
   { title: 'Track your cycle', text: 'Know your body better', to: '/dashboard/cycle', icon: 'calendar', tone: 'bg-rose-soft text-rose' },
   { title: 'Nutrition guide', text: 'Indian meals and recipes', to: '/dashboard/food', icon: 'apple', tone: 'bg-lavender text-plum' },
   { title: 'Get insights', text: 'Discover your patterns', to: '/dashboard/insights', icon: 'bars', tone: 'bg-sage text-[#4c7440]' },
-  { title: 'Bloom Circle', text: 'Share and support', to: '/bloom-circle', icon: 'users', tone: 'bg-rose-soft text-rose' },
+  { title: 'Bloom Circle', text: 'Share and support', to: '/dashboard/bloom-circle', icon: 'users', tone: 'bg-rose-soft text-rose' },
   { title: 'Ask Petal', text: 'Answers from your own logs', to: '/dashboard/chat', icon: 'chat', tone: 'bg-lavender text-plum' },
 ];
 
@@ -54,14 +52,14 @@ function Hero({ delayed }: { delayed: boolean }) {
             <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3.5 text-[15px] font-bold text-paper shadow-lg shadow-plum/20 transition hover:-translate-y-0.5 hover:bg-plum-soft">
               <Icon name="home" size={18} /> Open my dashboard <Icon name="arrow-right" size={17} />
             </Link>
-            <Link to="/bloom-circle" className="inline-flex items-center gap-2 rounded-full bg-paper/60 px-6 py-3.5 text-[15px] font-bold text-plum ring-1 ring-plum/35 transition hover:bg-paper">
+            <Link to="/dashboard/bloom-circle" className="inline-flex items-center gap-2 rounded-full bg-paper/60 px-6 py-3.5 text-[15px] font-bold text-plum ring-1 ring-plum/35 transition hover:bg-paper">
               <Icon name="flower" size={18} /> Visit Bloom Circle
             </Link>
           </div>
         </div>
         <div className={`order-first -mx-5 md:order-none md:mx-0 ${enter}`}>
-          <img className="hero-woman h-auto w-full" src="/assets/art/hero-woman.webp" width={834} height={458}
-            alt="Illustration of a smiling woman with her eyes closed, surrounded by purple flowers, with the words: Know more. Take care better." />
+          <img className="hero-woman h-auto w-full" src="/assets/art/hero-woman-flowers.webp" width={834} height={458}
+            alt="Illustration of a smiling woman with her eyes closed, surrounded by purple flowers." />
         </div>
       </div>
     </section>
@@ -170,13 +168,13 @@ function Explore() {
   );
 }
 
+// Made-up posts that show what Bloom Circle is like. Members' posts are only shown inside the dashboard.
+const examplePosts = [
+  { nickname: 'Calm Lotus 27', time: '2h ago', title: 'Does anyone else feel tired after a full night’s sleep?', body: 'Some days I sleep eight hours and still wake up exhausted. What has helped you?', hearts: 9, replies: 3 },
+  { nickname: 'Gentle River 19', time: '1d ago', title: 'Small win: a short walk every evening this week', body: 'Only fifteen minutes, but it has lifted my mood. Sharing in case it encourages someone.', hearts: 14, replies: 5 },
+];
+
 function CircleBand() {
-  const [posts, setPosts] = useState<api.Post[]>([]);
-  useEffect(() => {
-    let live = true;
-    api.communityPosts('').then(result => { if (live) setPosts(result.posts.slice(0, 2)); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
   return (
     <section className="px-5 pb-20" aria-labelledby="circle-title">
       <Reveal className="circle-band relative mx-auto max-w-6xl overflow-hidden rounded-[30px] px-7 py-12 text-paper md:px-14 md:py-16">
@@ -189,22 +187,18 @@ function CircleBand() {
             <div className="mt-6 flex flex-wrap gap-2 text-[13px] font-semibold">
               {['Random nickname', 'Be kind', 'Moderated'].map(chip => <span key={chip} className="rounded-full bg-white/10 px-3.5 py-1.5 ring-1 ring-white/15">{chip}</span>)}
             </div>
-            <Link to="/bloom-circle" className="mt-8 inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-[15px] font-bold text-plum transition hover:-translate-y-0.5">Go to Bloom Circle <Icon name="arrow-right" size={17} /></Link>
+            <Link to="/dashboard/bloom-circle" className="mt-8 inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-[15px] font-bold text-plum transition hover:-translate-y-0.5">Go to Bloom Circle <Icon name="arrow-right" size={17} /></Link>
+            <p className="mt-3 text-[13px] text-paper/70">Sign in to read and join the conversations.</p>
           </div>
           <div className="space-y-4">
-            {posts.length ? posts.map(post => (
-              <Link key={post.id} to={`/bloom-circle/${post.id}`} className="block rounded-2xl bg-paper p-5 text-ink shadow-lg shadow-black/10 transition hover:-translate-y-0.5">
-                <p className="text-[12px] font-semibold text-muted">{post.nickname} · {timeAgo(post.created_at)}</p>
+            {examplePosts.map(post => (
+              <Link key={post.title} to="/dashboard/bloom-circle" className="block rounded-2xl bg-paper p-5 text-ink shadow-lg shadow-black/10 transition hover:-translate-y-0.5">
+                <p className="flex items-center justify-between gap-3 text-[12px] font-semibold text-muted">{post.nickname} · {post.time}<span className="rounded-full bg-lavender px-2.5 py-0.5 text-plum">Example</span></p>
                 <p className="mt-1.5 font-semibold text-plum">{post.title}</p>
                 <p className="clamp-2 mt-1 text-[14px] text-ink/75">{post.body}</p>
-                <p className="mt-3 flex items-center gap-4 text-[13px] text-muted"><span className="inline-flex items-center gap-1.5"><Icon name="heart" size={14} /> {post.hearts}</span><span className="inline-flex items-center gap-1.5"><Icon name="reply" size={14} /> {post.replies ? `${post.replies} ${post.replies === 1 ? 'reply' : 'replies'}` : 'Reply first'}</span></p>
+                <p className="mt-3 flex items-center gap-4 text-[13px] text-muted"><span className="inline-flex items-center gap-1.5"><Icon name="heart" size={14} /> {post.hearts}</span><span className="inline-flex items-center gap-1.5"><Icon name="reply" size={14} /> {post.replies} replies</span></p>
               </Link>
-            )) : (
-              <div className="rounded-2xl bg-white/10 p-6 ring-1 ring-white/15">
-                <p className="font-semibold">“Does anyone else feel tired even after a full night’s sleep?”</p>
-                <p className="mt-2 text-[14px] text-paper/75">Questions like this are welcome. Start the first conversation.</p>
-              </div>
-            )}
+            ))}
           </div>
         </div>
       </Reveal>
@@ -295,10 +289,14 @@ function Journey() {
 }
 
 export function Landing() {
-  const [intro, setIntro] = useState(shouldPlayIntro);
+  const location = useLocation();
+  const requested = (location.state as { intro?: boolean } | null)?.intro === true;
+  const [intro, setIntro] = useState(() => shouldPlayIntro(requested));
   const [delayed] = useState(intro);
   const done = useCallback(() => setIntro(false), []);
   useEffect(() => { document.title = 'PMOSathi · Your PMOS companion'; }, []);
+  // A click on the logo while already on this page plays the intro again.
+  useEffect(() => { if (requested && shouldPlayIntro(true)) setIntro(true); }, [location.key, requested]);
   return (
     <>
       {intro && <IntroAnimation onDone={done} />}

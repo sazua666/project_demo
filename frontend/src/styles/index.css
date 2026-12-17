@@ -36,9 +36,10 @@
 
 @layer components {
   .site-root { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-canvas); color: var(--color-ink); font-size: 16px; }
-  .site-root button { background: none; border: 0; padding: 0; color: inherit; }
-  .site-root ul, .site-root ol { margin: 0; padding: 0; list-style: none; }
-  .site-root input, .site-root textarea, .site-root select { color: inherit; }
+  /* .community: Bloom Circle, which uses these utilities inside the dashboard. */
+  :is(.site-root, .community) button { background: none; border: 0; padding: 0; color: inherit; }
+  :is(.site-root, .community) :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+  :is(.site-root, .community) :is(input, textarea, select) { color: inherit; }
   .field { display: block; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-paper); color: var(--color-ink); }
   .field:focus { outline: 2px solid #9d5b92; outline-offset: 1px; border-color: transparent; }
   .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
@@ -53,14 +54,13 @@
     mask-composite: intersect;
   }
   .hero-swash { background: linear-gradient(transparent 88%, rgb(169 86 104 / .35) 88%) no-repeat; padding-bottom: .04em; }
-  .bloom-band { background: linear-gradient(120deg, #f6c9d4 0%, #e7c6ec 55%, #cdb9ee 100%); }
   .circle-band { background: linear-gradient(120deg, #401b2e, #5b2846 60%, #6f3150); }
   /* Sections fade up as they scroll into view. In this layer so delay utilities apply. */
   .reveal { opacity: 0; transform: translateY(22px); transition-property: opacity, transform; transition-duration: .7s; transition-timing-function: ease; }
   .reveal.is-visible { opacity: 1; transform: none; }
 }
 
-/* Load animation: the logo blooms over about two seconds, then the page fades in. Played once per visit.
+/* Load animation: the logo blooms over about two seconds, then the page fades in. Plays when a visit opens on the home page and on logo clicks.
    Keep INTRO_MS in components/IntroAnimation.tsx in step with intro-leave (2.7s + .6s). */
 .intro-overlay {
   position: fixed; inset: 0; z-index: 70; display: grid; place-items: center;

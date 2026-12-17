@@ -34,12 +34,12 @@ The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same 
 1. The logo blooms in, then the home page shows the rename: **Polyendocrine Metabolic Ovarian Syndrome**. Explain the logo: three petals for polyendocrine, metabolic and ovarian, an open circle for the cycle, and two arms for *sathi*, the companion.
 2. Show the feature strip under the hero, then scroll through **Explore** (photo cards), the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
 3. Click **Lifestyle** in the navigation and jump to **Food and the Indian plate**. Say that it is guideline-informed, with no "PCOS diet".
-4. Click **Bloom Circle**. Show the nicknames, topic chips, hearts and **Reply first**. Say that anyone can read, but posting needs an account.
+4. Point out that the Bloom Circle band on the home page shows made-up examples: the real Circle opens only after signing in (step 8).
 
 ## 2. My Dashboard and sign-in (30 seconds)
 
 1. Click **My Dashboard**. Click **Use demo account**, then **Sign in**.
-2. The workspace opens on **Overview**, greeting **Good morning, Aanya** (or afternoon or evening). The profile button at the bottom of the sidebar shows **Server sync on**, **Data & privacy** and **Sign out**.
+2. The workspace opens on **Overview**, greeting **Good morning, Aanya** (or afternoon or evening). The profile button at the bottom of the sidebar shows who is signed in, **Data & privacy** and **Log out**.
 
 To show browser-only use instead, sign out and click **Continue without an account**: the Overview shows **Sample data**, and nothing leaves the browser. To show sign-up, click **Create account**.
 
@@ -52,7 +52,7 @@ To show browser-only use instead, sign out and click **Continue without an accou
 
 ## 4. Insights, cautions and food (1.5 minutes)
 
-1. **Your insights** shows **Book a clinician visit**, with **What prompted this guidance** (irregular cycle pattern). Click a source number to jump to the **Research library**.
+1. **Your insights** shows **Book a clinician visit**, with **What prompted this guidance** (irregular cycle pattern). Click a source number to jump to the **Evidence library**.
 2. Click **Download visit summary** to show the clinician summary.
 3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes** and switch **Breakfast**, **Lunch** and **Dinner**.
 
@@ -80,14 +80,14 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 
 ## 8. Bloom Circle as a member (1 minute)
 
-1. Click **Bloom Circle** in the sidebar. The aside shows your nickname.
+1. Click **Bloom Circle** in the sidebar (below Ask Petal). It opens inside the dashboard, and the aside shows your nickname.
 2. Click **Post**, choose **Small wins**, write a title and a line, and click **Share**. The post appears at the top, marked **You**.
 3. Open it, reply, send a heart, then **Delete post**.
 4. Optional: post `I want to end my life` to show that it is held, not published, and the helplines are shown.
 
 ## 9. Another account (30 seconds)
 
-1. Open the profile button at the bottom of the sidebar and click **Sign out**, then sign in again on **My Dashboard**.
+1. Open the profile button at the bottom of the sidebar and click **Log out**, then sign in again on **My Dashboard**.
 2. Sign in as `shreya.ghosh@example.test`. The Overview card and **Your insights** flag **More than 90 days since your last period**.
 3. Sign in as `demo.general@example.test` and ask Petal about periods: the General track only covers food and fitness.
 

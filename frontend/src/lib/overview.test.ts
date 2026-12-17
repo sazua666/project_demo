@@ -93,7 +93,11 @@ describe('recipes and photos', () => {
     expect(recipesFor({ diet: 'vegetarian' }).map(recipe => recipe.diet)).not.toContain('eggetarian');
     expect(recipesFor({ diet: 'vegan' }).every(recipe => recipe.diet === 'vegan' && !recipe.contains.includes('Dairy'))).toBe(true);
     expect(recipesFor({ diet: 'non-vegetarian', foodPreferences: ['dairy-free'] }).some(recipe => recipe.contains.includes('Dairy'))).toBe(false);
-    expect(recipesFor(undefined)).toHaveLength(recipes.length);
+    const diets = (diet?: string) => new Set(recipesFor(diet ? { diet } : undefined).map(recipe => recipe.diet));
+    expect([...diets('eggetarian')].sort()).toEqual(['eggetarian', 'vegan', 'vegetarian']);
+    expect(diets('non-vegetarian').size).toBe(4);
+    expect([...diets()].sort()).toEqual(['vegan', 'vegetarian']);
+    expect(recipes.filter(recipe => recipe.diet === 'eggetarian' || recipe.diet === 'non-vegetarian')).toHaveLength(8);
   });
 
   it('keeps recipes free of health claims', () => {

@@ -7,7 +7,7 @@ import { useSession } from '../lib/session';
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/lifestyle', label: 'Lifestyle', end: false },
-  { to: '/bloom-circle', label: 'Bloom Circle', end: false },
+  { to: '/dashboard/bloom-circle', label: 'Bloom Circle', end: false },
 ];
 
 function ScrollManager({ main }: { main: React.RefObject<HTMLElement | null> }) {
@@ -38,7 +38,7 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5">
-        <Link to="/" aria-label="PMOSathi home" className="shrink-0"><Logo size={38} textClass="text-[29px]" /></Link>
+        <Link to="/" state={{ intro: true }} aria-label="PMOSathi home" className="shrink-0"><Logo size={38} textClass="text-[29px]" /></Link>
         <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
           {links.map(link => (
             <NavLink key={link.to} to={link.to} end={link.end}
@@ -82,7 +82,7 @@ function SiteFooter() {
           <p className="eyebrow text-peach">Explore</p>
           <ul className="mt-4 space-y-2.5 text-[15px]">
             <li><Link className="hover:text-white" to="/lifestyle">Lifestyle guide</Link></li>
-            <li><Link className="hover:text-white" to="/bloom-circle">Bloom Circle</Link></li>
+            <li><Link className="hover:text-white" to="/dashboard/bloom-circle">Bloom Circle</Link></li>
             <li><Link className="hover:text-white" to="/dashboard">My Dashboard</Link></li>
             <li><Link className="hover:text-white" to="/dashboard/evidence">Evidence library</Link></li>
             <li><Link className="hover:text-white" to="/credits">Photo credits</Link></li>

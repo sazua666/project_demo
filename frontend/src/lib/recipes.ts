@@ -72,6 +72,24 @@ export const recipes: Recipe[] = [
     tip: 'Besan is made from chickpeas, so the chilla itself has no wheat.',
   },
   {
+    id: 'egg-bhurji-roti', title: 'Egg bhurji with roti', meal: 'Breakfast', diet: 'eggetarian',
+    image: '/assets/photos/food/egg-bhurji-roti.webp', time: '20 min', serves: '2',
+    ingredients: [
+      '4 eggs, beaten with a pinch of salt', '1 onion, finely chopped', '1 tomato, chopped', '1 green chilli, chopped (optional)',
+      '½ tsp cumin seeds', '¼ tsp turmeric', '½ tsp chilli powder', '1 tsp oil', '2 tbsp chopped coriander',
+      'For the roti: 1 cup whole-wheat atta or jowar flour, water, a pinch of salt',
+    ],
+    steps: [
+      'Knead the flour with water into a soft dough and let it rest while you make the bhurji.',
+      'Heat the oil, add the cumin seeds, then the onion and chilli, and cook until the onion is soft.',
+      'Add the tomato, turmeric and chilli powder and cook until the tomato softens.',
+      'Pour in the eggs and stir gently on low heat until just set. Finish with coriander.',
+      'Roll thin rotis and cook them on a hot tawa on both sides. Serve them with the bhurji.',
+    ],
+    contains: ['Egg', 'Gluten (wheat roti)'],
+    tip: 'Make jowar rotis for a meal without gluten.',
+  },
+  {
     id: 'moong-chilla', title: 'Moong dal chilla', meal: 'Breakfast', diet: 'vegan',
     image: '/assets/photos/food/moong-chilla.webp', time: '25 min, plus 3 hours soaking', serves: '2',
     ingredients: [
@@ -126,6 +144,23 @@ export const recipes: Recipe[] = [
     contains: ['Dairy'],
   },
   {
+    id: 'chicken-keema-matar', title: 'Chicken keema with peas', meal: 'Lunch', diet: 'non-vegetarian',
+    image: '/assets/photos/food/keema-matar.webp', time: '35 min', serves: '3',
+    ingredients: [
+      '400 g chicken mince (keema)', '1 cup green peas, fresh or frozen', '1 onion, finely chopped', '2 tomatoes, chopped',
+      '1 tsp ginger-garlic paste', '½ tsp turmeric', '1 tsp coriander powder', '½ tsp chilli powder', '½ tsp garam masala',
+      '1 tbsp oil', 'Salt and chopped coriander', 'Whole-wheat roti or brown rice, to serve',
+    ],
+    steps: [
+      'Heat the oil and cook the onion until golden. Add the ginger-garlic paste and stir for a minute.',
+      'Add the tomatoes, turmeric, coriander and chilli powders and cook until soft, about 5 minutes.',
+      'Add the mince and cook on high heat, breaking it up, until it is no longer pink, about 8 minutes.',
+      'Add the peas, salt and ½ cup of water. Cover and simmer for 10 minutes, until the chicken is cooked through.',
+      'Finish with garam masala and coriander, and serve with roti or brown rice.',
+    ],
+    contains: [],
+  },
+  {
     id: 'poriyal-dal-rice', title: 'Beans poriyal and dal rice', meal: 'Lunch', diet: 'vegan',
     image: '/assets/photos/food/poriyal-dal-rice.webp', time: '35 min', serves: '3',
     ingredients: [
@@ -178,6 +213,24 @@ export const recipes: Recipe[] = [
     ],
     contains: [],
     tip: 'Use oil instead of ghee to keep it vegan.',
+  },
+  {
+    id: 'palak-chicken', title: 'Palak chicken', meal: 'Dinner', diet: 'non-vegetarian',
+    image: '/assets/photos/food/palak-chicken.webp', time: '45 min', serves: '3',
+    ingredients: [
+      '400 g boneless chicken, in pieces', '1 large bunch palak (about 300 g), washed', '1 onion, finely chopped', '1 tomato, chopped',
+      '1 tsp ginger-garlic paste', '1 green chilli (optional)', '½ tsp cumin seeds', '½ tsp turmeric', '1 tsp coriander powder',
+      '½ tsp garam masala', '1 tbsp oil', 'Salt to taste', 'Brown rice or whole-wheat roti, to serve',
+    ],
+    steps: [
+      'Blanch the palak in boiling water for 2 minutes, cool it in cold water, and blend it with the chilli into a smooth purée.',
+      'Heat the oil, add the cumin seeds, then the onion, and cook until golden. Add the ginger-garlic paste and stir for a minute.',
+      'Add the tomato, turmeric and coriander powder and cook until soft.',
+      'Add the chicken and salt and cook for 8–10 minutes, stirring, until it is white all over.',
+      'Stir in the palak purée with ¼ cup of water, cover and simmer for 10 minutes, until the chicken is cooked through.',
+      'Finish with garam masala and serve with brown rice or roti.',
+    ],
+    contains: [],
   },
   ...curryBowls(),
 ];
@@ -234,7 +287,7 @@ export function recipeById(id: string | undefined): Recipe | undefined {
   return recipes.find(recipe => recipe.id === id);
 }
 
-// Which diets each logged diet can eat. No diet logged: every recipe.
+// Which diets each logged diet can eat. No diet logged: vegetarian recipes only.
 const allowed: Record<Diet, Diet[]> = {
   vegan: ['vegan'],
   vegetarian: ['vegan', 'vegetarian'],
@@ -243,7 +296,7 @@ const allowed: Record<Diet, Diet[]> = {
 };
 
 export function recipesFor(entry: Pick<Entry, 'diet' | 'foodPreferences'> | undefined): Recipe[] {
-  const diet = entry?.diet && Object.hasOwn(allowed, entry.diet) ? allowed[entry.diet as Diet] : null;
+  const diet = allowed[entry?.diet && Object.hasOwn(allowed, entry.diet) ? (entry.diet as Diet) : 'vegetarian'];
   const dairyFree = entry?.diet === 'vegan' || Boolean(entry?.foodPreferences?.includes('dairy-free'));
-  return recipes.filter(recipe => (!diet || diet.includes(recipe.diet)) && !(dairyFree && recipe.contains.includes('Dairy')));
+  return recipes.filter(recipe => diet.includes(recipe.diet) && !(dairyFree && recipe.contains.includes('Dairy')));
 }

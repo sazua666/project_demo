@@ -5,7 +5,7 @@ DRAFT: needs review by the team
 General information for adults. A doctor or dietitian can say what suits you.
 
 ## Balanced meals
-A balanced plate often has vegetables, a protein food such as dal, curd, eggs, fish or meat, and a grain such as rice, roti or millets.
+A balanced plate often has vegetables, a protein food such as dal or curd (or eggs, fish or meat if you eat them), and a grain such as rice, roti or millets.
 Source to add.
 
 ## Fibre
@@ -13,7 +13,7 @@ Fibre is found in vegetables, fruit, pulses and whole grains. Whole foods like t
 Source to add.
 
 ## Protein
-Protein is found in dal, beans, soy, dairy, eggs, fish and meat. How much a person needs differs.
+Protein is found in dal, beans, soy and dairy, and in eggs, fish and meat if you eat them. How much a person needs differs.
 Source to add.
 
 ## Water and drinks

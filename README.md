@@ -6,8 +6,8 @@ The site has four parts, in the top navigation:
 
 - **Home**: a landing page about the PMOS rename, with an intro animation, a feature strip, topic cards with photos, Bloom Circle and the daily check-in.
 - **Lifestyle**: a plain-language, guideline-informed guide (diagnosis, cycles, skin and hair, the Indian plate, movement, sleep and mood, weight without stigma, long-term health).
-- **Bloom Circle**: an anonymous, moderated community for questions, small wins and support.
-- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends, Ask Petal, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
+- **Bloom Circle**: an anonymous, moderated community for questions, small wins and support. It lives inside the dashboard and needs an account.
+- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
 
 The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**. The app runs offline and loads nothing from other hosts.
 
@@ -64,12 +64,11 @@ For a guided walk-through, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 | Address | What it shows |
 | --- | --- |
-| `/` | Home. The intro animation plays once per browser session, and never when the system asks for reduced motion |
+| `/` | Home. The intro animation plays when a visit opens on the home page and whenever the PMOSathi logo is clicked (Skip or Escape ends it), never when the system asks for reduced motion |
 | `/lifestyle` | The lifestyle guide, with sections such as `/lifestyle#plate` |
-| `/bloom-circle` | Bloom Circle. Anyone can read; posting needs an account |
-| `/bloom-circle/<id>` | One post with its replies |
 | `/dashboard` | My Dashboard: sign in, create an account, use the demo account or continue without an account |
 | `/dashboard/<section>` | The workspace sections below |
+| `/dashboard/bloom-circle/<id>` | One Bloom Circle post with its replies. The old `/bloom-circle` addresses redirect here |
 | `/credits` | Photo credits: the source, author and licence of every photo |
 
 Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen.
@@ -80,19 +79,20 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 | Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. Never predicts a period |
 | Daily check-in (`check-in`) | Three optional steps: daily wellbeing, cycle and symptoms, movement and food. A panel for symptoms that need medical care is always available |
 | Your insights (`insights`) | Care level (emergency, same day, book a clinician visit, routine), what prompted it, cycle interval and BMI, everyday next steps and a downloadable clinician visit summary |
-| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection, filtered to the logged diet |
+| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection, filtered to the logged food preference: egg dishes only for "Vegetarian + eggs" and "Eat meat or fish", meat and fish only for "Eat meat or fish", and vegetarian recipes only when no preference is logged |
 | Trends (`trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
+| Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
 | Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed |
-| Data & privacy (`privacy`) | Sign in or out, download and import logs as JSON, switch to the sample dashboard, delete personal logs, delete the account (password required) |
+| Data & privacy (`privacy`) | Download and import logs as JSON, delete personal logs, delete the account (password required) |
 
-**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. **Sign out** (sidebar) or **Use this browser only** (Data & privacy) signs out. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 
 **Ask Petal** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
 
-**Bloom Circle** shows only a random nickname (for example "Calm Lotus 27"), never a name or email. Posts and replies are checked before they are saved:
+**Bloom Circle** needs a signed-in account to read or post, and shows only a random nickname (for example "Calm Lotus 27"), never a name or email. Posts and replies are checked before they are saved:
 
 - Words suggesting someone is in danger (self-harm, fainting or chest pain, starving) are **held, not published**, and the author sees the helplines.
 - Unkind words are refused with a request to reword.
