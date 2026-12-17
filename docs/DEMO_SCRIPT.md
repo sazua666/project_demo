@@ -54,7 +54,7 @@ To show browser-only use instead, sign out and click **Continue without an accou
 
 1. **Your insights** opens with one message, **Book a clinician visit**, then **What prompted this guidance** (irregular cycle pattern) and **Your cycle so far**, a timeline of period starts with the days between them. Under **Everyday next steps**, switch topics one at a time. Click a source number to jump to the **Evidence library**.
 2. Tick two **Questions for your doctor**, then click **Download visit summary**: the summary ends with the ticked questions.
-3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes** and switch **Breakfast**, **Lunch** and **Dinner**.
+3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes**: the list opens on **Vegetarian**. Click **Meat or fish** to show the egg, chicken and fish recipes too, then switch **Breakfast**, **Lunch** and **Dinner**.
 
 ## 5. Cycle tracker (30 seconds)
 
@@ -101,4 +101,4 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 - **Why React?** One component per screen, typed with TypeScript, styled with Tailwind, and built by Vite into plain files that FastAPI serves. Nothing loads from outside hosts.
 - **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.
 - **Is it medical advice?** No. It is self-management support.
-- **Where are the photos from?** Wikimedia Commons and Flickr, under Creative Commons or public-domain licences. **Photo credits** in the footer lists each one. The illustrations are cropped from our own design mock-ups.
+- **Where are the photos from?** Wikimedia Commons and Flickr, under Creative Commons or public-domain licences. Each recipe window names the photographer and licence, and so does a line under the home page's topic photos. The illustrations are cropped from our own design mock-ups.

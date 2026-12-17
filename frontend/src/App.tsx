@@ -7,7 +7,6 @@ import { Landing } from './site/Landing';
 import { Lifestyle } from './site/Lifestyle';
 import { DashboardEntry } from './site/AuthPage';
 import { NotFound } from './site/NotFound';
-import { Credits } from './site/Credits';
 import { WorkspacePage } from './workspace/Workspace';
 
 export function App() {
@@ -19,7 +18,6 @@ export function App() {
           <Route index element={<Landing />} />
           <Route path="lifestyle" element={<Lifestyle />} />
           <Route path="dashboard" element={<DashboardEntry />} />
-          <Route path="credits" element={<Credits />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="dashboard/:section" element={<WorkspacePage />} />

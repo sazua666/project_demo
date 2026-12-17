@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { photo, photoCredits, licenceUrl } from './credits';
+import { photo, photoCredits } from './credits';
 import { getGuidance } from './guidance';
 import {
   axesFor, cycleDay, deltaVsAverage, deltaVsYesterday, firstName, greeting, moodWord, noteFor, periodRange,
@@ -125,7 +125,6 @@ describe('recipes and photos', () => {
     expect(new Set(photoCredits.map(item => item.file)).size).toBe(photoCredits.length);
     for (const item of photoCredits) {
       expect(item.licence).toMatch(/^(CC BY(-SA)? \d\.\d|CC0 1\.0)$/);
-      expect(licenceUrl(item.licence)).toMatch(/^https:\/\/creativecommons\.org\//);
       expect(item.link).toMatch(/^https:\/\//);
     }
   });
