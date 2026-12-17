@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from datetime import date, timedelta
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -12,7 +13,7 @@ import unittest
 
 from backend.database import SCHEMA
 from backend.deps import PASSWORDS
-from scripts.seed_demo import DEMO_EMAILS, PASSWORD, refusal
+from scripts.seed_demo import DATASET_TAKEN, DEMO_EMAILS, PASSWORD, SEEDED_EMAILS, read_dataset, refusal
 
 ROOT = Path(__file__).resolve().parents[1]
 PMOS, GENERAL = DEMO_EMAILS
@@ -29,6 +30,7 @@ SNAPSHOT = (
        ORDER BY email, start_date""",
     """SELECT email, day, symptom, severity FROM symptom_logs JOIN users ON users.id = user_id
        ORDER BY email, day, symptom""",
+    "SELECT email, day, payload FROM wellness_entries JOIN users ON users.id = user_id ORDER BY email, day",
 )
 
 
@@ -66,9 +68,48 @@ class SeedScriptTests(unittest.TestCase):
 
     def test_accounts_can_sign_in(self):
         rows = self.query("SELECT email, password_hash, track FROM users ORDER BY email")
-        self.assertEqual([(row[0], row[2]) for row in rows], [(GENERAL, "general"), (PMOS, "pmos")])
-        for row in rows:
-            self.assertTrue(PASSWORDS.verify(row[1], PASSWORD))
+        self.assertEqual(len(rows), 32)
+        self.assertEqual(sorted(row[0] for row in rows), sorted(SEEDED_EMAILS))
+        self.assertEqual({row[0]: row[2] for row in rows if row[2] == "general"}, {GENERAL: "general"})
+        for password_hash in {row[1] for row in rows}:
+            self.assertTrue(PASSWORDS.verify(password_hash, PASSWORD))
+
+    def test_every_person_in_the_dataset_gets_their_profile(self):
+        shift = date.today() - DATASET_TAKEN
+        for row in read_dataset():
+            with self.subTest(row["user_id"]):
+                name, answers = self.query(
+                    "SELECT full_name, answers FROM users JOIN profiles ON user_id = users.id WHERE email = ?", row["email"],
+                )[0]
+                profile = json.loads(answers)
+                self.assertEqual(name, row["name"])
+                self.assertEqual((profile["track"], profile["diet"], profile["activity"], profile["cycle_pattern"]),
+                                 ("pmos", row["diet"], row["activity"], row["cycle_pattern"]))
+                self.assertEqual(profile["date_of_birth"], row["date_of_birth"])
+                self.assertEqual(sorted(profile["symptoms"]), sorted(s.strip() for s in row["symptoms"].split(";") if s.strip()))
+                expected = (date.fromisoformat(row["last_period"]) + shift).isoformat() if row["last_period"] else None
+                self.assertEqual(profile.get("last_period"), expected)
+                latest = self.query("""SELECT MAX(start_date) FROM cycle_logs JOIN users ON users.id = user_id
+                                       WHERE email = ?""", row["email"])[0][0]
+                self.assertEqual(latest, expected)
+
+    def test_app_check_ins_match_the_other_logs_for_every_day(self):
+        rows = self.query(
+            """SELECT email, c.day, c.answers, w.payload FROM daily_checkins c
+               JOIN users ON users.id = c.user_id
+               LEFT JOIN wellness_entries w ON w.user_id = c.user_id AND w.day = c.day""",
+        )
+        self.assertEqual(len(rows), 32 * 26)
+        for email, day, answers, payload in rows:
+            self.assertIsNotNone(payload, (email, day))
+            checkin, entry = json.loads(answers), json.loads(payload)
+            self.assertEqual((entry["date"], entry["sleep"], entry["weight"]), (day, checkin["sleep_hours"], checkin["weight_kg"]))
+            self.assertEqual(entry["water"], checkin["water_glasses"] * 0.25)
+            if entry["periodDate"]:
+                self.assertLessEqual(entry["periodDate"], day)
+        general = self.query("""SELECT payload FROM wellness_entries JOIN users ON users.id = user_id
+                                WHERE email = ? LIMIT 1""", GENERAL)[0][0]
+        self.assertIsNone(json.loads(general).get("periodDate"))
 
     def test_thirty_days_with_four_gaps(self):
         for email in DEMO_EMAILS:
@@ -86,25 +127,40 @@ class SeedScriptTests(unittest.TestCase):
 
     def test_short_sleep_goes_with_more_fatigue(self):
         average = """SELECT AVG(json_extract(answers, '$.fatigue')) FROM daily_checkins
-                     WHERE json_extract(answers, '$.sleep_hours')"""
+                     JOIN users ON users.id = user_id WHERE email IN ('demo.pmos@example.test', 'demo.general@example.test')
+                     AND json_extract(answers, '$.sleep_hours')"""
         self.assertGreater(self.query(f"{average} < 6")[0][0], self.query(f"{average} >= 7")[0][0] + 1)
 
-    def test_irregular_cycles_and_symptoms_for_the_pmos_account_only(self):
+    def test_irregular_cycles_and_symptoms_for_pmos_accounts_only(self):
         starts = [date.fromisoformat(row[0]) for row in self.query(
             "SELECT start_date FROM cycle_logs JOIN users ON users.id = user_id WHERE email = ? ORDER BY start_date", PMOS,
         )]
         self.assertEqual([(second - first).days for first, second in zip(starts, starts[1:])], [28, 41, 35, 52, 33])
         self.assertEqual(starts[-1], date.today() - timedelta(days=24))
-        logged = self.query("SELECT COUNT(DISTINCT day), COUNT(*), MIN(day), MAX(day) FROM symptom_logs")[0]
+        logged = self.query("""SELECT COUNT(DISTINCT day), COUNT(*), MIN(day), MAX(day) FROM symptom_logs
+                               JOIN users ON users.id = user_id WHERE email = ?""", PMOS)[0]
         self.assertEqual(logged, (28, 28 * 6, (date.today() - timedelta(days=27)).isoformat(), date.today().isoformat()))
         for table in ("cycle_logs", "symptom_logs"):
-            owners = self.query(f"SELECT DISTINCT email FROM {table} JOIN users ON users.id = user_id")
-            self.assertEqual(owners, [(PMOS,)], table)
+            owners = {row[0] for row in self.query(f"SELECT DISTINCT email FROM {table} JOIN users ON users.id = user_id")}
+            self.assertIn(PMOS, owners, table)
+            self.assertNotIn(GENERAL, owners, table)
         differing = self.query(
             """SELECT COUNT(*) FROM symptom_logs s JOIN daily_checkins c ON c.user_id = s.user_id AND c.day = s.day
                WHERE symptom = 'fatigue' AND severity != json_extract(c.answers, '$.fatigue')""",
         )
         self.assertEqual(differing, [(0,)])
+
+    def test_bloom_circle_has_synthetic_posts_once(self):
+        posts, replies, members = self.query("""SELECT (SELECT COUNT(*) FROM community_posts),
+            (SELECT COUNT(*) FROM community_replies), (SELECT COUNT(*) FROM community_members)""")[0]
+        self.assertEqual((posts, members), (10, 32))
+        self.assertGreater(replies, 10)
+        demo = self.query("""SELECT COUNT(*) FROM community_posts JOIN users ON users.id = user_id WHERE email = ?""", PMOS)
+        self.assertEqual(demo, [(1,)])
+        nicknames = [row[0] for row in self.query("SELECT nickname FROM community_members")]
+        self.assertEqual(len(set(nicknames)), 32)
+        self.run_script()
+        self.assertEqual(self.query("SELECT COUNT(*) FROM community_posts"), [(10,)])
 
     def test_meals_respect_diet_and_allergy(self):
         eaten = self.query(

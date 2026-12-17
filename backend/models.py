@@ -22,6 +22,8 @@ ExerciseActivity = Literal["walking", "yoga", "cycling", "running", "strength", 
 Intensity = Literal["light", "moderate", "vigorous"]
 Flow = Literal["light", "medium", "heavy"]
 Severity = Annotated[int, Field(ge=0, le=5, strict=True)]
+CommunityTopic = Literal["general", "diet-nutrition", "fertility-ttc", "mind-wellbeing", "skin-hair", "movement", "small-wins"]
+ReportReason = Literal["unkind", "unsafe", "spam", "other"]
 
 EMAIL_PATTERN = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}")
 PHONE_PATTERN = re.compile(r"\+?[0-9]{10,15}")
@@ -47,6 +49,12 @@ class Credentials(Payload):
         if not EMAIL_PATTERN.fullmatch(value):
             raise ValueError("Enter a valid email address.")
         return value
+
+
+class AccountDeletion(Payload):
+    """The account's password, asked again before the account is deleted."""
+
+    password: str = Field(min_length=1, max_length=128)
 
 
 class Login(Credentials):
@@ -166,6 +174,90 @@ class ChatMessage(Payload):
         return value
 
 
+EntrySymptom = Literal[
+    "spotting", "cramps", "painful-periods", "breast-tenderness", "acne", "bloating", "headache",
+    "fatigue", "mood-changes", "oily-skin", "dry-skin", "oily-hair", "dry-hair", "hair-fall", "hirsutism",
+]
+HairArea = Literal["face", "chin", "lower-belly", "chest", "back", "other"]
+RedFlag = Literal[
+    "heavy-bleeding", "heavy-bleeding-with-symptoms", "fainting", "severe-pelvic-pain",
+    "fever-pelvic-pain", "possible-pregnancy-with-pain-or-bleeding", "rapid-hair-growth",
+]
+FoodPreference = Literal[
+    "high-protein", "quick-meals", "budget-friendly", "north-indian", "south-indian", "dairy-free", "gluten-free",
+]
+EARLIEST_ENTRY = date(2000, 1, 1)
+MAX_IMPORT_ENTRIES = 500
+
+
+def unique(values: list) -> list:
+    return list(dict.fromkeys(values))
+
+
+class WellnessEntry(Payload):
+    """One day's check-in from the app. Every answer is optional; the same rules as the browser's import check."""
+
+    date: date
+    age: int | None = Field(default=None, ge=8, le=120, strict=True)
+    stress: int | None = Field(default=None, ge=1, le=5, strict=True)
+    sleep: float | None = Field(default=None, ge=0, le=24, strict=True, allow_inf_nan=False)
+    sleepQuality: Literal["poor", "fair", "good", "great"] | None = None
+    water: float | None = Field(default=None, ge=0, le=15, strict=True, allow_inf_nan=False)
+    steps: int | None = Field(default=None, ge=0, le=150000, strict=True)
+    activity: Literal["low", "moderate", "high"] | None = None
+    exerciseType: str = Field(default="", max_length=80)
+    exerciseMinutes: int | None = Field(default=None, ge=0, le=1440, strict=True)
+    weight: float | None = Field(default=None, ge=15, le=500, strict=True, allow_inf_nan=False)
+    height: float | None = Field(default=None, ge=70, le=265, strict=True, allow_inf_nan=False)
+    cycleRegularity: Literal["regular", "irregular", "unsure"] | None = None
+    periodDate: date | None = None
+    previousPeriodDate: date | None = None
+    periodLength: int | None = Field(default=None, ge=1, le=90, strict=True)
+    symptoms: list[EntrySymptom] = Field(default_factory=list, max_length=15)
+    hairAreas: list[HairArea] = Field(default_factory=list, max_length=6)
+    redFlags: list[RedFlag] = Field(default_factory=list, max_length=7)
+    pregnancy: Literal["yes", "no", "unsure"] | None = None
+    diet: Literal["vegetarian", "vegan", "eggetarian", "non-vegetarian"] | None = None
+    foodPreferences: list[FoodPreference] = Field(default_factory=list, max_length=7)
+    notes: str = Field(default="", max_length=600)
+
+    @field_validator("symptoms", "hairAreas", "redFlags", "foodPreferences")
+    @classmethod
+    def no_repeats(cls, value):
+        return unique(value)
+
+    @field_validator("exerciseType", "notes")
+    @classmethod
+    def trim(cls, value: str) -> str:
+        return value.strip()
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        # One day of leeway: the browser's "today" can be ahead of the server's in another time zone.
+        if not EARLIEST_ENTRY <= self.date <= date.fromordinal(date.today().toordinal() + 1):
+            raise ValueError("The check-in date must be between 2000 and today.")
+        for value, label in ((self.periodDate, "most recent period start"), (self.previousPeriodDate, "previous period start")):
+            if value is not None and not EARLIEST_ENTRY <= value <= self.date:
+                raise ValueError(f"The {label} must be on or before the check-in date.")
+        if self.periodDate and self.previousPeriodDate and self.previousPeriodDate >= self.periodDate:
+            raise ValueError("The previous period start must come before the most recent period start.")
+        return self
+
+    def stored(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class EntryImport(Payload):
+    entries: list[WellnessEntry] = Field(max_length=MAX_IMPORT_ENTRIES)
+
+    @model_validator(mode="after")
+    def one_per_day(self):
+        days = [entry.date for entry in self.entries]
+        if len(days) != len(set(days)):
+            raise ValueError("Keep one check-in per date and try again.")
+        return self
+
+
 class Profile(Payload):
     date_of_birth: date
     height_cm: float = Field(ge=50, le=275)
@@ -216,4 +308,54 @@ class PMOSProfile(Profile):
         if self.last_period and not self.date_of_birth <= self.last_period <= date.today():
             raise ValueError("Your last period date must be between your date of birth and today.")
         self.symptoms = list(dict.fromkeys(self.symptoms))
+        return self
+
+
+class NewPost(Payload):
+    """A Bloom Circle post. Text is trimmed; the title needs a few words."""
+
+    topic: CommunityTopic
+    title: str = Field(max_length=120)
+    body: str = Field(max_length=2000)
+
+    @field_validator("title")
+    @classmethod
+    def check_title(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 4:
+            raise ValueError("Give your post a short title of at least 4 characters.")
+        return value
+
+    @field_validator("body")
+    @classmethod
+    def check_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Write a few words first.")
+        return value
+
+
+class NewReply(Payload):
+    body: str = Field(max_length=1000)
+
+    @field_validator("body")
+    @classmethod
+    def check_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Write a few words first.")
+        return value
+
+
+class Report(Payload):
+    """Report one post or one reply."""
+
+    post_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
+    reply_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
+    reason: ReportReason
+
+    @model_validator(mode="after")
+    def one_target(self):
+        if (self.post_id is None) == (self.reply_id is None):
+            raise ValueError("Report one post or one reply.")
         return self

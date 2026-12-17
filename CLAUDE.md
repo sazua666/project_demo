@@ -1,20 +1,22 @@
-# PMOS Wellness Companion (BCA final-year prototype)
+# PMOSathi (BCA final-year prototype)
 
 PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general". About 85% of the code is shared.
 
 ## Stack
-- Backend: FastAPI + Pydantic. Frontend: vanilla HTML/CSS/JS served by FastAPI. No frameworks, no CDN scripts.
+- Backend: FastAPI + Pydantic. Frontend: React 19 + TypeScript + Vite + Tailwind CSS v4 in frontend/, built to frontend/dist and served by FastAPI. No CDN scripts, styles or fonts (decided 2026-12-17: the user asked to move from vanilla JS to React).
 - Database: SQLite through the stdlib sqlite3 module (backend/database.py). MySQL is a planned post-demo migration, so keep SQL out of route handlers.
 - Auth: Argon2 password hashes, HttpOnly session cookie, token hashes in SQLite. Do not weaken any of it.
+- Build: cd frontend && npm install && npm run build (again after any frontend change). Dev: npm run dev in frontend/ (http://127.0.0.1:5173, proxies /api to port 8000).
 - Run: python -m uvicorn backend.main:app --reload   (open http://127.0.0.1:8000)
-- Test: python -m unittest discover -s tests -v
+- Test: python -m unittest discover -s tests -v; in frontend/: npm test and npm run typecheck
 
 ## Rules
 - The browser only calls /api/*; only the backend touches the database.
 - Routers stay thin. Logic goes in backend/services/ as pure functions that are easy to test. SQL goes in one module per feature.
 - Every route that returns user data uses require_user and filters by user["id"]. Every state-changing route uses the same_origin_json dependency. Request models use Pydantic with extra="forbid".
 - New tables: typed columns, foreign keys to users with ON DELETE CASCADE, CHECK constraints, CREATE TABLE IF NOT EXISTS in backend/database.py. Deleting a profile must delete all new user data; extend tests/test_profile_deletion.py when you add a table.
-- Frontend: reuse frontend/assets/api.js (api, notice, submit), styles.css and dashboard.css tokens. One JS module per page. The CSP is default-src 'self', so no inline <script>, no style="" attributes in HTML, no external hosts. Charts are native SVG.
+- Frontend: one React app (frontend/src). Public pages in src/site and src/community use Tailwind utilities with the palette tokens in src/styles/index.css; the dashboard in src/workspace keeps its own CSS files (Tailwind preflight is off so they render as before). One component per section. Reuse src/lib/api.ts for API calls, components/Icon.tsx for icons, components/Logo.tsx for the logo. The CSP is default-src 'self': no inline <script>, no style={} props, no external hosts. Charts are native SVG in JSX. New routes the server must answer go in WORKSPACE_SECTIONS or the app_page list in backend/main.py.
+- Bloom Circle reads are public and must only ever return nicknames, never user ids, names or emails.
 - Keep the accessibility patterns already used (labels, roles, aria-live, keyboard support, visible focus). Never use colour as the only signal.
 - Health safety: the app supports self-management only. No diagnosis, no medicine names or doses, no extreme diets, no "PCOS diet" claims (say "guideline-informed"). Show a short disclaimer on plan, insight and chat screens. Write "PCOS/PMOS" in user-facing text.
 - Nutrition data: database/foods_demo.csv is a project demo estimate, assumed per 100 g, not IFCT/INDB. Say so in the README and docs; the pages do not carry the note (decided 2026-12-10).

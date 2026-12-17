@@ -47,13 +47,11 @@ class CycleApiTests(ServerTestCase):
                 self.assertEqual(self.request(unfinished, path, method, data)[0], 409)
         self.assertEqual((self.count("cycle_logs"), self.count("symptom_logs")), (0, 0))
 
-    def test_page_is_for_pmos_users(self):
-        general, _ = self.register("general@example.test", "general")
+    def test_old_page_address_opens_the_cycle_tracker(self):
         owner, _ = self.register("owner@example.test", "pmos")
         anonymous, _ = self.client()
-        self.assertTrue(self.request(general, "/cycle.html")[3].endswith("/dashboard.html"))
-        self.assertTrue(self.request(owner, "/cycle.html")[3].endswith("/cycle.html"))
-        self.assertTrue(self.request(anonymous, "/cycle.html")[3].endswith("/login.html"))
+        for client in (owner, anonymous):
+            self.assertTrue(self.request(client, "/cycle.html")[3].endswith("/dashboard/cycle"))
 
     def test_log_a_period_then_add_its_end(self):
         owner, _ = self.register("owner@example.test", "pmos")

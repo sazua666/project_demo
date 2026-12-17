@@ -141,14 +141,13 @@ class FoodApiTests(ServerTestCase):
         for query in ("limit=21", "limit=0", "category=dessert", "q=" + "a" * 61):
             self.assertEqual(self.request(owner, f"/api/foods?{query}")[0], 422, query)
 
-    def test_log_page_is_guarded_like_the_dashboard(self):
+    def test_old_log_page_address_opens_the_food_guide(self):
         anonymous, _ = self.client()
-        unfinished, _ = self.register("unfinished@example.test", complete=False)
         owner, _ = self.register("owner@example.test")
-        for client, expected in ((anonymous, "/login.html"), (unfinished, "/track.html"), (owner, "/log.html")):
+        for client in (anonymous, owner):
             status, _, _, url = self.request(client, "/log.html")
             self.assertEqual(status, 200)
-            self.assertTrue(url.endswith(expected), url)
+            self.assertTrue(url.endswith("/dashboard/food"), url)
 
     def test_add_list_and_delete_a_meal(self):
         owner, _ = self.register("owner@example.test")
