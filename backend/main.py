@@ -98,6 +98,7 @@ def app_shell():
 @app.get("/lifestyle", include_in_schema=False)
 @app.get("/bloom-circle", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
+@app.get("/credits", include_in_schema=False)
 def app_page():
     return app_shell()
 
