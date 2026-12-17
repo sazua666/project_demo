@@ -77,6 +77,9 @@
 .ws-sync strong { display: block; color: var(--plum); }
 .ws-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-weight: 600; text-align: left; }
 .ws-menu-item:hover { background: #f6eef4; color: var(--plum); }
+.ws-details { display: grid; gap: 8px; margin: 0 0 8px; padding: 2px 4px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ws-details dt { color: var(--muted); font-size: .8rem; }
+.ws-details dd { margin: 0; color: var(--ink); font-weight: 600; }
 
 /* Top bar */
 .shell { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
@@ -100,7 +103,8 @@
 .ws-bell-wrap { position: relative; }
 .ws-bell { position: relative; width: 44px; height: 44px; border-radius: 50%; }
 .ws-bell-dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border: 2px solid var(--canvas); border-radius: 50%; background: #d6496a; }
-.top-avatar { display: block; border-radius: 50%; }
+.top-profile { position: relative; }
+.top-avatar { display: block; padding: 0; border: 0; border-radius: 50%; background: none; }
 .top-avatar .ws-avatar { width: 46px; height: 46px; box-shadow: 0 0 0 3px #fffdfb, 0 0 0 4px var(--line); }
 
 .sample-badge {
@@ -267,7 +271,7 @@
 .aara-dialog p { margin-top: 9px; color: var(--muted); line-height: 1.55; }
 .dialog-form { display: grid; gap: 6px; margin-top: 14px; }
 .dialog-form label { font-weight: 650; font-size: 12px; color: var(--ink); }
-.dialog-form input { width: 100%; min-height: 39px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
+.dialog-form input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
 .aara-dialog .dialog-error { margin-top: 0; color: #8c2949; font-size: 12px; font-weight: 600; }
 .aara-dialog .dialog-error:empty { display: none; }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
@@ -336,7 +340,7 @@
 
 @media (max-width: 360px) {
   :root { --gutter: 13px; }
-  .top-avatar { display: none; }
+  .top-profile { display: none; } /* the sidebar's profile menu has the same options */
 }
 
 @media (prefers-reduced-motion: reduce) {

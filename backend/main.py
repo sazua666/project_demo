@@ -17,7 +17,7 @@ from .deps import (
     COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
-from .models import AccountDeletion, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
+from .models import AccountDeletion, AccountDetails, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
 from .repos import checkins
 from .routers import chat, community, cycle, entries, exercise, foods, insights, meals, plans, trends
 
@@ -234,6 +234,34 @@ def delete_profile(
     )
 
 
+def confirm_password(user_id: int, password: str):
+    """Check the signed-in person's password again before a change to the account."""
+    with connection() as db:
+        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
+    try:
+        with HASH_SLOTS:
+            PASSWORDS.verify(saved["password_hash"], password)
+    except VerifyMismatchError:
+        # 403, not 401: the person is still signed in, only the password was wrong.
+        raise HTTPException(403, "That password is not correct.") from None
+
+
+@app.put("/api/account", dependencies=[Depends(same_origin_json)])
+def update_account(data: AccountDetails, request: Request, user: Annotated[sqlite3.Row, Depends(require_user)]):
+    """Change the signed-in account's name, phone and email, after checking the password again."""
+    limit_auth(request, "update-account", 10)
+    confirm_password(user["id"], data.password)
+    try:
+        with connection() as db:
+            db.execute(
+                "UPDATE users SET full_name = ?, phone = ?, email = ? WHERE id = ?",
+                (data.full_name, data.phone, data.email, user["id"]),
+            )
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Another account already uses this email.") from None
+    return {"full_name": data.full_name, "phone": data.phone, "email": data.email}
+
+
 @app.delete("/api/account", status_code=204, dependencies=[Depends(same_origin_json)])
 def delete_account(
     data: AccountDeletion,
@@ -243,14 +271,7 @@ def delete_account(
 ):
     """Delete the signed-in account and everything saved for it, after checking the password again."""
     limit_auth(request, "delete-account", 5)
-    with connection() as db:
-        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
-    try:
-        with HASH_SLOTS:
-            PASSWORDS.verify(saved["password_hash"], data.password)
-    except VerifyMismatchError:
-        # 403, not 401: the person is still signed in, only the password was wrong.
-        raise HTTPException(403, "That password is not correct.") from None
+    confirm_password(user["id"], data.password)
     with connection() as db:
         # Foreign keys cascade to the profile, every log, the chat history and every session.
         db.execute("DELETE FROM users WHERE id = ?", (user["id"],))

@@ -15,7 +15,8 @@ type LocalState = { entries: Entry[]; sample: boolean };
 export type DialogState =
   | null
   | { kind: 'confirm'; title: string; body: string; label: string; danger?: boolean; onConfirm: () => void | Promise<void> }
-  | { kind: 'delete-account' };
+  | { kind: 'delete-account' }
+  | { kind: 'edit-profile' };
 
 function load(): LocalState {
   for (const key of [STORAGE_KEY, OLD_STORAGE_KEY]) {

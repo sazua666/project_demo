@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { Icon, type IconName } from '../components/Icon';
 import { LogoMark, Wordmark } from '../components/Logo';
 import { Sprig } from '../components/Sprig';
+import * as api from '../lib/api';
 import { readable, today } from '../lib/dates';
 import { getGuidance } from '../lib/guidance';
 import { firstName, greeting } from '../lib/overview';
@@ -159,7 +160,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
               )}
               <span className="top-date"><Icon name="calendar-plain" size={18} /> <time dateTime={today()}>{readable(today(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</time></span>
               <Reminders />
-              <Link className="top-avatar" to="/dashboard/privacy" aria-label="Your profile and data"><Avatar name={name} /></Link>
+              <TopProfile name={name} onSignOut={signOut} />
               {!overview && (
                 <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
                   <Icon name="plus" size={17} /> <span>{startLabel}</span>
@@ -210,24 +211,49 @@ function Avatar({ name }: { name: string }) {
   return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
 }
 
-// The account menu at the foot of the sidebar: who is signed in, Data & privacy, and log in or out.
+// The account menu, opened from the foot of the sidebar or the avatar at the top right: the profile details,
+// Edit profile, Data & privacy, and log in or out.
+function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof usePopover>; id: string; up?: boolean; onSignOut: () => void }) {
+  const { setDialog } = useWorkspace();
+  const user = useSession().info?.user;
+  const close = () => menu.setOpen(false);
+  return (
+    <div ref={menu.panel} id={id} className={`ws-popover${up ? ' ws-popover-up' : ''}`}>
+      {user ? (
+        <dl className="ws-details">
+          <div><dt>Name</dt><dd>{user.full_name}</dd></div>
+          <div><dt>Email</dt><dd>{user.email}</dd></div>
+          <div><dt>Phone</dt><dd>{user.phone}</dd></div>
+        </dl>
+      ) : (
+        <p className="ws-sync"><span className="privacy-mark"><Icon name="lock" size={16} /></span><span><strong>Not signed in</strong>Logs stay in this browser.</span></p>
+      )}
+      {user && <button type="button" className="ws-menu-item" onClick={() => { close(); setDialog({ kind: 'edit-profile' }); }}><Icon name="edit" size={17} /> Edit profile</button>}
+      <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
+      {user
+        ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Log out</button>
+        : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in</Link>}
+    </div>
+  );
+}
+
+function TopProfile({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const menu = usePopover();
+  return (
+    <div className="top-profile">
+      <button ref={menu.button} type="button" className="top-avatar" aria-label="Your profile" aria-expanded={menu.open} aria-controls="ws-top-profile" onClick={menu.toggle}><Avatar name={name} /></button>
+      {menu.open && <AccountMenu menu={menu} id="ws-top-profile" onSignOut={onSignOut} />}
+    </div>
+  );
+}
+
 function ProfileMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   const { restoring } = useWorkspace();
   const user = useSession().info?.user;
   const menu = usePopover();
-  const close = () => menu.setOpen(false);
   return (
     <div className="ws-profile">
-      {menu.open && (
-        <div ref={menu.panel} id="ws-profile-menu" className="ws-popover ws-popover-up">
-          <p className="ws-sync"><span className="privacy-mark"><Icon name="lock" size={16} /></span>
-            <span>{user ? <><strong>Signed in as {user.full_name}</strong>{user.email}</> : <><strong>Not signed in</strong>Logs stay in this browser.</>}</span></p>
-          <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
-          {user
-            ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Log out</button>
-            : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in</Link>}
-        </div>
-      )}
+      {menu.open && <AccountMenu menu={menu} id="ws-profile-menu" up onSignOut={onSignOut} />}
       <button ref={menu.button} type="button" className="ws-profile-button" aria-expanded={menu.open} aria-controls="ws-profile-menu" onClick={menu.toggle}>
         <Avatar name={name} />
         <span className="ws-profile-text"><strong>{restoring ? 'Loading…' : name || 'Guest'}</strong><span>{restoring ? '' : user ? 'Your profile' : 'Browser only'}</span></span>
@@ -274,7 +300,9 @@ function Reminders() {
 }
 
 function WorkspaceDialog() {
-  const { dialog, setDialog, deleteAccount } = useWorkspace();
+  const { dialog, setDialog, deleteAccount, showToast } = useWorkspace();
+  const session = useSession();
+  const user = session.info?.user;
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -286,19 +314,20 @@ function WorkspaceDialog() {
     if (dialog && !modal.open) {
       setError('');
       modal.showModal();
-      if (dialog.kind === 'delete-account') password.current?.focus();
+      modal.querySelector('input')?.focus(); // a form starts in its first field
     }
     if (!dialog && modal.open) modal.close();
   }, [dialog]);
 
-  async function confirmDeletion(event: FormEvent<HTMLFormElement>) {
+  // Both forms send the password; a wrong one clears that field and shows the server's message.
+  async function submit(event: FormEvent<HTMLFormElement>, work: (value: (name: string) => string) => Promise<void>) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity() || busy) return;
     setBusy(true);
     setError('');
     try {
-      await deleteAccount(password.current?.value ?? '');
+      await work(name => (form.elements.namedItem(name) as HTMLInputElement).value);
       setDialog(null);
     } catch (problem) {
       if (password.current) {
@@ -309,6 +338,12 @@ function WorkspaceDialog() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveProfile(value: (name: string) => string) {
+    await api.updateAccount({ full_name: value('full_name'), phone: value('phone'), email: value('email'), password: value('password') });
+    await session.refresh();
+    showToast('Your profile is saved.');
   }
 
   const close = () => setDialog(null);
@@ -328,13 +363,33 @@ function WorkspaceDialog() {
         <>
           <div className="dialog-head"><h2 id="dialog-title">Delete your account?</h2><button className="icon-button" type="button" aria-label="Close dialog" onClick={close}><Icon name="close" size={21} /></button></div>
           <p>This permanently deletes your account, profile, check-ins, logs, chat history and Bloom Circle posts. It cannot be undone.</p>
-          <form className="dialog-form" onSubmit={confirmDeletion}>
+          <form className="dialog-form" onSubmit={event => submit(event, value => deleteAccount(value('password')))}>
             <label htmlFor="delete-password">Enter your password to confirm</label>
             <input ref={password} id="delete-password" type="password" name="password" autoComplete="current-password" required maxLength={128} aria-describedby="delete-error" />
             <p className="dialog-error" id="delete-error" role="alert">{error}</p>
             <div className="dialog-actions">
               <button className="button button-outline" type="button" onClick={close}>Cancel</button>
               <button className="button button-danger" type="submit" disabled={busy}><Icon name="trash" size={17} /> Delete my account</button>
+            </div>
+          </form>
+        </>
+      )}
+      {dialog?.kind === 'edit-profile' && user && (
+        <>
+          <div className="dialog-head"><h2 id="dialog-title">Edit profile</h2><button className="icon-button" type="button" aria-label="Close dialog" onClick={close}><Icon name="close" size={21} /></button></div>
+          <form className="dialog-form" onSubmit={event => submit(event, saveProfile)}>
+            <label htmlFor="profile-name">Full name</label>
+            <input id="profile-name" type="text" name="full_name" autoComplete="name" required maxLength={100} defaultValue={user.full_name} />
+            <label htmlFor="profile-phone">Phone</label>
+            <input id="profile-phone" type="tel" name="phone" autoComplete="tel" required maxLength={25} defaultValue={user.phone} />
+            <label htmlFor="profile-email">Email</label>
+            <input id="profile-email" type="email" name="email" autoComplete="email" required maxLength={254} defaultValue={user.email} />
+            <label htmlFor="profile-password">Current password, to confirm the change</label>
+            <input ref={password} id="profile-password" type="password" name="password" autoComplete="current-password" required maxLength={128} aria-describedby="profile-error" />
+            <p className="dialog-error" id="profile-error" role="alert">{error}</p>
+            <div className="dialog-actions">
+              <button className="button button-outline" type="button" onClick={close}>Cancel</button>
+              <button className="button button-primary" type="submit" disabled={busy}>Save changes</button>
             </div>
           </form>
         </>
