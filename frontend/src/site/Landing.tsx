@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
 import { Reveal } from '../components/Reveal';
+import { photo } from '../lib/credits';
 import { doctorQuestions } from '../lib/guidance';
 
 const explore: { label: string; to: string; image: string }[] = [
@@ -155,7 +156,8 @@ function Explore() {
           </Reveal>
         ))}
       </ul>
-      <p className="mt-4 text-[13px] text-muted">Photos are openly licensed. <Link to="/credits" className="underline underline-offset-2 hover:text-plum">See photo credits</Link>.</p>
+      {/* The credit the photos' licences ask for. CC0 photos need none. */}
+      <p className="mt-4 text-[13px] text-muted">Photos: {explore.map(item => photo(item.image)).filter(credit => !credit.licence.startsWith('CC0')).map(credit => `${credit.creator} (${credit.licence})`).join(', ')}.</p>
     </section>
   );
 }

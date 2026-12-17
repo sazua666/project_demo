@@ -161,6 +161,8 @@ function EmptyState({ onLog }: { onLog: () => void }) {
 const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'Contains egg', 'non-vegetarian': 'Non-vegetarian' };
 const preferenceNames: Record<Diet, string> = { vegan: 'vegan', vegetarian: 'vegetarian', eggetarian: 'vegetarian + eggs', 'non-vegetarian': 'meat or fish' };
 const mealFilters = ['All', 'Breakfast', 'Lunch', 'Dinner'] as const;
+// The check-in's food preferences: With eggs adds egg dishes to the vegetarian ones, and Meat or fish shows every recipe.
+const dietChoices: [Diet, string][] = [['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['eggetarian', 'With eggs'], ['non-vegetarian', 'Meat or fish']];
 
 function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -189,7 +191,7 @@ function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () 
             <ol className="recipe-steps">{recipe.steps.map(step => <li key={step}>{step}</li>)}</ol>
             {recipe.contains.length > 0 && <p className="recipe-contains"><strong>Contains:</strong> {recipe.contains.join(', ')}</p>}
             {recipe.tip && <p className="recipe-tip"><Icon name="info" size={15} /> {recipe.tip}</p>}
-            <p className="recipe-note">Adapt portions and ingredients to your appetite, allergies and dietary needs. Photo: {credit.creator}, {credit.licence} (<Link to="/credits">photo credits</Link>).</p>
+            <p className="recipe-note">Adapt portions and ingredients to your appetite, allergies and dietary needs. Photo: {credit.creator}, {credit.licence}.</p>
           </div>
         </>
       )}
@@ -198,8 +200,10 @@ function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () 
 }
 
 function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entry | undefined; urgent: boolean; onLog: () => void }) {
+  const logged = entry?.diet && Object.hasOwn(dietNames, entry.diet) ? (entry.diet as Diet) : undefined;
   const [showRecipes, setShowRecipes] = useState(false);
   const [filter, setFilter] = useState<(typeof mealFilters)[number]>('All');
+  const [dietFilter, setDietFilter] = useState<Diet>(logged ?? 'vegetarian');
   const [open, setOpen] = useState<Recipe | null>(null);
   const collection = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -214,15 +218,15 @@ function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entr
       </section>
     );
   }
-  const diet = entry?.diet && Object.hasOwn(dietNames, entry.diet) ? preferenceNames[entry.diet as Diet] : '';
-  const available = recipesFor(entry);
+  const diet = logged ? preferenceNames[logged] : '';
+  const available = recipesFor({ diet: dietFilter, foodPreferences: entry?.foodPreferences });
   const shown = filter === 'All' ? available : available.filter(recipe => recipe.meal === filter);
   return (
     <section className="aara-ins-section" aria-labelledby="aara-ins-food">
       <div className="aara-ins-food-intro">
         <div>
           <h2 id="aara-ins-food">A balanced plate, with familiar food.</h2>
-          <p>{diet ? `These meal ideas follow your food preference: ${diet}.` : 'Showing vegetarian ideas. Add your food preference in a check-in to see egg, meat or fish recipes too.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>
+          <p>{diet ? `These meal ideas follow your food preference: ${diet}.` : 'Showing vegetarian ideas. Add your food preference in a check-in to see egg, meat or fish ideas too.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>
           <button type="button" className="aara-ins-button" aria-expanded={showRecipes} aria-controls="recipe-collection" onClick={() => setShowRecipes(value => !value)}>
             <Icon name="book" size={17} /> {showRecipes ? 'Hide recipes' : 'View recipes'}
           </button>
@@ -251,7 +255,10 @@ function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entr
           <div className="recipe-collection-head">
             <div>
               <h3 id="recipe-collection-title" ref={collection} tabIndex={-1}>Recipe collection</h3>
-              <p>{diet ? `Home-style Indian recipes for your food preference: ${diet}.` : 'Vegetarian home-style recipes from across India.'}</p>
+              <p>Home-style recipes from across India. Choose a food preference and a meal.</p>
+            </div>
+            <div className="recipe-filter" role="group" aria-label="Food preference">
+              {dietChoices.map(([value, label]) => <button key={value} type="button" aria-pressed={value === dietFilter} className={value === dietFilter ? 'is-active' : undefined} onClick={() => setDietFilter(value)}>{label}</button>)}
             </div>
             <div className="recipe-filter" role="group" aria-label="Show recipes for">
               {mealFilters.map(item => <button key={item} type="button" aria-pressed={item === filter} className={item === filter ? 'is-active' : undefined} onClick={() => setFilter(item)}>{item}</button>)}

@@ -11,7 +11,7 @@ SOURCE = FRONTEND / "src"
 DIST = FRONTEND / "dist"
 BUILT = (DIST / "index.html").is_file()
 NOT_BUILT = "The frontend is not built. Run npm install and npm run build in frontend/."
-APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/dashboard/bloom-circle", "/dashboard/bloom-circle/12", "/dashboard", "/credits",
+APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/dashboard/bloom-circle", "/dashboard/bloom-circle/12", "/dashboard",
                  "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
 
 
@@ -87,7 +87,7 @@ class PageRoutesTest(ServerTestCase):
 
     def test_unknown_addresses_are_not_found(self):
         client, _ = self.client()
-        for path in ("/dashboard/settings", "/bloom-circle/abc", "/dashboard/bloom-circle/abc", "/nothing.html", "/api/nothing"):
+        for path in ("/dashboard/settings", "/bloom-circle/abc", "/dashboard/bloom-circle/abc", "/nothing.html", "/api/nothing", "/credits"):
             with self.subTest(path):
                 self.assertEqual(self.request(client, path)[0], 404)
 

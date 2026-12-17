@@ -69,7 +69,6 @@ For a guided walk-through, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 | `/dashboard` | My Dashboard: sign in, create an account, use the demo account or continue without an account |
 | `/dashboard/<section>` | The workspace sections below |
 | `/dashboard/bloom-circle/<id>` | One Bloom Circle post with its replies. The old `/bloom-circle` addresses redirect here |
-| `/credits` | Photo credits: the source, author and licence of every photo |
 
 Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen.
 
@@ -79,7 +78,7 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 | Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Never predicts a period |
 | Daily check-in (`check-in`) | Three optional steps with a progress bar: daily wellbeing, cycle and symptoms, movement and food. Age, height, weight and food preferences carry over from the last check-in, and it can be saved from any step. A panel for symptoms that need medical care is always available |
 | Your insights (`insights`) | One main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary |
-| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection, filtered to the logged food preference: egg dishes only for "Vegetarian + eggs" and "Eat meat or fish", meat and fish only for "Eat meat or fish", and vegetarian recipes only when no preference is logged |
+| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection on the logged food preference (vegetarian when none is logged). **Vegetarian**, **Vegan**, **With eggs** and **Meat or fish** switch it like that preference: With eggs adds the egg dishes and Meat or fish shows all 17. Egg dishes are marked "Contains egg" and meat and fish "Non-vegetarian" |
 | Trends (`trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
 | Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
@@ -146,7 +145,7 @@ docs/                rules, ER diagram, demo script
 
 Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in the insights API). npm packages: React, React DOM and React Router, with Vite, TypeScript, Tailwind CSS and Vitest for building and testing. The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/public/assets/fonts/`.
 
-**Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts` and on the `/credits` page. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups.
+**Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts`. Each recipe window names its photo's author and licence, and a line under the home page's topic photos names theirs. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups.
 
 ## Settings and security
 

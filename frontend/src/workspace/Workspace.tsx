@@ -175,7 +175,6 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
           <span>{BRAND} · Cycle &amp; wellness</span>
           <span className="site-footer-links">
             <Link to="/dashboard/evidence">How guidance is built <Icon name="arrow-up-right" size={12} /></Link>
-            <Link to="/credits">Photo credits <Icon name="arrow-up-right" size={12} /></Link>
           </span>
         </footer>
       </div>

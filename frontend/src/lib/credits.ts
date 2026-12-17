@@ -1,4 +1,5 @@
-// Openly licensed photos used in the app, with the attribution their licences require (shown on /credits).
+// Openly licensed photos used in the app, with the attribution their licences require (shown in each recipe
+// window and under the home page's topic photos).
 // Each file was cropped to 4:3 and resized to 800x600 WebP.
 export type PhotoCredit = { file: string; shows: string; title: string; creator: string; licence: string; link: string };
 
@@ -29,14 +30,6 @@ export const photoCredits: PhotoCredit[] = [
   { file: "/assets/photos/explore/weight.webp", shows: "Running shoes", title: "Running Shoes", creator: "timtak", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/64015205@N00/46324600" },
   { file: "/assets/photos/explore/long-term.webp", shows: "Blood pressure monitor", title: "Blood Pressure Monitor", creator: "medisave", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/107621760@N03/10668630046" },
 ];
-
-// The deed for a licence name such as "CC BY-SA 4.0" or "CC0 1.0".
-export function licenceUrl(licence: string): string {
-  const match = /^CC (BY(?:-SA)?) (\d\.\d)$/.exec(licence);
-  if (match) return `https://creativecommons.org/licenses/${match[1].toLowerCase()}/${match[2]}/`;
-  if (licence.startsWith('CC0')) return 'https://creativecommons.org/publicdomain/zero/1.0/';
-  return '';
-}
 
 export function photo(file: string): PhotoCredit {
   const found = photoCredits.find(item => item.file === file);
