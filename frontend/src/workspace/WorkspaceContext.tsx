@@ -41,12 +41,14 @@ function sampleEntries(): Entry[] {
   const sleep = [7 + 20 / 60, 7.7, 7.15, 6.65, 7.95, 7.65, 6.4, 7.2, 7.45, 6.9, 7.8, 7.35, 6.75, 7.15];
   const stress = [2, 2, 3, 3, 2, 3, 4, 3, 2, 3, 4, 2, 3, 4];
   const water = [1.5, 1.75, 1.5, 1.25, 1.75, 1.5, 1.25, 1.5, 1.5, 1.75, 1.25, 1.5, 1.75, 1.5];
+  const minutes = [32, 20, 25, 18, 40, 15, 30, 22, 35, 12, 28, 18, 30, 25];
   return sleep.map((hours, index) => ({
     ...base,
     date: today(-index),
     sleep: hours,
     stress: stress[index],
     water: water[index],
+    exerciseMinutes: minutes[index],
     steps: index === 0 ? base.steps : 4310 + index * 129,
     symptoms: index === 0 ? base.symptoms : index % 3 === 0 ? ['cramps'] : [],
   }));

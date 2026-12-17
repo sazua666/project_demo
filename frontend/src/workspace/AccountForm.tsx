@@ -1,4 +1,4 @@
-// The sign-in or sign-up form inside the workspace, shown in Data & privacy and in Ask Sakhi.
+// The sign-in or sign-up form inside the workspace, shown in Data & privacy and in Ask Petal.
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { useSession } from '../lib/session';

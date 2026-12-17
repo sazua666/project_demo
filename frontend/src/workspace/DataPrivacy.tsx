@@ -35,8 +35,8 @@ function SyncCard() {
     details = <><p>Activate sync to save new check-ins to your database and access them when you reconnect.</p><button type="button" className="button button-primary" onClick={workspace.startSync}>Use server sync</button></>;
   } else {
     const intro = workspace.syncMode === 'register'
-      ? 'Create an account to keep check-ins in your database and chat with Sakhi.'
-      : 'Sign in to your PMOSathi account to keep check-ins in your database and chat with Sakhi.';
+      ? 'Create an account to keep check-ins in your database and chat with Petal.'
+      : 'Sign in to your PMOSathi account to keep check-ins in your database and chat with Petal.';
     details = <><p>{intro}</p><AccountForm /></>;
   }
   return <section className="surface data-card" id="sync-card"><div className="metric-icon sage"><Icon name="cycle" size={20} /></div><h2>Server sync</h2>{details}</section>;

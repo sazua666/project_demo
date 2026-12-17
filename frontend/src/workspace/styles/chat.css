@@ -1,4 +1,4 @@
-/* Ask Sakhi. Uses the same surfaces, chips, buttons and focus cards as the rest of the app. */
+/* Ask Petal. Uses the same surfaces, chips, buttons and focus cards as the rest of the app. */
 .chat-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .38fr); gap: 18px; align-items: start; }
 .chat-panel { display: grid; gap: 12px; padding: 0 0 16px; overflow: hidden; }
 .chat-panel-head { display: flex; align-items: center; gap: 11px; padding: 14px 17px; border-bottom: 1px solid #eee4e9; background: #fdfbf8; }
