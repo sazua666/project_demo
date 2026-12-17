@@ -32,20 +32,20 @@ The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same 
 ## 1. Home, Lifestyle and Bloom Circle (2 minutes)
 
 1. The logo blooms in, then the home page shows the rename: **Polyendocrine Metabolic Ovarian Syndrome**. Explain the logo: three petals for polyendocrine, metabolic and ovarian, an open circle for the cycle, and two arms for *sathi*, the companion.
-2. Scroll through **Explore**, the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
+2. Show the feature strip under the hero, then scroll through **Explore** (photo cards), the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
 3. Click **Lifestyle** in the navigation and jump to **Food and the Indian plate**. Say that it is guideline-informed, with no "PCOS diet".
 4. Click **Bloom Circle**. Show the nicknames, topic chips, hearts and **Reply first**. Say that anyone can read, but posting needs an account.
 
 ## 2. My Dashboard and sign-in (30 seconds)
 
 1. Click **My Dashboard**. Click **Use demo account**, then **Sign in**.
-2. The workspace opens on **Overview**. The sidebar footer says **Server sync on · Signed in as Demo PMOS User**.
+2. The workspace opens on **Overview**, greeting **Good morning, Aanya** (or afternoon or evening). The profile button at the bottom of the sidebar shows **Server sync on**, **Data & privacy** and **Sign out**.
 
 To show browser-only use instead, sign out and click **Continue without an account**: the Overview shows **Sample data**, and nothing leaves the browser. To show sign-up, click **Create account**.
 
 ## 3. Overview and check-in (2 minutes)
 
-1. Click **Overview**. Show today's snapshot tiles, **Wellness trends** (switch **Sleep**, **Stress**, **Water**, **Steps**, and **Last 14 days**), **Cycle at a glance** and the guidance card.
+1. Click **Overview**. Show the four cards (sleep, water, movement, mood), **Your week at a glance** (switch **Sleep**, **Water**, **Stress**, **Movement**, and click a point), the **Cycle snapshot** (it never predicts a period) and the note at the bottom, which shows this account's care flag. The bell at the top lists reminders.
 2. Click **Edit today's check-in**. Change sleep to `6.5`, pick a stress level, then click **Continue**.
 3. On **Cycle & symptoms**, tick **Cramps**. Open **Check for symptoms that need medical care** and show the list without ticking anything.
 4. Click **Save & view guidance**. The toast says **Check-in saved to your database**.
@@ -54,7 +54,7 @@ To show browser-only use instead, sign out and click **Continue without an accou
 
 1. **Your insights** shows **Book a clinician visit**, with **What prompted this guidance** (irregular cycle pattern). Click a source number to jump to the **Research library**.
 2. Click **Download visit summary** to show the clinician summary.
-3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences.
+3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes** and switch **Breakfast**, **Lunch** and **Dinner**.
 
 ## 5. Cycle tracker (30 seconds)
 
@@ -64,9 +64,9 @@ Click **Cycle tracker**. Show the period days on the calendar, click a logged da
 
 Click **Trends**. Show sleep and weight lines (gaps are days with nothing logged), daily water, weekly exercise against the 150-minute line, the **Symptoms you logged** donut and **Where your energy came from** (from the account's meal logs). Change the range to **Last 90 days**. Click a point to see its value.
 
-## 7. Ask Sakhi (1.5 minutes)
+## 7. Ask Petal (1.5 minutes)
 
-Click **Ask Sakhi** and try these in order.
+Click **Ask Petal** and try these in order.
 
 | Do this | What it shows |
 | --- | --- |
@@ -87,9 +87,9 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 
 ## 9. Another account (30 seconds)
 
-1. In the sidebar, click **Sign out**, then sign in again on **My Dashboard**.
+1. Open the profile button at the bottom of the sidebar and click **Sign out**, then sign in again on **My Dashboard**.
 2. Sign in as `shreya.ghosh@example.test`. The Overview card and **Your insights** flag **More than 90 days since your last period**.
-3. Sign in as `demo.general@example.test` and ask Sakhi about periods: the General track only covers food and fitness.
+3. Sign in as `demo.general@example.test` and ask Petal about periods: the General track only covers food and fitness.
 
 **Delete personal logs** clears every log in the signed-in account. Do not use it on the demo accounts during a demo; if you do, run `seed_demo.py --reset` again.
 
@@ -101,3 +101,4 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 - **Why React?** One component per screen, typed with TypeScript, styled with Tailwind, and built by Vite into plain files that FastAPI serves. Nothing loads from outside hosts.
 - **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.
 - **Is it medical advice?** No. It is self-management support.
+- **Where are the photos from?** Wikimedia Commons and Flickr, under Creative Commons or public-domain licences. **Photo credits** in the footer lists each one. The illustrations are cropped from our own design mock-ups.
