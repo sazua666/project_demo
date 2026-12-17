@@ -5,7 +5,7 @@ const DAY_MS = 86_400_000;
 export type Source = { id: string; title: string; authors: string; year: number; journal: string; url: string; summary: string };
 export type Card = { title: string; body: string; sourceIds: string[] };
 export type Insight = Card & { kind: string };
-export type Meal = Card & { label: string };
+export type Meal = Card & { label: string; recipeId: string };
 export type Level = 'urgent' | 'soon' | 'routine' | 'insufficient';
 export type Guidance = {
   level: Level; urgency: string | null; title: string; description: string;
@@ -150,15 +150,6 @@ function calendarDay(value: unknown): number | null {
 
 function localCalendarDay(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
-}
-
-export function cycleInterval(periodDate: unknown, previousPeriodDate: unknown, now = new Date()): number | null {
-  const latest = calendarDay(periodDate);
-  const previous = calendarDay(previousPeriodDate);
-  if (latest === null || previous === null || latest <= previous || latest > localCalendarDay(now)) {
-    return null;
-  }
-  return latest - previous;
 }
 
 function findUrgentSigns(redFlags: string[], symptoms: Set<string>, pregnancy: unknown) {
@@ -323,15 +314,18 @@ function buildMeals(entry: Entry): Meal[] {
 
   const breakfast = quick
     ? {
+        recipeId: 'poha-chana',
         title: 'Vegetable poha with roasted chana',
         body: 'Cook poha with peas and vegetables. Add roasted chana for a quick, fibre-rich side.',
       }
     : southIndian && !northIndian
       ? {
+          recipeId: 'idli-sambar',
           title: 'Idli with vegetable sambar',
           body: 'Pair steamed rice-and-urad idli with a generous bowl of toor-dal sambar and vegetables.',
         }
       : {
+          recipeId: hasEggs ? 'besan-chilla-bhurji' : 'moong-chilla',
           title: hasEggs ? 'Besan chilla with egg bhurji' : 'Moong dal chilla',
           body: hasEggs
             ? 'Fill besan chilla with cooked egg bhurji, tomato, and spinach for a savoury breakfast.'
@@ -340,12 +334,14 @@ function buildMeals(entry: Entry): Meal[] {
 
   const lunch = hasMeat && !budget
     ? {
+        recipeId: southIndian ? 'fish-curry-poriyal' : 'chicken-tikka-bowl',
         title: southIndian ? 'Fish curry with beans poriyal' : 'Chicken tikka bowl',
         body: southIndian
           ? 'Serve cooked fish curry with brown rice and beans poriyal. Add lemon or fresh herbs to taste.'
           : 'Combine cooked chicken, brown rice, kachumber, and sautéed greens in a bowl.',
       }
     : {
+        recipeId: southIndian ? 'poriyal-dal-rice' : 'dal-sabzi-roti',
         title: southIndian ? 'Beans poriyal and dal rice' : 'Dal, seasonal sabzi, and roti',
         body: southIndian
           ? 'Serve beans and carrot poriyal alongside moong dal and brown rice. Use frozen vegetables when convenient.'
@@ -353,18 +349,20 @@ function buildMeals(entry: Entry): Meal[] {
       };
 
   let dinner = {
+    recipeId: 'moong-khichdi',
     title: 'Moong dal and vegetable khichdi',
     body: `Simmer moong dal, rice, and vegetables in one pot. Add ${curd} or a side of cooked greens.`,
   };
   if (protein) {
     const filling = budget ? 'chana' : hasMeat ? 'chicken' : hasEggs ? 'egg' : dairyFree ? 'tofu' : 'paneer';
     dinner = {
+      recipeId: `${filling}-curry-bowl`,
       title: `Vegetable and ${filling} curry bowl`,
       body: `Cook ${filling} with a tomato-based gravy and vegetables. Serve with brown rice or ${millet}.`,
     };
   }
 
-  const plates: [string, { title: string; body: string }][] = [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]];
+  const plates: [string, { recipeId: string; title: string; body: string }][] = [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]];
   return plates.map(([label, meal]) => ({
     label,
     ...meal,
