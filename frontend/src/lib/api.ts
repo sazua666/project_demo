@@ -47,6 +47,9 @@ export const login = (email: string, password: string, remember: boolean) => api
 export const register = (details: Registration) => api<{ next: string }>('auth/register', { method: 'POST', body: details });
 export const logout = () => api<null>('auth/logout', { method: 'POST' });
 export const deleteAccount = (password: string) => api<null>('account', { method: 'DELETE', body: { password } });
+export type AccountDetails = { full_name: string; phone: string; email: string };
+// The current password confirms the change.
+export const updateAccount = (details: AccountDetails & { password: string }) => api<AccountDetails>('account', { method: 'PUT', body: details });
 export const readEntries = async () => (await api<{ entries: Entry[] }>('entries')).entries;
 export const putEntry = (entry: Entry) => api<Entry>(`entries/${encodeURIComponent(entry.date)}`, { method: 'PUT', body: entry });
 export const clearEntries = () => api<null>('entries', { method: 'DELETE' });
@@ -55,7 +58,7 @@ export const chatHistory = async () => (await api<{ messages: ChatMessage[] }>('
 export const sendChat = (message: string) => api<{ message: ChatMessage; reply: ChatMessage }>('chat', { method: 'POST', body: { message } });
 export const accountTrends = (endDate: string, days: number) => api<AccountTrends>(`trends?end_date=${endDate}&days=${days}`);
 
-// Bloom Circle. Reads are public; everything that writes needs a signed-in account.
+// Bloom Circle. Reading and writing both need a signed-in account.
 export type Topic = { id: string; label: string };
 export type Post = {
   id: number; topic: string; title: string; body: string; nickname: string; created_at: string;

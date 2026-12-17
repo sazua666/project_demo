@@ -22,7 +22,7 @@ def session(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
         return {"enabled": True, "authenticated": False, "user": None}
     return {
         "enabled": True, "authenticated": True,
-        "user": {"full_name": user["full_name"], "email": user["email"], "track": user["track"] or "pmos"},
+        "user": {"full_name": user["full_name"], "email": user["email"], "phone": user["phone"], "track": user["track"] or "pmos"},
     }
 
 
