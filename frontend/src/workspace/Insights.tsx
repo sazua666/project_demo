@@ -1,8 +1,10 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { dateLabel } from '../lib/dates';
+import { photo } from '../lib/credits';
 import { getGuidance, sources, type Card, type Guidance, type Insight, type Meal } from '../lib/guidance';
+import { recipeById, recipesFor, type Diet, type Recipe } from '../lib/recipes';
 import type { Entry } from '../lib/types';
 import { useWorkspace } from './WorkspaceContext';
 
@@ -132,7 +134,53 @@ function EmptyState({ onLog }: { onLog: () => void }) {
   );
 }
 
+const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'With egg', 'non-vegetarian': 'Non-vegetarian' };
+const mealFilters = ['All', 'Breakfast', 'Lunch', 'Dinner'] as const;
+
+function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const modal = ref.current;
+    if (!modal) return;
+    if (recipe && !modal.open) modal.showModal();
+    if (!recipe && modal.open) modal.close();
+  }, [recipe]);
+  const credit = recipe ? photo(recipe.image) : null;
+  return (
+    <dialog ref={ref} className="aara-dialog recipe-dialog" aria-labelledby="recipe-title" onClose={onClose}>
+      {recipe && credit && (
+        <>
+          <img className="recipe-dialog-photo" src={recipe.image} alt={credit.shows} width={800} height={600} />
+          <div className="recipe-dialog-body">
+            <div className="dialog-head">
+              <div><p className="recipe-kicker">{recipe.meal} · {dietNames[recipe.diet]}</p><h2 id="recipe-title">{recipe.title}</h2></div>
+              <button className="icon-button" type="button" aria-label="Close recipe" onClick={() => ref.current?.close()}><Icon name="close" size={21} /></button>
+            </div>
+            <p className="recipe-facts"><span><Icon name="clock" size={16} /> {recipe.time}</span><span><Icon name="users" size={16} /> Serves {recipe.serves}</span></p>
+            <h3>Ingredients</h3>
+            <ul className="recipe-ingredients">{recipe.ingredients.map(item => <li key={item}>{item}</li>)}</ul>
+            <h3>Method</h3>
+            <ol className="recipe-steps">{recipe.steps.map(step => <li key={step}>{step}</li>)}</ol>
+            {recipe.contains.length > 0 && <p className="recipe-contains"><strong>Contains:</strong> {recipe.contains.join(', ')}</p>}
+            {recipe.tip && <p className="recipe-tip"><Icon name="info" size={15} /> {recipe.tip}</p>}
+            <p className="recipe-note">Adapt portions and ingredients to your appetite, allergies and dietary needs. Photo: {credit.creator}, {credit.licence} (<Link to="/credits">photo credits</Link>).</p>
+          </div>
+        </>
+      )}
+    </dialog>
+  );
+}
+
 function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entry | undefined; urgent: boolean; onLog: () => void }) {
+  const [showRecipes, setShowRecipes] = useState(false);
+  const [filter, setFilter] = useState<(typeof mealFilters)[number]>('All');
+  const [open, setOpen] = useState<Recipe | null>(null);
+  const collection = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!showRecipes) return;
+    collection.current?.focus({ preventScroll: true });
+    collection.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [showRecipes]);
   if (urgent) {
     return (
       <section className="aara-ins-section" aria-labelledby="aara-ins-food">
@@ -140,27 +188,60 @@ function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entr
       </section>
     );
   }
-  const diets: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', eggetarian: 'eggetarian', 'non-vegetarian': 'non-vegetarian' };
-  const diet = entry?.diet && Object.hasOwn(diets, entry.diet) ? diets[entry.diet] : '';
+  const diet = entry?.diet && Object.hasOwn(dietNames, entry.diet) ? entry.diet : '';
+  const available = recipesFor(entry);
+  const shown = filter === 'All' ? available : available.filter(recipe => recipe.meal === filter);
   return (
     <section className="aara-ins-section" aria-labelledby="aara-ins-food">
       <div className="aara-ins-food-intro">
         <div>
           <h2 id="aara-ins-food">A balanced plate, with familiar food.</h2>
           <p>{diet ? `These meal ideas reflect your ${diet} preference.` : 'Explore familiar meals and flexible ways to build a balanced plate.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>
+          <button type="button" className="aara-ins-button" aria-expanded={showRecipes} aria-controls="recipe-collection" onClick={() => setShowRecipes(value => !value)}>
+            <Icon name="book" size={17} /> {showRecipes ? 'Hide recipes' : 'View recipes'}
+          </button>
         </div>
-        <span className="aara-ins-food-icon"><Icon name="plate" size={39} /></span>
+        <img className="aara-ins-food-photo" src="/assets/photos/explore/indian-plate.webp" alt="A vegetarian thali with roti, dal and sabzi" width={800} height={600} />
       </div>
       {meals.length ? (
-        <div className="aara-ins-meals">{meals.map(meal => (
-          <article key={meal.label} className="aara-ins-card aara-ins-meal">
-            <div className="aara-ins-card-label"><span className="aara-ins-card-icon"><Icon name="plate" size={17} /></span> {meal.label}</div>
-            <h3>{meal.title}</h3><p>{meal.body}</p>
-          </article>
-        ))}</div>
+        <div className="aara-ins-meals">{meals.map(meal => {
+          const recipe = recipeById(meal.recipeId);
+          return (
+            <article key={meal.label} className="aara-ins-card aara-ins-meal">
+              {recipe && <img className="aara-ins-meal-photo" src={recipe.image} alt={photo(recipe.image).shows} width={800} height={600} loading="lazy" />}
+              <div className="aara-ins-meal-body">
+                <div className="aara-ins-card-label"><span className="aara-ins-card-icon"><Icon name="plate" size={17} /></span> {meal.label}</div>
+                <h3>{meal.title}</h3><p>{meal.body}</p>
+                {recipe && <button type="button" className="aara-ins-button aara-ins-button--quiet" onClick={() => setOpen(recipe)} aria-label={`View recipe: ${recipe.title}`}>View recipe <Icon name="arrow-right" size={15} /></button>}
+              </div>
+            </article>
+          );
+        })}</div>
       ) : (
         <div className="aara-ins-empty"><p>Add your food preferences in a check-in to see meal ideas.</p><button type="button" className="aara-ins-button" onClick={onLog}><Icon name="plus" size={17} /> Start a check-in</button></div>
       )}
+      {showRecipes && (
+        <section id="recipe-collection" className="recipe-collection" aria-labelledby="recipe-collection-title">
+          <div className="recipe-collection-head">
+            <div>
+              <h3 id="recipe-collection-title" ref={collection} tabIndex={-1}>Recipe collection</h3>
+              <p>{diet ? `Home-style Indian recipes that fit your ${diet} preference.` : 'Home-style recipes from across India.'}</p>
+            </div>
+            <div className="recipe-filter" role="group" aria-label="Show recipes for">
+              {mealFilters.map(item => <button key={item} type="button" aria-pressed={item === filter} className={item === filter ? 'is-active' : undefined} onClick={() => setFilter(item)}>{item}</button>)}
+            </div>
+          </div>
+          <ul className="recipe-grid">{shown.map(recipe => (
+            <li key={recipe.id}>
+              <button type="button" className="recipe-card" onClick={() => setOpen(recipe)}>
+                <img src={recipe.image} alt="" width={800} height={600} loading="lazy" />
+                <span className="recipe-card-text"><span className="recipe-kicker">{recipe.meal} · {recipe.time}</span><strong>{recipe.title}</strong><span className="recipe-card-diet">{dietNames[recipe.diet]}</span></span>
+              </button>
+            </li>
+          ))}</ul>
+        </section>
+      )}
+      <RecipeDialog recipe={open} onClose={() => setOpen(null)} />
     </section>
   );
 }
