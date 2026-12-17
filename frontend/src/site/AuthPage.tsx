@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
-import { Logo } from '../components/Logo';
+import { Logo, LogoMark } from '../components/Logo';
 import { safeNext } from '../lib/navigation';
 import { DEMO_ACCOUNT, useSession } from '../lib/session';
 
@@ -11,7 +11,7 @@ const inside: { icon: IconName; text: string }[] = [
   { icon: 'calendar', text: 'Cycle tracker and a one-minute daily check-in' },
   { icon: 'alert', text: 'Clear signs for when to see a doctor' },
   { icon: 'chart', text: 'Trends for sleep, weight, water, exercise and symptoms' },
-  { icon: 'chat', text: 'Ask Sakhi, an offline assistant that never diagnoses' },
+  { icon: 'chat', text: 'Ask Petal, an offline assistant that never diagnoses' },
   { icon: 'flower', text: 'Post and reply in Bloom Circle under a nickname' },
 ];
 
@@ -79,7 +79,7 @@ export function DashboardEntry() {
     <section className="bg-gradient-to-br from-canvas via-lavender/50 to-rose-soft/60 px-5 py-14 md:py-20" aria-labelledby="auth-title">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[30px] bg-paper shadow-2xl shadow-plum/10 ring-1 ring-line md:grid-cols-[1fr_1.1fr]">
         <div className="hero-band relative hidden flex-col justify-between overflow-hidden p-10 text-paper md:flex">
-          <div className="hero-band-art absolute inset-0 opacity-50" aria-hidden="true" />
+          <LogoMark size={320} tone="light" className="pointer-events-none absolute -bottom-20 -right-20 opacity-[.08]" />
           <div className="relative">
             <Logo size={42} tone="light" textClass="text-[32px]" />
             <h1 id="auth-title" className="mt-10 font-serif text-[52px] leading-none">My Dashboard</h1>
@@ -141,7 +141,7 @@ export function DashboardEntry() {
               </form>
               <div className="mt-7 border-t border-line pt-6">
                 <Link to="/dashboard/overview" className="inline-flex items-center gap-2 text-[15px] font-bold text-rose hover:text-plum">Continue without an account <Icon name="arrow-right" size={15} /></Link>
-                <p className="mt-1 text-[13px] text-muted">Your check-ins stay in this browser. Ask Sakhi and posting in Bloom Circle need an account.</p>
+                <p className="mt-1 text-[13px] text-muted">Your check-ins stay in this browser. Ask Petal and posting in Bloom Circle need an account.</p>
               </div>
             </>
           )}
