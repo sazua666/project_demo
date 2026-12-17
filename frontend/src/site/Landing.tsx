@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
 import { Reveal } from '../components/Reveal';
+import { doctorQuestions } from '../lib/guidance';
 
 const explore: { label: string; to: string; image: string }[] = [
   { label: 'Causes, diagnosis and symptoms', to: '/lifestyle#understanding', image: '/assets/photos/explore/diagnosis.webp' },
@@ -22,15 +23,6 @@ const features: { title: string; text: string; to: string; icon: IconName; tone:
   { title: 'Get insights', text: 'Discover your patterns', to: '/dashboard/insights', icon: 'bars', tone: 'bg-sage text-[#4c7440]' },
   { title: 'Bloom Circle', text: 'Share and support', to: '/dashboard/bloom-circle', icon: 'users', tone: 'bg-rose-soft text-rose' },
   { title: 'Ask Petal', text: 'Answers from your own logs', to: '/dashboard/chat', icon: 'chat', tone: 'bg-lavender text-plum' },
-];
-
-const doctorQuestions = [
-  'Do my symptoms fit PMOS, and what else could explain them?',
-  'Which tests would help, and what do the results mean for me?',
-  'What can I do about irregular periods, skin or hair changes?',
-  'How often should my blood pressure, blood sugar and cholesterol be checked?',
-  'Who else could help me, such as a dietitian or a counsellor?',
-  'What should I know before planning a pregnancy?',
 ];
 
 function Hero({ delayed }: { delayed: boolean }) {

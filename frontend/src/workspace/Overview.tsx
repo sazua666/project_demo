@@ -5,8 +5,8 @@ import { Sprig } from '../components/Sprig';
 import { readable, today } from '../lib/dates';
 import { getGuidance } from '../lib/guidance';
 import {
-  GLASS_GUIDE, axesFor, cycleDay, deltaVsAverage, deltaVsYesterday, moodWord, movementUnit, noteFor, periodRange,
-  seriesFor, shiftDay, sleepLabel, usualCycleLength, valueOf, weekWindow, type Metric, type MovementUnit,
+  GLASS_GUIDE, axesFor, cycleDay, cycleLengths, deltaVsAverage, deltaVsYesterday, moodWord, movementUnit, noteFor, periodRange,
+  seriesFor, shiftDay, sleepLabel, valueOf, weekWindow, type Metric, type MovementUnit, type Note,
 } from '../lib/overview';
 import type { Entry } from '../lib/types';
 import { useWorkspace } from './WorkspaceContext';
@@ -14,7 +14,8 @@ import { useWorkspace } from './WorkspaceContext';
 const glassCount = (count: number) => `${count} ${count === 1 ? 'glass' : 'glasses'}`;
 const sign = (value: number) => (value > 0 ? '+' : value < 0 ? '−' : '');
 
-function Banner({ loggedToday }: { loggedToday: boolean }) {
+// What to do today comes first: the check-in, and when the last one was.
+function Banner({ loggedToday, lastDate }: { loggedToday: boolean; lastDate?: string }) {
   const { openCheckin } = useWorkspace();
   return (
     <section className="ov-banner" aria-labelledby="ov-banner-title">
@@ -26,6 +27,7 @@ function Banner({ loggedToday }: { loggedToday: boolean }) {
         <button className="ov-button" type="button" onClick={() => openCheckin('daily')}>
           {loggedToday ? 'Edit today’s check-in' : 'Start today’s check-in'} <Icon name="arrow-right" size={17} />
         </button>
+        {lastDate && <p className="ov-banner-last">{loggedToday ? 'Today’s check-in is saved.' : `Last check-in: ${readable(lastDate, { weekday: 'long', month: 'long', day: 'numeric' })}.`}</p>}
       </div>
     </section>
   );
@@ -207,8 +209,8 @@ function WeekCard({ records, unit }: { records: Entry[]; unit: MovementUnit }) {
 function CycleCard({ records }: { records: Entry[] }) {
   const entry = records.find(item => item.periodDate);
   const day = cycleDay(entry);
-  const length = usualCycleLength(records);
-  const progress = day && length ? Math.min(day / length.days, 1) * 100 : 0;
+  const lengths = cycleLengths(records);
+  const progress = day && lengths ? Math.min(day / lengths.last, 1) * 100 : 0;
   return (
     <section className="ov-card ov-cycle" aria-labelledby="ov-cycle-title">
       <div className="ov-card-head">
@@ -225,7 +227,8 @@ function CycleCard({ records }: { records: Entry[] }) {
         </div>
         <dl className="ov-cycle-facts">
           <div><dt>Last recorded period</dt><dd>{periodRange(entry)}</dd></div>
-          <div><dt>{length && !length.usual ? 'Last cycle length' : 'Usual cycle length'}</dt><dd>{length ? `${length.days} days` : '—'}</dd></div>
+          <div><dt>Last cycle length</dt><dd>{lengths ? `${lengths.last} days` : '—'}</dd></div>
+          {lengths && lengths.count > 1 && <div><dt>Your logged cycles</dt><dd>{lengths.low}–{lengths.high} days</dd></div>}
         </dl>
       </div>
       <p className="ov-notice"><Icon name="info" size={16} /> {day ? 'No period prediction available (for now)' : 'Add a period start in the cycle tracker to see your cycle day'}</p>
@@ -233,8 +236,7 @@ function CycleCard({ records }: { records: Entry[] }) {
   );
 }
 
-function NoteCard({ entry, records }: { entry: Entry | undefined; records: Entry[] }) {
-  const note = noteFor(entry, getGuidance(entry || {}, new Date(), records));
+function NoteCard({ note }: { note: Note }) {
   const care = note.tone === 'care';
   return (
     <section className={`ov-note${care ? ' is-care' : ''}`} aria-labelledby="ov-note-title">
@@ -253,17 +255,18 @@ export function Overview() {
   const { records, sample } = useWorkspace();
   const latest = records[0];
   const unit = movementUnit(latest);
-  const stale = latest && latest.date !== today();
+  // Anything that needs attention sits right under the check-in; a gentle note waits at the end.
+  const note = noteFor(latest, getGuidance(latest || {}, new Date(), records));
   return (
     <div className="ov">
-      <Banner loggedToday={!sample && latest?.date === today()} />
-      {stale && <p className="ov-stale">Showing your last check-in, from {readable(latest.date, { weekday: 'long', month: 'long', day: 'numeric' })}.</p>}
+      <Banner loggedToday={!sample && latest?.date === today()} lastDate={sample ? undefined : latest?.date} />
+      {note.tone === 'care' && <NoteCard note={note} />}
       <div className="ov-stats">{buildStats(records, latest, unit).map(stat => <StatCard key={stat.id} stat={stat} />)}</div>
       <div className="ov-grid">
         <WeekCard records={records} unit={unit} />
         <CycleCard records={records} />
       </div>
-      <NoteCard entry={latest} records={records} />
+      {note.tone !== 'care' && <NoteCard note={note} />}
     </div>
   );
 }

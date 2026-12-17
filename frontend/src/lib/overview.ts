@@ -105,23 +105,50 @@ export function periodRange(entry: Entry | undefined): string {
   return `${readable(entry.periodDate)} – ${readable(shiftDay(entry.periodDate, Math.round(length) - 1))}`;
 }
 
-// Intervals between logged period starts (each entry carries its latest and previous start).
-export function cycleIntervals(records: Entry[]): number[] {
+// Logged period starts, oldest first (each entry carries its latest and previous start).
+export function periodStarts(records: Entry[]): string[] {
   const starts = new Set<string>();
   for (const entry of records) {
     if (entry.periodDate) starts.add(entry.periodDate);
     if (entry.previousPeriodDate) starts.add(entry.previousPeriodDate);
   }
-  const sorted = [...starts].sort();
+  return [...starts].sort();
+}
+
+// Days between logged period starts, oldest first.
+export function cycleIntervals(records: Entry[]): number[] {
+  const sorted = periodStarts(records);
   return sorted.slice(1).map((day, index) => daysBetween(sorted[index], day)).filter(days => days >= 10 && days <= 120);
 }
 
-export function usualCycleLength(records: Entry[]): { days: number; usual: boolean } | null {
-  const intervals = cycleIntervals(records).sort((first, second) => first - second);
+// The latest cycle (the same number Insights shows) and the range of all logged cycles.
+export function cycleLengths(records: Entry[]): { last: number; low: number; high: number; count: number } | null {
+  const intervals = cycleIntervals(records);
   if (!intervals.length) return null;
-  const middle = Math.floor(intervals.length / 2);
-  const median = intervals.length % 2 ? intervals[middle] : Math.round((intervals[middle - 1] + intervals[middle]) / 2);
-  return { days: median, usual: intervals.length > 1 };
+  return { last: intervals.at(-1)!, low: Math.min(...intervals), high: Math.max(...intervals), count: intervals.length };
+}
+
+// The check-in a one-tap "Period started" or "Period ended" saves for a day: that day's check-in, or a new
+// one that keeps the slow-changing answers of the latest earlier check-in.
+function checkInFor(records: Entry[], day: string): Entry {
+  const existing = records.find(entry => entry.date === day);
+  if (existing) return { ...existing };
+  const earlier = records.filter(entry => entry.date < day).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const { age, height, weight, diet, foodPreferences = [], cycleRegularity } = earlier ?? ({} as Partial<Entry>);
+  return { date: day, age, height, weight, diet, foodPreferences, cycleRegularity, symptoms: [], hairAreas: [], redFlags: [] };
+}
+
+export function periodStart(records: Entry[], day: string): Entry {
+  const previous = periodStarts(records).filter(start => start < day).at(-1) ?? null;
+  return { ...checkInFor(records, day), periodDate: day, previousPeriodDate: previous, periodLength: null };
+}
+
+// Ends the period that started on or before the day, if that was within the last 14 days.
+export function periodEnd(records: Entry[], day: string): Entry | null {
+  const starts = periodStarts(records).filter(start => start <= day);
+  const start = starts.at(-1);
+  if (!start || daysBetween(start, day) >= 14) return null;
+  return { ...checkInFor(records, day), periodDate: start, previousPeriodDate: starts.at(-2) ?? null, periodLength: daysBetween(start, day) + 1 };
 }
 
 export function cycleDay(entry: Entry | undefined, now: string = today()): number | null {

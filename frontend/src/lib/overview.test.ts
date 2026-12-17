@@ -3,7 +3,7 @@ import { photo, photoCredits, licenceUrl } from './credits';
 import { getGuidance } from './guidance';
 import {
   axesFor, cycleDay, deltaVsAverage, deltaVsYesterday, firstName, greeting, moodWord, noteFor, periodRange,
-  seriesFor, shiftDay, sleepLabel, usualCycleLength, valueOf, weekWindow,
+  cycleLengths, periodEnd, periodStart, seriesFor, shiftDay, sleepLabel, valueOf, weekWindow,
 } from './overview';
 import { recipeById, recipes, recipesFor } from './recipes';
 import type { Entry } from './types';
@@ -58,9 +58,24 @@ describe('overview helpers', () => {
     ];
     expect(cycleDay(records[0], '2026-12-17')).toBe(12);
     expect(periodRange(records[0])).toBe('6 Dec – 10 Dec');
-    expect(usualCycleLength(records)).toEqual({ days: 30, usual: true });
-    expect(usualCycleLength([records[0]])).toEqual({ days: 29, usual: false });
-    expect(usualCycleLength([day('2026-12-17')])).toBeNull();
+    expect(cycleLengths(records)).toEqual({ last: 29, low: 29, high: 30, count: 2 });
+    expect(cycleLengths([records[0]])).toEqual({ last: 29, low: 29, high: 29, count: 1 });
+    expect(cycleLengths([day('2026-12-17')])).toBeNull();
+  });
+
+  it('saves a one-tap period start or end as an ordinary check-in', () => {
+    const records = [
+      day('2026-12-17', { periodDate: '2026-12-06', previousPeriodDate: '2026-11-07', diet: 'vegan', height: 160, sleep: 7 }),
+    ];
+    expect(periodStart(records, '2026-12-18')).toEqual({
+      date: '2026-12-18', periodDate: '2026-12-18', previousPeriodDate: '2026-12-06', periodLength: null,
+      age: undefined, height: 160, weight: undefined, diet: 'vegan', foodPreferences: [], cycleRegularity: undefined,
+      symptoms: [], hairAreas: [], redFlags: [],
+    });
+    expect(periodStart(records, '2026-12-17')).toMatchObject({ sleep: 7, periodDate: '2026-12-17', previousPeriodDate: '2026-12-06' });
+    expect(periodEnd(records, '2026-12-10')).toMatchObject({ date: '2026-12-10', periodDate: '2026-12-06', previousPeriodDate: '2026-11-07', periodLength: 5 });
+    expect(periodEnd(records, '2026-12-25')).toBeNull();
+    expect(periodEnd([], '2026-12-10')).toBeNull();
   });
 
   it('writes a gentle note, or passes on a care flag', () => {

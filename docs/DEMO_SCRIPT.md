@@ -45,20 +45,20 @@ To show browser-only use instead, sign out and click **Continue without an accou
 
 ## 3. Overview and check-in (2 minutes)
 
-1. Click **Overview**. Show the four cards (sleep, water, movement, mood), **Your week at a glance** (switch **Sleep**, **Water**, **Stress**, **Movement**, and click a point), the **Cycle snapshot** (it never predicts a period) and the note at the bottom, which shows this account's care flag. The bell at the top lists reminders.
+1. Click **Overview**. Point out what comes first: the check-in banner with the last check-in date, and the care flag right under it. Then show the four cards (sleep, water, movement, mood), **Your week at a glance** (switch **Sleep**, **Water**, **Stress**, **Movement**, and click a point), the **Cycle snapshot** (it never predicts a period) and the note at the bottom, which shows this account's care flag. The bell at the top lists reminders.
 2. Click **Edit today's check-in**. Change sleep to `6.5`, pick a stress level, then click **Continue**.
 3. On **Cycle & symptoms**, tick **Cramps**. Open **Check for symptoms that need medical care** and show the list without ticking anything.
 4. Click **Save & view guidance**. The toast says **Check-in saved to your database**.
 
 ## 4. Insights, cautions and food (1.5 minutes)
 
-1. **Your insights** shows **Book a clinician visit**, with **What prompted this guidance** (irregular cycle pattern). Click a source number to jump to the **Evidence library**.
-2. Click **Download visit summary** to show the clinician summary.
+1. **Your insights** opens with one message, **Book a clinician visit**, then **What prompted this guidance** (irregular cycle pattern) and **Your cycle so far**, a timeline of period starts with the days between them. Under **Everyday next steps**, switch topics one at a time. Click a source number to jump to the **Evidence library**.
+2. Tick two **Questions for your doctor**, then click **Download visit summary**: the summary ends with the ticked questions.
 3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes** and switch **Breakfast**, **Lunch** and **Dinner**.
 
 ## 5. Cycle tracker (30 seconds)
 
-Click **Cycle tracker**. Show the period days on the calendar, click a logged day to see its symptoms and markers, and scroll to **Check-in history**. Say that it never predicts a period.
+Click **Cycle tracker**. Show the period days on the calendar and the **Period started** button (tap a day first to record another date), click a logged day to see its symptoms and markers, and scroll to **Check-in history**. Say that it never predicts a period.
 
 ## 6. Trends (1 minute)
 
