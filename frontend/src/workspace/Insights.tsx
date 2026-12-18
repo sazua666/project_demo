@@ -199,7 +199,8 @@ function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () 
   );
 }
 
-function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entry | undefined; urgent: boolean; onLog: () => void }) {
+// warnings: the urgent signs in the latest check-in. While there are any, meal ideas are paused but recipes stay.
+function MealPanel({ meals, entry, warnings, onLog }: { meals: Meal[]; entry: Entry | undefined; warnings: string[]; onLog: () => void }) {
   const logged = entry?.diet && Object.hasOwn(dietNames, entry.diet) ? (entry.diet as Diet) : undefined;
   const [showRecipes, setShowRecipes] = useState(false);
   const [filter, setFilter] = useState<(typeof mealFilters)[number]>('All');
@@ -211,13 +212,6 @@ function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entr
     collection.current?.focus({ preventScroll: true });
     collection.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [showRecipes]);
-  if (urgent) {
-    return (
-      <section className="aara-ins-section" aria-labelledby="aara-ins-food">
-        <div className="aara-ins-section-heading"><h2 id="aara-ins-food">Indian food ideas</h2><p>Your latest check-in needs care first. <Link to="/dashboard/insights">See your insights</Link>.</p></div>
-      </section>
-    );
-  }
   const diet = logged ? preferenceNames[logged] : '';
   const available = recipesFor({ diet: dietFilter, foodPreferences: entry?.foodPreferences });
   const shown = filter === 'All' ? available : available.filter(recipe => recipe.meal === filter);
@@ -226,14 +220,16 @@ function MealPanel({ meals, entry, urgent, onLog }: { meals: Meal[]; entry: Entr
       <div className="aara-ins-food-intro">
         <div>
           <h2 id="aara-ins-food">A balanced plate, with familiar food.</h2>
-          <p>{diet ? `These meal ideas follow your food preference: ${diet}.` : 'Showing vegetarian ideas. Add your food preference in a check-in to see egg, meat or fish ideas too.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>
+          {warnings.length
+            ? <p>Meal ideas are paused while your latest check-in needs care ({warnings.join(', ')}). <Link to="/dashboard/insights">See your insights</Link>. The recipes are still here.</p>
+            : <p>{diet ? `These meal ideas follow your food preference: ${diet}.` : 'Showing vegetarian ideas. Add your food preference in a check-in to see egg, meat or fish ideas too.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>}
           <button type="button" className="aara-ins-button" aria-expanded={showRecipes} aria-controls="recipe-collection" onClick={() => setShowRecipes(value => !value)}>
             <Icon name="book" size={17} /> {showRecipes ? 'Hide recipes' : 'View recipes'}
           </button>
         </div>
         <img className="aara-ins-food-photo" src="/assets/photos/explore/indian-plate.webp" alt="A vegetarian thali with roti, dal and sabzi" width={800} height={600} />
       </div>
-      {meals.length ? (
+      {warnings.length ? null : meals.length ? (
         <div className="aara-ins-meals">{meals.map(meal => {
           const recipe = recipeById(meal.recipeId);
           return (
@@ -392,7 +388,8 @@ export function Insights({ page, entryDate }: { page: string; entryDate?: string
     <div className="aara-insights">
       <header className="aara-ins-heading"><h1>{heading.title}</h1><p>{heading.intro}</p></header>
       <div className="aara-ins-panel">
-        {page === 'food' && <MealPanel meals={result.meals} entry={entry} urgent={result.level === 'urgent'} onLog={() => openCheckin()} />}
+        {page === 'food' && result.level === 'urgent' && <StatusPanel result={result} date={date} />}
+        {page === 'food' && <MealPanel meals={result.meals} entry={entry} warnings={result.level === 'urgent' ? result.flags.map(flag => flag.title) : []} onLog={() => openCheckin()} />}
         {page === 'evidence' && <LibraryPanel />}
         {page === 'insights' && (
           result.level === 'insufficient' ? <EmptyState onLog={() => openCheckin()} /> : (

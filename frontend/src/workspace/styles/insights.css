@@ -643,7 +643,8 @@
 .recipe-tip { display: flex; gap: 7px; align-items: flex-start; }
 .recipe-tip svg { flex: none; margin-top: 3px; }
 .recipe-note { font-size: .82rem; }
-.recipe-note a { text-decoration: underline; text-underline-offset: 2px; }
+.recipe-note a, .aara-ins-food-intro p a { text-decoration: underline; text-underline-offset: 2px; }
+.aara-ins-food-intro p a { color: var(--plum); font-weight: 650; }
 
 .aara-ins-library {
   margin: 0;
