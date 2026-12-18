@@ -4,18 +4,14 @@ import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
 import { Reveal } from '../components/Reveal';
-import { photo } from '../lib/credits';
 import { doctorQuestions } from '../lib/guidance';
 
-const explore: { label: string; to: string; image: string }[] = [
-  { label: 'Causes, diagnosis and symptoms', to: '/lifestyle#understanding', image: '/assets/photos/explore/diagnosis.webp' },
-  { label: 'Periods and cycles', to: '/lifestyle#cycles', image: '/assets/photos/explore/cycles.webp' },
-  { label: 'Skin and hair', to: '/lifestyle#skin-hair', image: '/assets/photos/explore/skin-hair.webp' },
-  { label: 'Food and the Indian plate', to: '/lifestyle#plate', image: '/assets/photos/explore/indian-plate.webp' },
-  { label: 'Movement that fits you', to: '/lifestyle#movement', image: '/assets/photos/explore/movement.webp' },
-  { label: 'Sleep, stress and mood', to: '/lifestyle#mind', image: '/assets/photos/explore/sleep.webp' },
-  { label: 'Weight, without stigma', to: '/lifestyle#weight', image: '/assets/photos/explore/weight.webp' },
-  { label: 'Long-term health', to: '/lifestyle#long-term', image: '/assets/photos/explore/long-term.webp' },
+// Each promise describes what the code does: browser storage, Argon2 hashes, an HttpOnly cookie, a self-only CSP.
+const promises: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'house', title: 'Stays in your browser', text: 'Without an account, your check-ins stay in this browser. Sign in only if you want them saved to your PMOSathi account.' },
+  { icon: 'lock', title: 'Protected sign-in', text: 'Passwords are stored only as Argon2 hashes, and your sign-in cookie can’t be read by scripts on the page.' },
+  { icon: 'shield', title: 'No ads or trackers', text: 'No ads, analytics or third-party scripts. Pages load nothing from other websites, and Bloom Circle shows only a random nickname.' },
+  { icon: 'trash', title: 'Yours to delete', text: 'Download, import or delete your logs, or delete your account with everything in it, from Data & privacy.' },
 ];
 
 const features: { title: string; text: string; to: string; icon: IconName; tone: string }[] = [
@@ -136,28 +132,22 @@ function Welcome() {
   );
 }
 
-function Explore() {
+function Privacy() {
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-20" aria-labelledby="explore-title">
-      <Reveal><h2 id="explore-title" className="font-serif text-[44px] text-plum">Explore</h2>
-        <p className="mt-2 max-w-2xl text-[16px] text-muted">Plain-language guides to living with PMOS, written from the international guideline.</p></Reveal>
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {explore.map((item, index) => (
-          <Reveal as="li" key={item.label} delay={(index % 4) as 0 | 1 | 2 | 3}>
-            <Link to={item.to} className="group block h-full overflow-hidden rounded-[22px] bg-paper shadow-sm ring-1 ring-line transition hover:-translate-y-1 hover:shadow-lg hover:shadow-plum/10">
-              <div className="aspect-[4/3] overflow-hidden bg-lavender">
-                <img src={item.image} alt="" width={800} height={600} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              </div>
-              <div className="flex items-center justify-between gap-3 px-5 py-4">
-                <span className="text-[15px] font-semibold leading-snug text-ink">{item.label}</span>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lavender text-plum transition group-hover:bg-plum group-hover:text-paper"><Icon name="arrow-right" size={15} /></span>
-              </div>
-            </Link>
-          </Reveal>
-        ))}
-      </ul>
-      {/* The credit the photos' licences ask for. CC0 photos need none. */}
-      <p className="mt-4 text-[13px] text-muted">Photos: {explore.map(item => photo(item.image)).filter(credit => !credit.licence.startsWith('CC0')).map(credit => `${credit.creator} (${credit.licence})`).join(', ')}.</p>
+    <section className="px-5 pb-20" aria-labelledby="privacy-title">
+      <Reveal className="mx-auto max-w-6xl rounded-[30px] bg-ink px-7 py-12 text-paper md:px-14 md:py-16">
+        <p className="eyebrow text-[#f2a9c0]">Your data is yours</p>
+        <h2 id="privacy-title" className="mt-3 max-w-3xl font-serif text-[40px] leading-[1.04] md:text-[52px]">Privacy isn’t an extra. It’s where PMOSathi starts.</h2>
+        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-paper/75">Cycle and symptom logs are some of the most personal data there is. PMOSathi keeps them away from advertisers and other websites.</p>
+        <ul className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {promises.map(item => (
+            <li key={item.title} className="flex gap-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-peach"><Icon name={item.icon} size={22} /></span>
+              <div><h3 className="text-[17px] font-bold">{item.title}</h3><p className="mt-1.5 text-[15px] leading-relaxed text-paper/70">{item.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
     </section>
   );
 }
@@ -298,7 +288,7 @@ export function Landing() {
       <Hero delayed={delayed} />
       <Features />
       <Welcome />
-      <Explore />
+      <Privacy />
       <CircleBand />
       <Ask />
       <Journey />

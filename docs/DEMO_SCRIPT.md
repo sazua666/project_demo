@@ -32,7 +32,7 @@ The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same 
 ## 1. Home, Lifestyle and Bloom Circle (2 minutes)
 
 1. The logo blooms in, then the home page shows the rename: **Polyendocrine Metabolic Ovarian Syndrome**. Explain the logo: three petals for polyendocrine, metabolic and ovarian, an open circle for the cycle, and two arms for *sathi*, the companion.
-2. Show the feature strip under the hero, then scroll through **Explore** (photo cards), the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
+2. Show the feature strip under the hero, then scroll through **Your data is yours** (the privacy promises), the **Bloom Circle** band and **Ask**. Click **Explore questions** to show the questions for a doctor.
 3. Click **Lifestyle** in the navigation and jump to **Food and the Indian plate**. Say that it is guideline-informed, with no "PCOS diet".
 4. Point out that the Bloom Circle band on the home page shows made-up examples: the real Circle opens only after signing in (step 8).
 
@@ -101,4 +101,4 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 - **Why React?** One component per screen, typed with TypeScript, styled with Tailwind, and built by Vite into plain files that FastAPI serves. Nothing loads from outside hosts.
 - **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.
 - **Is it medical advice?** No. It is self-management support.
-- **Where are the photos from?** Wikimedia Commons and Flickr, under Creative Commons or public-domain licences. Each recipe window names the photographer and licence, and so does a line under the home page's topic photos. The illustrations are cropped from our own design mock-ups.
+- **Where are the photos from?** Wikimedia Commons and Flickr, under Creative Commons licences. Each recipe window names the photographer and licence, and so does a line under the Food guide photo. The illustrations are cropped from our own design mock-ups.

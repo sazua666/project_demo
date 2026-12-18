@@ -1,5 +1,5 @@
 // Openly licensed photos used in the app, with the attribution their licences require (shown in each recipe
-// window and under the home page's topic photos).
+// window and under the Food guide photo).
 // Each file was cropped to 4:3 and resized to 800x600 WebP.
 export type PhotoCredit = { file: string; shows: string; title: string; creator: string; licence: string; link: string };
 
@@ -21,14 +21,7 @@ export const photoCredits: PhotoCredit[] = [
   { file: "/assets/photos/food/egg-bhurji-roti.webp", shows: "Egg bhurji with roti", title: "Egg bhurji(anda bhurji).jpg", creator: "Siddb6", licence: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:Egg_bhurji(anda_bhurji).jpg" },
   { file: "/assets/photos/food/keema-matar.webp", shows: "Keema matar", title: "Keema Matar", creator: "ravimadhuscooking", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/153337965@N04/38460041161" },
   { file: "/assets/photos/food/palak-chicken.webp", shows: "Saag (palak) chicken", title: "Saag Chicken", creator: "jules:stonesoup", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/58367355@N00/29178668841" },
-  { file: "/assets/photos/explore/diagnosis.webp", shows: "Stethoscope", title: "stethoscope", creator: "jasleen_kaur", licence: "CC BY-SA 2.0", link: "https://www.flickr.com/photos/25384802@N08/4952166117" },
-  { file: "/assets/photos/explore/cycles.webp", shows: "Calendars", title: "past calendars", creator: "intenteffect", licence: "CC BY-SA 2.0", link: "https://www.flickr.com/photos/7595390@N06/4901158069" },
-  { file: "/assets/photos/explore/skin-hair.webp", shows: "Wooden combs", title: "Nakamise-dori, wooden combs", creator: "DavideGorla", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/66321334@N00/7326865382" },
   { file: "/assets/photos/explore/indian-plate.webp", shows: "Vegetarian thali", title: "Vegetarian thali-MB47.jpg", creator: "Rajeeb Dutta", licence: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:Vegetarian_thali-MB47.jpg" },
-  { file: "/assets/photos/explore/movement.webp", shows: "Stretching on a yoga mat", title: "Extended puppy pose on yoga mat. A young woman stretching", creator: "Ivan Radic", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/26344495@N05/51287191909" },
-  { file: "/assets/photos/explore/sleep.webp", shows: "Bed with pillows", title: "Bedroom Pillows", creator: "Unknown", licence: "CC0 1.0", link: "https://www.rawpixel.com/image/5969673/bedroom-pillows" },
-  { file: "/assets/photos/explore/weight.webp", shows: "Running shoes", title: "Running Shoes", creator: "timtak", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/64015205@N00/46324600" },
-  { file: "/assets/photos/explore/long-term.webp", shows: "Blood pressure monitor", title: "Blood Pressure Monitor", creator: "medisave", licence: "CC BY 2.0", link: "https://www.flickr.com/photos/107621760@N03/10668630046" },
 ];
 
 export function photo(file: string): PhotoCredit {

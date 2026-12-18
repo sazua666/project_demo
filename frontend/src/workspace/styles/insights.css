@@ -507,6 +507,8 @@
   box-shadow: 0 10px 26px #6d3d3b1f;
 }
 
+.aara-ins-food-figure figcaption { margin-top: 6px; color: var(--muted); font-size: 11px; }
+
 .aara-ins-meal {
   display: flex;
   flex-direction: column;
@@ -763,10 +765,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .aara-ins-food-photo {
-    order: -1;
-    aspect-ratio: 16 / 9;
-  }
+  .aara-ins-food-figure { order: -1; }
+  .aara-ins-food-photo { aspect-ratio: 16 / 9; }
 
   .recipe-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
