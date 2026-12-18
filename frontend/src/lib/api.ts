@@ -43,6 +43,13 @@ export type ChatMessage = { id?: number; role: 'user' | 'assistant'; message: st
 export type AccountTrends = { meal_days: number; macro_split: { carbs: number; protein: number; fat: number } };
 
 export const getSession = () => api<SessionInfo>('session');
+// A public PCOS research dataset, as group totals. Open to everyone.
+export type PcosSample = {
+  women: number; with_pcos: number; without_pcos: number;
+  signs: { label: string; with_pcos: number; without_pcos: number }[];
+  amh_median: { with_pcos: number; without_pcos: number };
+};
+export const pcosSample = () => api<PcosSample>('research/pcos-sample');
 export const login = (email: string, password: string, remember: boolean) => api<{ next: string }>('auth/login', { method: 'POST', body: { email, password, remember } });
 export const register = (details: Registration) => api<{ next: string }>('auth/register', { method: 'POST', body: details });
 export const logout = () => api<null>('auth/logout', { method: 'POST' });

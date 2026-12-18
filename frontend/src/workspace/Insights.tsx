@@ -7,6 +7,7 @@ import { doctorQuestions, getGuidance, sources, type Card, type Guidance, type I
 import { periodStarts } from '../lib/overview';
 import { recipeById, recipesFor, type Diet, type Recipe } from '../lib/recipes';
 import type { Entry } from '../lib/types';
+import { ClinicSample } from './ClinicSample';
 import { useWorkspace } from './WorkspaceContext';
 
 const kinds: Record<string, { label: string; icon: IconName }> = {
@@ -310,6 +311,7 @@ function LibraryPanel() {
         <p>With both irregular cycles and signs of higher androgens, a scan or AMH test is not needed. Teenagers need both of those, and ultrasound and AMH are not used for them.</p>
         <p>Only a clinician can diagnose PCOS/PMOS. This app does not.</p>
       </div>
+      <ClinicSample />
       <ol className="aara-ins-library">{sources.map((source, index) => {
         const details = [source.authors, source.journal, source.year].filter(Boolean).join(' · ');
         const url = /^https:\/\//i.test(source.url) ? source.url : '';

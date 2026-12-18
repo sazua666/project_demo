@@ -41,7 +41,7 @@ OLD_PAGES = {"/login.html": "/dashboard", "/track.html": "/dashboard", "/onboard
              "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle",
              "/bloom-circle": "/dashboard/bloom-circle"}
 OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
-                  ("GET", "/api/session")}
+                  ("GET", "/api/session"), ("GET", "/api/research/pcos-sample")}
 COMMUNITY_POST = {"topic": "small-wins", "title": "Demo check post", "body": "Three walks this week."}
 PMOS_ONLY = ("/api/cycles", "/api/symptoms", "/api/cycle-insights")
 
@@ -113,6 +113,7 @@ def signed_out(check: Checker, spec: dict):
     for path, target in OLD_PAGES.items():
         check.check("anon", client, "GET", path, goes_to=target)
     check.check("anon", client, "GET", "/api/session", contains='"authenticated":false')
+    check.check("anon", client, "GET", "/api/research/pcos-sample", contains='"with_pcos":177')
     built = ROOT / "frontend" / "dist" / "assets"
     check.result(built.is_dir(), "anon     the frontend is built (frontend/dist)")
     for asset in sorted(built.iterdir()) if built.is_dir() else []:
