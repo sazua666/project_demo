@@ -2,43 +2,52 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
-import { LogoMark } from '../components/Logo';
+import { LogoMark, Wordmark } from '../components/Logo';
+import { Sprig } from '../components/Sprig';
+import * as api from '../lib/api';
 import { readable, today } from '../lib/dates';
+import { getGuidance } from '../lib/guidance';
+import { firstName, greeting } from '../lib/overview';
 import { useSession } from '../lib/session';
 import { WorkspaceProvider, useWorkspace } from './WorkspaceContext';
+import { usePopover } from './usePopover';
 import { Overview } from './Overview';
 import { CycleTracker } from './CycleTracker';
 import { CheckIn } from './CheckIn';
 import { Insights } from './Insights';
 import { Trends } from './Trends';
-import { AskSakhi } from './AskSakhi';
+import { AskPetal } from './AskPetal';
 import { DataPrivacy } from './DataPrivacy';
+import { BloomCircle } from '../community/BloomCircle';
+import { PostPage } from '../community/PostPage';
+import { signInLink } from '../community/shared';
 
-export const BRAND = 'PMOSathi';
+const BRAND = 'PMOSathi';
 
-type NavItem = { id: string; label: string; icon: IconName; to?: string };
+type NavItem = { id: string; label: string; icon: IconName };
 const nav: NavItem[] = [
-  { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'overview', label: 'Overview', icon: 'house' },
   { id: 'cycle', label: 'Cycle tracker', icon: 'calendar' },
-  { id: 'check-in', label: 'Daily check-in', icon: 'clipboard' },
-  { id: 'insights', label: 'Your insights', icon: 'sparkles' },
-  { id: 'food', label: 'Food guide', icon: 'plate' },
+  { id: 'check-in', label: 'Daily check-in', icon: 'heart' },
+  { id: 'insights', label: 'Your insights', icon: 'bars' },
+  { id: 'food', label: 'Food guide', icon: 'apple' },
   { id: 'trends', label: 'Trends', icon: 'chart' },
-  { id: 'chat', label: 'Ask Sakhi', icon: 'chat' },
+  { id: 'chat', label: 'Ask Petal', icon: 'chat' },
+  { id: 'bloom-circle', label: 'Bloom Circle', icon: 'flower' },
 ];
 const extraNav: NavItem[] = [
   { id: 'evidence', label: 'Evidence library', icon: 'book' },
-  { id: 'bloom', label: 'Bloom Circle', icon: 'flower', to: '/bloom-circle' },
   { id: 'privacy', label: 'Data & privacy', icon: 'shield' },
 ];
-export const SECTIONS = [...nav, ...extraNav].filter(item => !item.to).map(item => item.id);
+const SECTIONS = [...nav, ...extraNav].map(item => item.id);
 
 export function WorkspacePage() {
-  const { section = 'overview' } = useParams();
+  // /dashboard/bloom-circle/:postId has no :section part.
+  const { section = 'bloom-circle', postId } = useParams();
   if (!SECTIONS.includes(section)) return <Navigate to="/dashboard/overview" replace />;
   return (
     <WorkspaceProvider>
-      <WorkspaceLayout section={section} />
+      <WorkspaceLayout section={section} postId={postId} />
     </WorkspaceProvider>
   );
 }
@@ -46,13 +55,13 @@ export function WorkspacePage() {
 function NavLinkItem({ item, active }: { item: NavItem; active: string }) {
   const isActive = active === item.id;
   return (
-    <Link className={`nav-item${isActive ? ' is-active' : ''}`} to={item.to ?? `/dashboard/${item.id}`} aria-current={isActive ? 'page' : undefined}>
+    <Link className={`nav-item${isActive ? ' is-active' : ''}`} to={`/dashboard/${item.id}`} aria-current={isActive ? 'page' : undefined}>
       <Icon name={item.icon} size={19} /><span>{item.label}</span>
     </Link>
   );
 }
 
-function WorkspaceLayout({ section }: { section: string }) {
+function WorkspaceLayout({ section, postId }: { section: string; postId?: string }) {
   const workspace = useWorkspace();
   const session = useSession();
   const location = useLocation();
@@ -105,32 +114,25 @@ function WorkspaceLayout({ section }: { section: string }) {
   }
 
   const startLabel = workspace.personalEntries.some(entry => entry.date === today()) ? 'Edit check-in' : 'Log check-in';
-  const user = session.info?.user;
+  const name = firstName(session.info?.user?.full_name);
+  const overview = section === 'overview';
 
   return (
     <div className={`ws-app${mobileOpen ? ' menu-open' : ''}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <aside className="sidebar" id="site-sidebar" aria-label={BRAND} ref={sidebar}>
-        <Link className="brand" to="/" aria-label={`${BRAND} home page`}>
-          <span className="brand-mark"><LogoMark size={27} tone="light" /></span>
-          <span className="brand-word">PMOSathi<span className="brand-period">.</span></span>
+        <Link className="brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}>
+          <LogoMark size={46} className="brand-mark" />
+          <span className="brand-text"><Wordmark className="brand-word" /><span className="brand-tagline">Track • Care • Thrive</span></span>
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
-          <span className="nav-caption">WORKSPACE</span>
           {nav.map(item => <NavLinkItem key={item.id} item={item} active={section} />)}
         </nav>
         <nav className="utility-nav" aria-label="Resources">
-          <span className="nav-caption">RESOURCES</span>
           {extraNav.map(item => <NavLinkItem key={item.id} item={item} active={section} />)}
         </nav>
-        <div className="sidebar-privacy">
-          <span className="privacy-mark"><Icon name="lock" size={16} /></span>
-          <div>
-            <strong>{workspace.restoring ? 'Checking sign-in' : workspace.syncActive ? 'Server sync on' : 'Browser storage'}</strong>
-            <span>{workspace.restoring ? 'One moment…' : workspace.syncActive ? `Signed in as ${user?.full_name || 'you'}.` : 'Logs stay in this browser.'}</span>
-            {workspace.syncActive && <button type="button" className="text-link sidebar-signout" onClick={signOut}>Sign out</button>}
-          </div>
-        </div>
+        <ProfileMenu name={name} onSignOut={signOut} />
+        <Sprig className="sidebar-sprig" />
       </aside>
       <button className="mobile-scrim" type="button" aria-label="Close navigation" onClick={() => changeMobile(false)} />
       <div className="shell">
@@ -140,9 +142,14 @@ function WorkspaceLayout({ section }: { section: string }) {
               <button ref={menuButton} className="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-controls="site-sidebar" aria-expanded={mobileOpen} onClick={() => changeMobile(!mobileOpen)}>
                 <Icon name="menu" size={22} />
               </button>
-              <Link className="mobile-brand" to="/dashboard/overview" aria-label={`${BRAND} overview`}>PMOSathi<span>.</span></Link>
-              <span className="top-date"><Icon name="calendar" size={16} /> <time dateTime={today()}>{readable(today(), { weekday: 'long', month: 'long', day: 'numeric' })}</time></span>
+              <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} /><Wordmark /></Link>
             </div>
+            {overview && session.info !== null && (
+              <div className="topbar-greeting">
+                <h1>{greeting()}{name && `, ${name}`}</h1>
+                <p>A gentle check-in with how you’re feeling today.</p>
+              </div>
+            )}
             <div className="topbar-actions">
               {workspace.sample && !workspace.restoring && (
                 <button type="button" className="sample-badge" onClick={() => workspace.setDialog({
@@ -151,18 +158,25 @@ function WorkspaceLayout({ section }: { section: string }) {
                   label: 'Switch to my dashboard', onConfirm: workspace.toggleSample,
                 })}><span /> Sample data</button>
               )}
-              <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
-                <Icon name="plus" size={17} /> <span>{startLabel}</span>
-              </button>
+              <span className="top-date"><Icon name="calendar-plain" size={18} /> <time dateTime={today()}>{readable(today(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</time></span>
+              <Reminders />
+              <TopProfile name={name} onSignOut={signOut} />
+              {!overview && (
+                <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
+                  <Icon name="plus" size={17} /> <span>{startLabel}</span>
+                </button>
+              )}
             </div>
           </div>
         </header>
         <main className="main-content" id="main-content" tabIndex={-1} ref={main}>
-          <Section section={section} />
+          <Section section={section} postId={postId} />
         </main>
         <footer className="site-footer">
           <span>{BRAND} · Cycle &amp; wellness</span>
-          <Link to="/dashboard/evidence">How guidance is built <Icon name="arrow-up-right" size={12} /></Link>
+          <span className="site-footer-links">
+            <Link to="/dashboard/evidence">How guidance is built <Icon name="arrow-up-right" size={12} /></Link>
+          </span>
         </footer>
       </div>
       <WorkspaceDialog />
@@ -171,26 +185,124 @@ function WorkspaceLayout({ section }: { section: string }) {
   );
 }
 
-function Section({ section }: { section: string }) {
+function Section({ section, postId }: { section: string; postId?: string }) {
   const location = useLocation();
+  const session = useSession();
   const { restoring } = useWorkspace();
   // Wait for the sign-in check, so a signed-in person never sees browser or sample data first.
   if (restoring) return <p className="page-loading" role="status">Loading your dashboard…</p>;
   const state = (location.state ?? {}) as { section?: string; date?: string; entryDate?: string };
   switch (section) {
+    case 'bloom-circle':
+      if (!session.info?.authenticated) return <Navigate to={signInLink(location.pathname)} replace />;
+      return postId ? <PostPage /> : <BloomCircle />;
     case 'cycle': return <CycleTracker />;
     case 'check-in': return <CheckIn key={`${state.date || today()}-${location.key}`} section={state.section} date={state.date} />;
     case 'insights': case 'food': case 'evidence':
       return <Insights page={section} entryDate={state.entryDate} />;
     case 'trends': return <Trends />;
-    case 'chat': return <AskSakhi />;
+    case 'chat': return <AskPetal />;
     case 'privacy': return <DataPrivacy />;
     default: return <Overview />;
   }
 }
 
+function Avatar({ name }: { name: string }) {
+  return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
+}
+
+// The account menu, opened from the foot of the sidebar or the avatar at the top right: the profile details,
+// Edit profile, Data & privacy, and log in or out.
+function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof usePopover>; id: string; up?: boolean; onSignOut: () => void }) {
+  const { setDialog } = useWorkspace();
+  const user = useSession().info?.user;
+  const close = () => menu.setOpen(false);
+  return (
+    <div ref={menu.panel} id={id} className={`ws-popover${up ? ' ws-popover-up' : ''}`}>
+      {user ? (
+        <dl className="ws-details">
+          <div><dt>Name</dt><dd>{user.full_name}</dd></div>
+          <div><dt>Email</dt><dd>{user.email}</dd></div>
+          <div><dt>Phone</dt><dd>{user.phone}</dd></div>
+        </dl>
+      ) : (
+        <p className="ws-sync"><span className="privacy-mark"><Icon name="lock" size={16} /></span><span><strong>Not signed in</strong>Logs stay in this browser.</span></p>
+      )}
+      {user && <button type="button" className="ws-menu-item" onClick={() => { close(); setDialog({ kind: 'edit-profile' }); }}><Icon name="edit" size={17} /> Edit profile</button>}
+      <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
+      {user
+        ? <button type="button" className="ws-menu-item" onClick={() => { close(); onSignOut(); }}><Icon name="arrow-left" size={17} /> Log out</button>
+        : <Link to="/dashboard" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> Sign in</Link>}
+    </div>
+  );
+}
+
+function TopProfile({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const menu = usePopover();
+  return (
+    <div className="top-profile">
+      <button ref={menu.button} type="button" className="top-avatar" aria-label="Your profile" aria-expanded={menu.open} aria-controls="ws-top-profile" onClick={menu.toggle}><Avatar name={name} /></button>
+      {menu.open && <AccountMenu menu={menu} id="ws-top-profile" onSignOut={onSignOut} />}
+    </div>
+  );
+}
+
+function ProfileMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const { restoring } = useWorkspace();
+  const user = useSession().info?.user;
+  const menu = usePopover();
+  return (
+    <div className="ws-profile">
+      {menu.open && <AccountMenu menu={menu} id="ws-profile-menu" up onSignOut={onSignOut} />}
+      <button ref={menu.button} type="button" className="ws-profile-button" aria-expanded={menu.open} aria-controls="ws-profile-menu" onClick={menu.toggle}>
+        <Avatar name={name} />
+        <span className="ws-profile-text"><strong>{restoring ? 'Loading…' : name || 'Guest'}</strong><span>{restoring ? '' : user ? 'Your profile' : 'Browser only'}</span></span>
+        <Icon name="chevron-down" size={16} />
+      </button>
+    </div>
+  );
+}
+
+// The bell: reminders worked out from the logs (today's check-in, a care flag). The count is in the label.
+function Reminders() {
+  const { records, personalEntries, restoring, openCheckin } = useWorkspace();
+  const navigate = useNavigate();
+  const panel = usePopover();
+  const latest = records[0];
+  const guidance = latest ? getGuidance(latest, new Date(), records) : null;
+  const items: { id: string; icon: IconName; text: string; label: string; action: () => void }[] = [];
+  if (!restoring && !personalEntries.some(entry => entry.date === today())) {
+    items.push({ id: 'check-in', icon: 'clipboard', text: 'Today’s check-in is waiting.', label: 'Start check-in', action: () => openCheckin('daily') });
+  }
+  if (guidance && (guidance.level === 'urgent' || guidance.level === 'soon')) {
+    items.push({ id: 'care', icon: 'alert', text: guidance.title, label: 'View insights', action: () => navigate('/dashboard/insights') });
+  }
+  return (
+    <div className="ws-bell-wrap">
+      <button ref={panel.button} type="button" className="icon-button ws-bell" aria-expanded={panel.open} aria-controls="ws-reminders"
+        aria-label={items.length ? `Reminders, ${items.length} new` : 'Reminders, none'} onClick={panel.toggle}>
+        <Icon name="bell" size={21} />{items.length > 0 && <span className="ws-bell-dot" />}
+      </button>
+      {panel.open && (
+        <div ref={panel.panel} id="ws-reminders" className="ws-popover" role="region" aria-label="Reminders">
+          <p className="ws-popover-title">Reminders</p>
+          {items.length ? (
+            <ul className="ws-reminder-list">{items.map(item => (
+              <li key={item.id}><Icon name={item.icon} size={18} />
+                <span>{item.text}<button type="button" className="text-link" onClick={() => { panel.setOpen(false); item.action(); }}>{item.label} <Icon name="arrow-right" size={13} /></button></span>
+              </li>
+            ))}</ul>
+          ) : <p className="ws-popover-empty">You’re all caught up.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function WorkspaceDialog() {
-  const { dialog, setDialog, deleteAccount } = useWorkspace();
+  const { dialog, setDialog, deleteAccount, showToast } = useWorkspace();
+  const session = useSession();
+  const user = session.info?.user;
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -202,19 +314,20 @@ function WorkspaceDialog() {
     if (dialog && !modal.open) {
       setError('');
       modal.showModal();
-      if (dialog.kind === 'delete-account') password.current?.focus();
+      modal.querySelector('input')?.focus(); // a form starts in its first field
     }
     if (!dialog && modal.open) modal.close();
   }, [dialog]);
 
-  async function confirmDeletion(event: FormEvent<HTMLFormElement>) {
+  // Both forms send the password; a wrong one clears that field and shows the server's message.
+  async function submit(event: FormEvent<HTMLFormElement>, work: (value: (name: string) => string) => Promise<void>) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity() || busy) return;
     setBusy(true);
     setError('');
     try {
-      await deleteAccount(password.current?.value ?? '');
+      await work(name => (form.elements.namedItem(name) as HTMLInputElement).value);
       setDialog(null);
     } catch (problem) {
       if (password.current) {
@@ -225,6 +338,12 @@ function WorkspaceDialog() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveProfile(value: (name: string) => string) {
+    await api.updateAccount({ full_name: value('full_name'), phone: value('phone'), email: value('email'), password: value('password') });
+    await session.refresh();
+    showToast('Your profile is saved.');
   }
 
   const close = () => setDialog(null);
@@ -244,13 +363,33 @@ function WorkspaceDialog() {
         <>
           <div className="dialog-head"><h2 id="dialog-title">Delete your account?</h2><button className="icon-button" type="button" aria-label="Close dialog" onClick={close}><Icon name="close" size={21} /></button></div>
           <p>This permanently deletes your account, profile, check-ins, logs, chat history and Bloom Circle posts. It cannot be undone.</p>
-          <form className="dialog-form" onSubmit={confirmDeletion}>
+          <form className="dialog-form" onSubmit={event => submit(event, value => deleteAccount(value('password')))}>
             <label htmlFor="delete-password">Enter your password to confirm</label>
             <input ref={password} id="delete-password" type="password" name="password" autoComplete="current-password" required maxLength={128} aria-describedby="delete-error" />
             <p className="dialog-error" id="delete-error" role="alert">{error}</p>
             <div className="dialog-actions">
               <button className="button button-outline" type="button" onClick={close}>Cancel</button>
               <button className="button button-danger" type="submit" disabled={busy}><Icon name="trash" size={17} /> Delete my account</button>
+            </div>
+          </form>
+        </>
+      )}
+      {dialog?.kind === 'edit-profile' && user && (
+        <>
+          <div className="dialog-head"><h2 id="dialog-title">Edit profile</h2><button className="icon-button" type="button" aria-label="Close dialog" onClick={close}><Icon name="close" size={21} /></button></div>
+          <form className="dialog-form" onSubmit={event => submit(event, saveProfile)}>
+            <label htmlFor="profile-name">Full name</label>
+            <input id="profile-name" type="text" name="full_name" autoComplete="name" required maxLength={100} defaultValue={user.full_name} />
+            <label htmlFor="profile-phone">Phone</label>
+            <input id="profile-phone" type="tel" name="phone" autoComplete="tel" required maxLength={25} defaultValue={user.phone} />
+            <label htmlFor="profile-email">Email</label>
+            <input id="profile-email" type="email" name="email" autoComplete="email" required maxLength={254} defaultValue={user.email} />
+            <label htmlFor="profile-password">Current password, to confirm the change</label>
+            <input ref={password} id="profile-password" type="password" name="password" autoComplete="current-password" required maxLength={128} aria-describedby="profile-error" />
+            <p className="dialog-error" id="profile-error" role="alert">{error}</p>
+            <div className="dialog-actions">
+              <button className="button button-outline" type="button" onClick={close}>Cancel</button>
+              <button className="button button-primary" type="submit" disabled={busy}>Save changes</button>
             </div>
           </form>
         </>

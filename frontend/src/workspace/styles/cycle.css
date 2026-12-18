@@ -48,6 +48,12 @@
   font-size: 14px;
 }
 
+.cycle-period-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .cycle-primary-button,
 .cycle-secondary-button {
   display: inline-flex;
@@ -151,8 +157,8 @@
   border-radius: 9px;
   border: 1px solid var(--cycle-border);
   background: #fffbf9;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   cursor: pointer;
 }
@@ -183,7 +189,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: 11px;
   background: #fbf8f8;
@@ -258,6 +264,7 @@
 }
 
 .cycle-page .cycle-today-link {
+  min-height: 44px;
   margin-left: auto;
   background: transparent;
   padding: 6px;
@@ -443,7 +450,7 @@
   }
 
   .cycle-page .cycle-day {
-    min-height: 36px;
+    min-height: 44px;
     border-radius: 8px;
   }
 }

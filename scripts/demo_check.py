@@ -34,13 +34,14 @@ from scripts.seed_demo import DEMO_EMAILS, PASSWORD  # noqa: E402
 PMOS_EMAIL, GENERAL_EMAIL = DEMO_EMAILS
 APP_NAME = "PMOSathi"
 # The React app answers every one of these addresses with the same built page.
-PUBLIC_PAGES = ("/", "/index.html", "/lifestyle", "/bloom-circle", "/dashboard", "/dashboard/overview", "/dashboard/chat")
-# Addresses of the earlier multi-page build, which now open a screen of the app.
+PUBLIC_PAGES = ("/", "/index.html", "/lifestyle", "/dashboard", "/dashboard/overview", "/dashboard/chat", "/dashboard/bloom-circle")
+# Addresses of the earlier builds, which now open a screen of the app.
 OLD_PAGES = {"/login.html": "/dashboard", "/track.html": "/dashboard", "/onboarding.html": "/dashboard",
              "/dashboard.html": "/dashboard/overview", "/log.html": "/dashboard/food", "/plans.html": "/dashboard/food",
-             "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle"}
+             "/trends.html": "/dashboard/trends", "/chat.html": "/dashboard/chat", "/cycle.html": "/dashboard/cycle",
+             "/bloom-circle": "/dashboard/bloom-circle"}
 OPEN_ENDPOINTS = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
-                  ("GET", "/api/session"), ("GET", "/api/community/posts"), ("GET", "/api/community/posts/{post_id}")}
+                  ("GET", "/api/session"), ("GET", "/api/research/pcos-sample")}
 COMMUNITY_POST = {"topic": "small-wins", "title": "Demo check post", "body": "Three walks this week."}
 PMOS_ONLY = ("/api/cycles", "/api/symptoms", "/api/cycle-insights")
 
@@ -112,14 +113,12 @@ def signed_out(check: Checker, spec: dict):
     for path, target in OLD_PAGES.items():
         check.check("anon", client, "GET", path, goes_to=target)
     check.check("anon", client, "GET", "/api/session", contains='"authenticated":false')
+    check.check("anon", client, "GET", "/api/research/pcos-sample", contains='"with_pcos":177')
     built = ROOT / "frontend" / "dist" / "assets"
     check.result(built.is_dir(), "anon     the frontend is built (frontend/dist)")
     for asset in sorted(built.iterdir()) if built.is_dir() else []:
         if asset.is_file() and not asset.name.startswith("."):
             check.check("anon", client, "GET", f"/assets/{asset.name}")
-    listing = check.check("anon", client, "GET", "/api/community/posts", contains='"topics"')
-    if listing and listing["posts"]:
-        check.check("anon", client, "GET", f"/api/community/posts/{listing['posts'][0]['id']}", contains='"replies"')
     check.check("anon", client, "GET", "/openapi.json")
     for path in ("/docs", "/redoc"):
         check.check("anon", client, "GET", path, expect=404)
@@ -248,6 +247,9 @@ def new_account(check: Checker):
     created = check.check(who, client, "POST", "/api/community/posts", expect=201, data=COMMUNITY_POST)
     if created:
         check.check(who, client, "DELETE", f"/api/community/posts/{created['post']['id']}", expect=204)
+    details = {"full_name": "Demo Check Two", "phone": "9876543211", "email": f"check-{uuid4().hex[:12]}@example.test"}
+    check.check(who, client, "PUT", "/api/account", expect=403, data={**details, "password": "Wrong-password-1!"})
+    check.check(who, client, "PUT", "/api/account", data={**details, "password": PASSWORD}, contains="Demo Check Two")
     check.check(who, client, "DELETE", "/api/account", expect=403, data={"password": "Wrong-password-1!"})
     check.check(who, client, "DELETE", "/api/account", expect=204, data={"password": PASSWORD})
     check.check(who, client, "GET", "/api/session", contains='"authenticated":false')

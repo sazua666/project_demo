@@ -43,8 +43,7 @@
 
 .aara-insights button:focus-visible,
 .aara-insights a:focus-visible,
-.aara-insights summary:focus-visible,
-.aara-ins-panel:focus-visible {
+.aara-insights summary:focus-visible {
   outline: 2px solid #7c5074;
   outline-offset: 4px;
 }
@@ -66,7 +65,7 @@
 
 .aara-ins-button {
   display: inline-flex;
-  min-height: 43px;
+  min-height: 44px;
   width: fit-content;
   align-items: center;
   justify-content: center;
@@ -166,45 +165,10 @@
   background: #f9e7d1;
 }
 
-.aara-ins-tabs {
-  display: flex;
-  gap: 7px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid var(--ins-line);
-}
-
-.aara-ins-tabs button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 8px 13px;
-  background: transparent;
-  color: var(--ins-muted);
-  font-size: 0.86rem;
-  font-weight: 650;
-  text-align: center;
-}
-
-.aara-ins-tabs button:hover {
-  background: #f7eff5;
-  color: var(--ins-brand);
-}
-
-.aara-ins-tabs button[aria-selected='true'] {
-  border-color: #e6d7e3;
-  background: #f0e4ee;
-  color: var(--ins-brand);
-}
-
 .aara-ins-panel {
   display: grid;
   gap: 29px;
   min-width: 0;
-  padding-top: 24px;
 }
 
 .aara-ins-section {
@@ -226,7 +190,6 @@
   margin-top: 5px;
 }
 
-.aara-ins-cards,
 .aara-ins-measurements,
 .aara-ins-meals {
   display: grid;
@@ -290,6 +253,7 @@
 }
 
 .aara-reference-button {
+  position: relative;
   display: inline-grid;
   min-width: 25px;
   min-height: 25px;
@@ -378,23 +342,109 @@
   font-size: 1.7rem;
 }
 
-.aara-ins-visit details {
-  margin-top: 10px;
-  color: #69445e;
-  font-size: 0.86rem;
-  line-height: 1.5;
+/* Questions for the doctor: ticked ones go into the downloaded summary. */
+.ins-questions {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  border: 0;
+  padding: 0;
 }
 
-.aara-ins-visit summary {
-  width: fit-content;
-  font-weight: 650;
+.ins-questions legend {
+  margin-bottom: 4px;
+  color: var(--ins-brand);
+  font-weight: 700;
+}
+
+.ins-questions label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--ins-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
   cursor: pointer;
 }
 
-.aara-ins-visit ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
+.ins-questions input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--ins-brand);
 }
+
+/* Cycle timeline: logged period starts on a line, with the days between them above it. */
+.ins-timeline {
+  display: flex;
+  margin: 0;
+  padding: 26px 0 0;
+  list-style: none;
+}
+
+.ins-timeline li {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 24px;
+  text-align: center;
+}
+
+.ins-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  border-top: 2px solid #e5d3df;
+}
+
+.ins-timeline li:first-child::before { left: 50%; }
+.ins-timeline li:last-child::before { right: 50%; border-top-style: dashed; }
+
+.ins-timeline-dot {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #d67a96;
+}
+
+.ins-timeline .is-today .ins-timeline-dot {
+  border: 2px solid #d67a96;
+  background: var(--ins-surface);
+}
+
+.ins-timeline-gap {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--ins-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ins-timeline strong { font-size: 0.95rem; }
+.ins-timeline small { color: var(--ins-muted); font-size: 0.78rem; }
+
+/* Habit topics, one at a time. */
+.ins-topics {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 22px;
+}
+
+.ins-next { margin-top: 14px; }
 
 .aara-ins-empty {
   display: grid;
@@ -427,9 +477,9 @@
 
 .aara-ins-food-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 68px;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 300px);
   align-items: center;
-  gap: 12px;
+  gap: clamp(14px, 3vw, 32px);
   border: 1px solid #ecd9ca;
   border-radius: 18px;
   padding: clamp(17px, 3.4vw, 32px);
@@ -445,22 +495,158 @@
 
 .aara-ins-food-intro p {
   max-width: 600px;
+  margin-bottom: 16px;
 }
 
-.aara-ins-food-icon {
-  display: grid;
-  width: 63px;
-  height: 63px;
-  place-items: center;
-  border: 1px solid #e9c7ad;
-  border-radius: 20px;
-  background: #f6dec9;
-  color: #6d3d3b;
+.aara-ins-food-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 10px 26px #6d3d3b1f;
+}
+
+.aara-ins-food-figure figcaption { margin-top: 6px; color: var(--muted); font-size: 11px; }
+
+.aara-ins-meal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.aara-ins-meal-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+}
+
+.aara-ins-meal-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+
+.aara-ins-meal-body .aara-ins-button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.aara-ins-meal-body p {
+  margin-bottom: 14px;
 }
 
 .aara-ins-meal .aara-ins-card-icon {
   background: var(--ins-peach);
 }
+
+/* Recipe collection and recipe dialog (food guide) */
+.recipe-collection {
+  display: grid;
+  gap: 16px;
+  margin-top: 6px;
+  padding: clamp(16px, 2.6vw, 26px);
+  border: 1px solid var(--ins-line);
+  border-radius: 18px;
+  background: #fffaf6;
+}
+
+.recipe-collection-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recipe-collection-head h3 {
+  color: var(--plum);
+  font: 400 clamp(1.7rem, 2.6vw, 2.2rem)/1.05 var(--serif);
+  scroll-margin-top: 20px;
+}
+
+.recipe-collection-head h3:focus { outline: none; }
+.recipe-collection-head p { margin-top: 5px; }
+
+.recipe-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 100px;
+  background: #f4edf2;
+}
+
+.recipe-filter button {
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  color: #5b4553;
+  font-weight: 600;
+}
+
+.recipe-filter button:hover { background: #ebdfe8; }
+/* A larger tap area around the small source numbers. */
+.aara-reference-button::after { content: ""; position: absolute; inset: -10px; }
+.recipe-filter button.is-active { background: var(--plum); color: #fff7fb; }
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--ins-line);
+  border-radius: 14px;
+  background: var(--ins-surface);
+  color: var(--ink);
+  text-align: left;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.recipe-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px #4b263e14; }
+.recipe-card img { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.recipe-card-text { display: grid; gap: 4px; padding: 12px 14px 14px; }
+.recipe-card-text strong { font-size: 1rem; line-height: 1.3; }
+.recipe-card-diet { color: var(--muted); font-size: .8rem; }
+.recipe-kicker { color: #8b4f6b; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }
+
+.recipe-dialog {
+  width: min(640px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  overflow-y: auto;
+}
+
+.recipe-dialog-photo { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+.recipe-dialog-body { padding: 20px clamp(16px, 4vw, 26px) 24px; }
+.recipe-dialog h2 { margin-top: 4px; }
+.recipe-dialog h3 { margin: 18px 0 8px; color: var(--plum); font-size: 1rem; font-weight: 700; }
+.recipe-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.recipe-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.recipe-ingredients, .recipe-steps { display: grid; gap: 7px; margin: 0; padding-left: 20px; color: var(--ink); line-height: 1.5; }
+.recipe-steps li::marker { color: #8b4f6b; font-weight: 700; }
+.recipe-contains { color: var(--ink) !important; }
+.recipe-tip { display: flex; gap: 7px; align-items: flex-start; }
+.recipe-tip svg { flex: none; margin-top: 3px; }
+.recipe-note { font-size: .82rem; }
+.recipe-note a, .aara-ins-food-intro p a { text-decoration: underline; text-underline-offset: 2px; }
+.aara-ins-food-intro p a { color: var(--plum); font-weight: 650; }
 
 .aara-ins-library {
   margin: 0;
@@ -502,6 +688,7 @@
 
 .aara-ins-library-card a {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 4px;
   margin-top: 7px;
@@ -561,22 +748,6 @@
     height: 19px;
   }
 
-  .aara-ins-tabs {
-    gap: 3px;
-  }
-
-  .aara-ins-tabs button {
-    flex: 1;
-    gap: 5px;
-    padding: 6px;
-    font-size: 0.74rem;
-  }
-
-  .aara-ins-tabs svg {
-    display: none;
-  }
-
-  .aara-ins-cards,
   .aara-ins-measurements,
   .aara-ins-meals {
     grid-template-columns: 1fr;
@@ -591,18 +762,24 @@
   }
 
   .aara-ins-food-intro {
-    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .aara-ins-food-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+  .aara-ins-food-figure { order: -1; }
+  .aara-ins-food-photo { aspect-ratio: 16 / 9; }
+
+  .recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .aara-ins-food-icon svg {
-    width: 24px;
-    height: 24px;
+  .recipe-filter {
+    width: 100%;
+  }
+
+  .recipe-filter button {
+    flex: 1;
+    padding-inline: 6px;
   }
 }
 
@@ -619,7 +796,7 @@
   background: #f6eff6;
   color: var(--plum);
 }
-.aara-ins-method summary { cursor: pointer; font-weight: 700; }
+.aara-ins-method summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 700; }
 .aara-ins-method p { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
 .aara-ins-diagnosis {
@@ -637,4 +814,32 @@
 
 .aara-ins-diagnosis p + p {
   margin-top: 8px;
+}
+
+/* Evidence library: the clinic study chart. Bars are capped at 12px with a 2px gap; colours were checked
+   for colour-blind separation, and every value is also in the hover titles and the table. */
+.sample-card { margin-bottom: 16px; }
+.sample-intro, .sample-note { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.sample-note { margin-top: 8px; }
+.sample-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 10px; padding: 0; list-style: none; color: var(--ink); font-size: 12px; }
+.sample-legend li { display: flex; align-items: center; gap: 7px; }
+.sample-key { width: 12px; height: 12px; border-radius: 3px; }
+.sample-key--with, .sample-bar--with { background: #8d4f86; fill: #8d4f86; }
+.sample-key--without, .sample-bar--without { background: #d98a6c; fill: #d98a6c; }
+.sample-chart { display: grid; gap: 10px; }
+.sample-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; }
+.sample-label { color: var(--ink); font-size: 13px; }
+/* Room on the right for the value after the longest bar. */
+.sample-bars { display: block; width: calc(100% - 40px); overflow: visible; }
+.sample-grid { stroke: #ece3ea; stroke-width: 1; }
+.sample-value, .sample-axis text { fill: var(--muted); font-size: 11px; }
+.sample-value { fill: var(--ink); font-weight: 650; }
+.sample-table table { width: 100%; margin-top: 4px; border-collapse: collapse; color: var(--ink); font-size: 13px; }
+.sample-table th, .sample-table td { padding: 7px 6px; border-top: 1px solid var(--line); text-align: left; }
+.sample-table thead th { border-top: 0; color: var(--muted); font-size: 12px; }
+.sample-table td { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 590px) {
+  .sample-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sample-row > span:empty { display: none; }
 }

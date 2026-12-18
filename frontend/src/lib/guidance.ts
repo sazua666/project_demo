@@ -5,7 +5,7 @@ const DAY_MS = 86_400_000;
 export type Source = { id: string; title: string; authors: string; year: number; journal: string; url: string; summary: string };
 export type Card = { title: string; body: string; sourceIds: string[] };
 export type Insight = Card & { kind: string };
-export type Meal = Card & { label: string };
+export type Meal = Card & { label: string; recipeId: string };
 export type Level = 'urgent' | 'soon' | 'routine' | 'insufficient';
 export type Guidance = {
   level: Level; urgency: string | null; title: string; description: string;
@@ -24,15 +24,6 @@ export const sources: Source[] = [
     summary: 'Sets out how PCOS/PMOS is diagnosed in adults and teenagers, which cycle patterns need evaluation, and supports lifestyle choices suited to each person.',
   },
   {
-    id: 'hirsutism',
-    title: 'Evaluation and treatment of hirsutism in premenopausal women',
-    authors: 'Martin et al.',
-    year: 2018,
-    journal: 'The Journal of Clinical Endocrinology & Metabolism',
-    url: 'https://www.endocrine.org/clinical-practice-guidelines/hirsutism',
-    summary: 'Explains when excess coarse hair growth, accompanying menstrual changes, or rapid progression warrants clinical evaluation.',
-  },
-  {
     id: 'pmos-name',
     title: 'Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: a multistep global consensus process',
     authors: 'Teede et al.',
@@ -41,6 +32,16 @@ export const sources: Source[] = [
     url: 'https://pubmed.ncbi.nlm.nih.gov/42119588/',
     summary: 'Explains why PCOS was renamed PMOS: the old name wrongly suggests ovarian cysts and misses the hormonal and metabolic features.',
   },
+];
+
+// Questions to take to a clinician visit: listed on the home page, ticked and downloaded in Your insights.
+export const doctorQuestions = [
+  'Do my symptoms fit PMOS, and what else could explain them?',
+  'Which tests would help, and what do the results mean for me?',
+  'What can I do about irregular periods, skin or hair changes?',
+  'How often should my blood pressure, blood sugar and cholesterol be checked?',
+  'Who else could help me, such as a dietitian or a counsellor?',
+  'What should I know before planning a pregnancy?',
 ];
 
 const guidanceByLevel: Record<string, { level: Level; urgency: string | null; title: string; description: string }> = {
@@ -152,15 +153,6 @@ function localCalendarDay(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
 }
 
-export function cycleInterval(periodDate: unknown, previousPeriodDate: unknown, now = new Date()): number | null {
-  const latest = calendarDay(periodDate);
-  const previous = calendarDay(previousPeriodDate);
-  if (latest === null || previous === null || latest <= previous || latest > localCalendarDay(now)) {
-    return null;
-  }
-  return latest - previous;
-}
-
 function findUrgentSigns(redFlags: string[], symptoms: Set<string>, pregnancy: unknown) {
   const selected = new Set(redFlags);
   if ((pregnancy === 'yes' || pregnancy === 'unsure') && (symptoms.has('spotting') || symptoms.has('cramps') || symptoms.has('painful-periods'))) {
@@ -211,7 +203,7 @@ function appointmentFlags(entry: Entry, symptoms: Set<string>, hair: boolean, cy
     result.push({
       title: 'Rapid change in coarse hair growth',
       body: 'Contact a clinician promptly if new coarse hair appeared quickly, is spreading rapidly, or came with changes such as a deeper voice.',
-      sourceIds: ['hirsutism'],
+      sourceIds: ['cycles'],
     });
   }
   if ((cycle.daysSince ?? 0) > 90 && entry.pregnancy !== 'yes') {
@@ -248,7 +240,7 @@ function appointmentFlags(entry: Entry, symptoms: Set<string>, hair: boolean, cy
     result.push({
       title: 'Coarse hair growth with other changes',
       body: 'Mention the timing and location of new coarse hair, along with cycle changes or scalp hair thinning. A clinician can decide whether hormone or other checks would help.',
-      sourceIds: ['hirsutism', 'cycles'],
+      sourceIds: ['cycles'],
     });
   }
 
@@ -276,7 +268,7 @@ function buildInsights(entry: Entry, symptoms: Set<string>, hair: boolean, cycle
     add('cycle', 'Track the first day of bleeding', 'Record two period start dates to calculate an interval. Note any spotting separately from your period flow.', ['cycles']);
   }
   if (hair || symptoms.has('hair-fall') || symptoms.has('acne')) {
-    add('skin', 'Track skin and hair changes', 'Log where changes appear, when they started, and whether they are progressing. Mention new coarse facial or body hair or persistent scalp thinning at a clinician visit.', ['hirsutism', 'cycles']);
+    add('skin', 'Track skin and hair changes', 'Log where changes appear, when they started, and whether they are progressing. Mention new coarse facial or body hair or persistent scalp thinning at a clinician visit.', ['cycles']);
   }
   if (sleep !== null || entry.sleepQuality) {
     const title = adultSleep && sleep !== null && sleep < 7 ? 'Make room for more sleep' : 'Keep a steady sleep routine';
@@ -323,15 +315,18 @@ function buildMeals(entry: Entry): Meal[] {
 
   const breakfast = quick
     ? {
+        recipeId: 'poha-chana',
         title: 'Vegetable poha with roasted chana',
         body: 'Cook poha with peas and vegetables. Add roasted chana for a quick, fibre-rich side.',
       }
     : southIndian && !northIndian
       ? {
+          recipeId: 'idli-sambar',
           title: 'Idli with vegetable sambar',
           body: 'Pair steamed rice-and-urad idli with a generous bowl of toor-dal sambar and vegetables.',
         }
       : {
+          recipeId: hasEggs ? 'besan-chilla-bhurji' : 'moong-chilla',
           title: hasEggs ? 'Besan chilla with egg bhurji' : 'Moong dal chilla',
           body: hasEggs
             ? 'Fill besan chilla with cooked egg bhurji, tomato, and spinach for a savoury breakfast.'
@@ -340,12 +335,14 @@ function buildMeals(entry: Entry): Meal[] {
 
   const lunch = hasMeat && !budget
     ? {
+        recipeId: southIndian ? 'fish-curry-poriyal' : 'chicken-tikka-bowl',
         title: southIndian ? 'Fish curry with beans poriyal' : 'Chicken tikka bowl',
         body: southIndian
           ? 'Serve cooked fish curry with brown rice and beans poriyal. Add lemon or fresh herbs to taste.'
           : 'Combine cooked chicken, brown rice, kachumber, and sautéed greens in a bowl.',
       }
     : {
+        recipeId: southIndian ? 'poriyal-dal-rice' : 'dal-sabzi-roti',
         title: southIndian ? 'Beans poriyal and dal rice' : 'Dal, seasonal sabzi, and roti',
         body: southIndian
           ? 'Serve beans and carrot poriyal alongside moong dal and brown rice. Use frozen vegetables when convenient.'
@@ -353,18 +350,20 @@ function buildMeals(entry: Entry): Meal[] {
       };
 
   let dinner = {
+    recipeId: 'moong-khichdi',
     title: 'Moong dal and vegetable khichdi',
     body: `Simmer moong dal, rice, and vegetables in one pot. Add ${curd} or a side of cooked greens.`,
   };
   if (protein) {
     const filling = budget ? 'chana' : hasMeat ? 'chicken' : hasEggs ? 'egg' : dairyFree ? 'tofu' : 'paneer';
     dinner = {
+      recipeId: `${filling}-curry-bowl`,
       title: `Vegetable and ${filling} curry bowl`,
       body: `Cook ${filling} with a tomato-based gravy and vegetables. Serve with brown rice or ${millet}.`,
     };
   }
 
-  const plates: [string, { title: string; body: string }][] = [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]];
+  const plates: [string, { recipeId: string; title: string; body: string }][] = [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]];
   return plates.map(([label, meal]) => ({
     label,
     ...meal,
