@@ -161,6 +161,7 @@ function EmptyState({ onLog }: { onLog: () => void }) {
 const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'Contains egg', 'non-vegetarian': 'Non-vegetarian' };
 const preferenceNames: Record<Diet, string> = { vegan: 'vegan', vegetarian: 'vegetarian', eggetarian: 'vegetarian + eggs', 'non-vegetarian': 'meat or fish' };
 const mealFilters = ['All', 'Breakfast', 'Lunch', 'Dinner'] as const;
+const platePhoto = photo('/assets/photos/explore/indian-plate.webp');
 // The check-in's food preferences: With eggs adds egg dishes to the vegetarian ones, and Meat or fish shows every recipe.
 const dietChoices: [Diet, string][] = [['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['eggetarian', 'With eggs'], ['non-vegetarian', 'Meat or fish']];
 
@@ -227,7 +228,10 @@ function MealPanel({ meals, entry, warnings, onLog }: { meals: Meal[]; entry: En
             <Icon name="book" size={17} /> {showRecipes ? 'Hide recipes' : 'View recipes'}
           </button>
         </div>
-        <img className="aara-ins-food-photo" src="/assets/photos/explore/indian-plate.webp" alt="A vegetarian thali with roti, dal and sabzi" width={800} height={600} />
+        <figure className="aara-ins-food-figure">
+          <img className="aara-ins-food-photo" src={platePhoto.file} alt="A vegetarian thali with roti, dal and sabzi" width={800} height={600} />
+          <figcaption>Photo: {platePhoto.creator}, {platePhoto.licence}.</figcaption>
+        </figure>
       </div>
       {warnings.length ? null : meals.length ? (
         <div className="aara-ins-meals">{meals.map(meal => {
