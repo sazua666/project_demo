@@ -815,3 +815,31 @@
 .aara-ins-diagnosis p + p {
   margin-top: 8px;
 }
+
+/* Evidence library: the clinic study chart. Bars are capped at 12px with a 2px gap; colours were checked
+   for colour-blind separation, and every value is also in the hover titles and the table. */
+.sample-card { margin-bottom: 16px; }
+.sample-intro, .sample-note { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.sample-note { margin-top: 8px; }
+.sample-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 10px; padding: 0; list-style: none; color: var(--ink); font-size: 12px; }
+.sample-legend li { display: flex; align-items: center; gap: 7px; }
+.sample-key { width: 12px; height: 12px; border-radius: 3px; }
+.sample-key--with, .sample-bar--with { background: #8d4f86; fill: #8d4f86; }
+.sample-key--without, .sample-bar--without { background: #d98a6c; fill: #d98a6c; }
+.sample-chart { display: grid; gap: 10px; }
+.sample-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; }
+.sample-label { color: var(--ink); font-size: 13px; }
+/* Room on the right for the value after the longest bar. */
+.sample-bars { display: block; width: calc(100% - 40px); overflow: visible; }
+.sample-grid { stroke: #ece3ea; stroke-width: 1; }
+.sample-value, .sample-axis text { fill: var(--muted); font-size: 11px; }
+.sample-value { fill: var(--ink); font-weight: 650; }
+.sample-table table { width: 100%; margin-top: 4px; border-collapse: collapse; color: var(--ink); font-size: 13px; }
+.sample-table th, .sample-table td { padding: 7px 6px; border-top: 1px solid var(--line); text-align: left; }
+.sample-table thead th { border-top: 0; color: var(--muted); font-size: 12px; }
+.sample-table td { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 590px) {
+  .sample-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sample-row > span:empty { display: none; }
+}
