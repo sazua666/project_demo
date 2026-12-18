@@ -18,7 +18,7 @@ export function PostPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState<{ message: string; tone: 'urgent' | 'care' } | null>(null);
-  const here = `/bloom-circle/${id}`;
+  const here = `/dashboard/bloom-circle/${id}`;
 
   useEffect(() => {
     if (session.info === null) return;
@@ -65,7 +65,7 @@ export function PostPage() {
     if (!post || !window.confirm('Delete your post and its replies? This cannot be undone.')) return;
     try {
       await api.deletePost(post.id);
-      navigate('/bloom-circle', { replace: true });
+      navigate('/dashboard/bloom-circle', { replace: true });
     } catch (problem) {
       setError((problem as Error).message);
     }
@@ -83,9 +83,9 @@ export function PostPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-[#f7e8f0] to-canvas">
-      <div className="mx-auto max-w-3xl px-5 py-10">
-        <Link to="/bloom-circle" className="inline-flex items-center gap-2 text-[15px] font-semibold text-plum hover:text-rose"><Icon name="arrow-left" size={16} /> Bloom Circle</Link>
+    <div className="community">
+      <div className="mx-auto max-w-3xl">
+        <Link to="/dashboard/bloom-circle" className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-plum hover:text-rose"><Icon name="arrow-left" size={16} /> Bloom Circle</Link>
 
         {state === 'loading' && <p role="status" className="mt-6 rounded-2xl bg-paper p-6 text-muted ring-1 ring-line">Loading the conversation…</p>}
         {state === 'missing' && (
@@ -108,7 +108,7 @@ export function PostPage() {
                   <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-muted"><Icon name="reply" size={15} /> {post.replies} {post.replies === 1 ? 'reply' : 'replies'}</span>
                   <span className="ml-auto flex items-center gap-4">
                     {post.mine
-                      ? <button type="button" onClick={removePost} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-[#8c2949]"><Icon name="trash" size={14} /> Delete post</button>
+                      ? <button type="button" onClick={removePost} className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-[#8c2949]"><Icon name="trash" size={14} /> Delete post</button>
                       : <ReportButton target={{ post_id: post.id }} signedIn={signedIn} onNeedSignIn={needSignIn} />}
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export function PostPage() {
                     <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-ink/85">{item.body}</p>
                     <div className="mt-3">
                       {item.mine
-                        ? <button type="button" onClick={() => removeReply(item.id)} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-[#8c2949]"><Icon name="trash" size={14} /> Delete reply</button>
+                        ? <button type="button" onClick={() => removeReply(item.id)} className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-[#8c2949]"><Icon name="trash" size={14} /> Delete reply</button>
                         : <ReportButton target={{ reply_id: item.id }} signedIn={signedIn} onNeedSignIn={needSignIn} />}
                     </div>
                   </li>
@@ -136,19 +136,12 @@ export function PostPage() {
 
             <section className="mt-8 rounded-[22px] bg-paper p-6 ring-1 ring-line" aria-label="Write a reply">
               {notice && <div className="mb-4"><HelpNotice message={notice.message} tone={notice.tone} /></div>}
-              {signedIn ? (
-                <form onSubmit={reply} className="space-y-3">
-                  <label className="block"><span className="mb-1.5 flex justify-between text-[15px] font-bold text-ink">Write a kind reply <span className="text-[13px] font-normal text-muted">{text.length}/1000</span></span>
-                    <textarea className="field min-h-[110px]" value={text} onChange={event => setText(event.target.value)} required maxLength={1000} placeholder="Share what helped you, or simply let them know they are not alone." /></label>
-                  {error && <p role="alert" className="text-[14px] font-semibold text-[#8c2949]">{error}</p>}
-                  <div className="flex justify-end"><button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-2.5 text-[15px] font-bold text-paper hover:bg-plum-soft"><Icon name="send" size={16} /> {busy ? 'Sending…' : 'Reply'}</button></div>
-                </form>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[15px] text-ink/80">Sign in to reply under your nickname.</p>
-                  <Link to={signInLink(here)} className="inline-flex items-center gap-2 rounded-full bg-plum px-5 py-2.5 text-[14px] font-semibold text-paper hover:bg-plum-soft"><Icon name="user" size={16} /> Sign in to reply</Link>
-                </div>
-              )}
+              <form onSubmit={reply} className="space-y-3">
+                <label className="block"><span className="mb-1.5 flex justify-between text-[15px] font-bold text-ink">Write a kind reply <span className="text-[13px] font-normal text-muted">{text.length}/1000</span></span>
+                  <textarea className="field min-h-[110px]" value={text} onChange={event => setText(event.target.value)} required maxLength={1000} placeholder="Share what helped you, or simply let them know they are not alone." /></label>
+                {error && <p role="alert" className="text-[14px] font-semibold text-[#8c2949]">{error}</p>}
+                <div className="flex justify-end"><button type="submit" disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-plum px-6 py-2.5 text-[15px] font-bold text-paper hover:bg-plum-soft"><Icon name="send" size={16} /> {busy ? 'Sending…' : 'Reply'}</button></div>
+              </form>
             </section>
           </>
         )}

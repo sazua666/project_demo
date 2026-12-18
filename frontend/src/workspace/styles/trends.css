@@ -1,6 +1,6 @@
 /* Trends page. Built from the dashboard's trend-card and chart styles in app.css. */
 .tr-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.tr-heading .range-select select { min-height: 35px; font-size: 12px; }
+.tr-heading .range-select select { min-height: 44px; font-size: 12px; }
 .tr-heading .range-select > svg { top: 11px; }
 .tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 4px; }
 .tr-card { min-height: 0; }
@@ -40,5 +40,6 @@
 @media (max-width: 590px) {
   .tr-donut-wrap { grid-template-columns: 1fr; gap: 14px; }
   .tr-donut { max-width: 150px; }
-  .tr-chart .chart-axis { font-size: 15px; }
+  .tr-chart .chart-axis { font-size: 21px; }
+  .tr-legend { grid-template-columns: 1fr 1fr; column-gap: 18px; }
 }

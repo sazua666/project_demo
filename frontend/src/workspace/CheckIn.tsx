@@ -271,13 +271,16 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
             )}
           </div>
           <header className="ci-section-heading">
-            <div className="ci-eyebrow">STEP {active + 1} OF {steps.length}</div>
+            <div className="ci-eyebrow">Step {active + 1} of {steps.length}</div>
+            <div className="ci-progress" role="progressbar" aria-label="Check-in progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={active + 1}>
+              {steps.map((step, index) => <span key={step.id} className={index <= active ? 'is-done' : undefined} />)}
+            </div>
             <h2 id="ci-step-heading" tabIndex={-1} ref={stepHeading}>{current.heading}</h2>
             <p>{current.intro}</p>
           </header>
 
           {active === 0 && (
-            <Panel eyebrow="DAILY WELLBEING" heading="Your day at a glance" icon="sun">
+            <Panel eyebrow="Daily wellbeing" heading="Your day at a glance" icon="sun">
               <div className="ci-fields">
                 <Field {...props} name="date" label="Check-in date" type="date" max={latestDate} readOnly={lockDate} />
                 <Field {...props} name="age" label="Age in years" min={8} max={120} step={1} placeholder="e.g. 28" help="Age helps us interpret cycle patterns and BMI." />
@@ -299,7 +302,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
 
           {active === 1 && (
             <>
-              <Panel eyebrow="CYCLE HISTORY" heading="Your period" icon="calendar">
+              <Panel eyebrow="Cycle history" heading="Your period" icon="calendar">
                 <div className="ci-fields">
                   <Field {...props} name="periodDate" label="Most recent period start" type="date" max={data.date || latestDate} />
                   <Field {...props} name="previousPeriodDate" label="Previous period start" type="date" max={data.date || latestDate} />
@@ -308,7 +311,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
                 <Choices {...props} name="cycleRegularity" title="Are your cycles usually regular?" options={[['regular', 'Regular'], ['irregular', 'Irregular'], ['unsure', 'Unsure']]} />
                 <Choices {...props} name="pregnancy" title="Is there a chance you’re pregnant?" options={[['no', 'No'], ['yes', 'Yes or positive test'], ['unsure', 'Unsure']]} />
               </Panel>
-              <Panel eyebrow="SYMPTOMS" heading="Changes you’ve noticed" icon="sun">
+              <Panel eyebrow="Symptoms" heading="Changes you’ve noticed" icon="sun">
                 <Choices {...props} name="symptoms" title="Symptoms to log" options={symptomOptions} multi className="ci-symptoms" />
                 <div id="ci-hair-areas" hidden={!data.symptoms.includes('hirsutism')}>
                   <Choices {...props} name="hairAreas" title="Where have you noticed coarse or excess hair?" multi
@@ -321,7 +324,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
 
           {active === 2 && (
             <>
-              <Panel eyebrow="MOVEMENT" heading="Your activity" icon="sun">
+              <Panel eyebrow="Movement" heading="Your activity" icon="sun">
                 <Choices {...props} name="activity" title="How active were you today?" options={[['low', 'Mostly sitting'], ['moderate', 'Some movement'], ['high', 'Very active']]} />
                 <div className="ci-fields">
                   <Field {...props} name="steps" label="Steps today" min={0} max={150000} step={1} placeholder="e.g. 6000" />
@@ -334,14 +337,14 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
                   </div>
                 </div>
               </Panel>
-              <Panel eyebrow="BODY MEASUREMENTS" heading="Height and weight" icon="sun">
+              <Panel eyebrow="Body measurements" heading="Height and weight" icon="sun">
                 <div className="ci-fields">
                   <Field {...props} name="height" label="Height in centimeters" unit="cm" min={70} max={265} step="any" placeholder="e.g. 164" />
                   <Field {...props} name="weight" label="Weight in kilograms" unit="kg" min={15} max={500} step="any" placeholder="e.g. 58" />
                 </div>
                 <p className="ci-bmi" id="ci-bmi" aria-live="polite">{bmiInfo(data)}</p>
               </Panel>
-              <Panel eyebrow="FOOD PREFERENCES" heading="Meals you enjoy" icon="leaf">
+              <Panel eyebrow="Food preferences" heading="Meals you enjoy" icon="leaf">
                 <Choices {...props} name="diet" title="What do you usually eat?" options={[['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['eggetarian', 'Vegetarian + eggs'], ['non-vegetarian', 'Eat meat or fish']]} />
                 <Choices {...props} name="foodPreferences" title="What would make meal ideas work better for you?" multi options={[
                   ['high-protein', 'Higher protein'], ['quick-meals', 'Quick to make'], ['budget-friendly', 'Budget friendly'],

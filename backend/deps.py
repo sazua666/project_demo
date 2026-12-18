@@ -54,7 +54,7 @@ def current_user(request: Request) -> sqlite3.Row | None:
         return None
     with connection() as db:
         return db.execute(
-            """SELECT users.id, full_name, email, track, profiles.answers
+            """SELECT users.id, full_name, email, phone, track, profiles.answers
                FROM sessions JOIN users ON users.id = sessions.user_id
                LEFT JOIN profiles ON profiles.user_id = users.id
                WHERE token_hash = ? AND expires_at > ?""",

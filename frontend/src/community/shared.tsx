@@ -64,7 +64,7 @@ export function HeartButton({ post, signedIn, onChange, onNeedSignIn }: { post: 
   }
   return (
     <button type="button" onClick={toggle} aria-pressed={post.hearted} aria-label={`${post.hearted ? 'Remove your heart' : 'Send a heart'}, ${post.hearts} ${post.hearts === 1 ? 'heart' : 'hearts'}`}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1 transition ${post.hearted ? 'bg-rose-soft text-rose ring-rose/30' : 'text-muted ring-line hover:bg-rose-soft/60 hover:text-rose'}`}>
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1 transition ${post.hearted ? 'bg-rose-soft text-rose ring-rose/30' : 'text-muted ring-line hover:bg-rose-soft/60 hover:text-rose'}`}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill={post.hearted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.8 5.7a4.9 4.9 0 0 0-6.9 0L12 7.6l-1.9-1.9a4.9 4.9 0 1 0-6.9 6.9l1.9 1.9L12 21.4l8.8-8.8a4.9 4.9 0 0 0 0-6.9Z" /></svg>
       {post.hearts}
     </button>
@@ -79,15 +79,15 @@ export function PostCard({ post, signedIn, onUpdate, onNeedSignIn }: { post: api
         <div className="flex items-center gap-3"><Avatar nickname={post.nickname} /><Meta nickname={post.nickname} createdAt={post.created_at} topic={post.topic} />
           {post.mine && <span className="ml-auto shrink-0 rounded-full bg-lavender px-2.5 py-1 text-[12px] font-semibold text-plum">You</span>}</div>
         <h2 id={`post-${post.id}-title`} className="mt-4 text-[19px] font-bold leading-snug text-ink">
-          <Link to={`/bloom-circle/${post.id}`} className="hover:text-plum">{post.title}</Link>
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="hover:text-plum">{post.title}</Link>
         </h2>
         <p className="clamp-2 mt-1.5 text-[15px] leading-relaxed text-ink/75">{post.body}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <HeartButton post={post} signedIn={signedIn} onNeedSignIn={onNeedSignIn} onChange={(hearts, hearted) => onUpdate({ ...post, hearts, hearted })} />
-          <Link to={`/bloom-circle/${post.id}`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold text-plum ring-1 ring-line hover:bg-lavender">
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-semibold text-plum ring-1 ring-line hover:bg-lavender">
             <Icon name="reply" size={15} /> {post.replies ? `${post.replies} ${post.replies === 1 ? 'reply' : 'replies'}` : 'Reply first'}
           </Link>
-          <Link to={`/bloom-circle/${post.id}`} className="ml-auto inline-flex items-center gap-1 text-[14px] font-semibold text-muted hover:text-plum" aria-label={`Open ${post.title}`}>Open <Icon name="chevron-right" size={15} /></Link>
+          <Link to={`/dashboard/bloom-circle/${post.id}`} className="ml-auto inline-flex min-h-[44px] items-center gap-1 text-[14px] font-semibold text-muted hover:text-plum" aria-label={`Open ${post.title}`}>Open <Icon name="chevron-right" size={15} /></Link>
         </div>
       </div>
     </article>
@@ -117,22 +117,22 @@ export function ReportButton({ target, signedIn, onNeedSignIn, label = 'Report' 
   return (
     <div>
       <button type="button" aria-expanded={open} aria-controls={`report-${id}`} onClick={() => (signedIn ? setOpen(value => !value) : onNeedSignIn())}
-        className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-rose"><Icon name="flag" size={14} /> {label}</button>
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-rose"><Icon name="flag" size={14} /> {label}</button>
       {open && (
         <fieldset id={`report-${id}`} className="mt-3 rounded-2xl bg-canvas p-4 ring-1 ring-line">
           <legend className="sr-only">Why are you reporting this?</legend>
           <p className="text-[14px] font-semibold text-ink">Why are you reporting this?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {reasons.map(([value, text]) => (
-              <label key={value} className={`cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 ${reason === value ? 'bg-plum text-paper ring-plum' : 'bg-paper text-ink ring-line'}`}>
+              <label key={value} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 ${reason === value ? 'bg-plum text-paper ring-plum' : 'bg-paper text-ink ring-line'}`}>
                 <input type="radio" className="sr-only" name={`reason-${id}`} value={value} checked={reason === value} onChange={() => setReason(value)} />{text}
               </label>
             ))}
           </div>
           {error && <p className="mt-2 text-[13px] font-semibold text-[#8c2949]" role="alert">{error}</p>}
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={send} disabled={state === 'busy'} className="rounded-full bg-plum px-4 py-2 text-[13px] font-semibold text-paper">Send report</button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full px-4 py-2 text-[13px] font-semibold text-muted">Cancel</button>
+            <button type="button" onClick={send} disabled={state === 'busy'} className="min-h-[44px] rounded-full bg-plum px-4 py-2 text-[13px] font-semibold text-paper">Send report</button>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] rounded-full px-4 py-2 text-[13px] font-semibold text-muted">Cancel</button>
           </div>
         </fieldset>
       )}

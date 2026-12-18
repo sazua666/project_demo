@@ -33,7 +33,7 @@ class EntriesApiTests(ServerTestCase):
                          {"enabled": True, "authenticated": False, "user": None})
         owner, _ = self.register("owner@example.test", "pmos")
         session = json.loads(self.request(owner, "/api/session")[2])
-        self.assertEqual(session["user"], {"full_name": "Example User", "email": "owner@example.test", "track": "pmos"})
+        self.assertEqual(session["user"], {"full_name": "Example User", "email": "owner@example.test", "phone": "9876543210", "track": "pmos"})
         unfinished, _ = self.register("new@example.test", complete=False)
         self.assertEqual(json.loads(self.request(unfinished, "/api/session")[2])["user"]["track"], "pmos")
         self.assertEqual(self.request(owner, "/api/auth/logout", "POST", {})[0], 204)

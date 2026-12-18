@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../components/Icon';
+import { periodEnd, periodStart } from '../lib/overview';
 import type { Entry } from '../lib/types';
 import { useWorkspace } from './WorkspaceContext';
 
@@ -61,7 +62,7 @@ function markerSummary(entry: Entry): string[] {
 }
 
 export function CycleTracker() {
-  const { records: entries, sample, openCheckin } = useWorkspace();
+  const { records: entries, personalEntries, sample, openCheckin, saveCheckin } = useWorkspace();
   const today = todayKey();
   const records = useMemo(() => entries.filter(entry => parseDate(entry.date)).sort((a, b) => b.date.localeCompare(a.date)), [entries]);
   const entryByDate = useMemo(() => new Map(records.map(entry => [entry.date, entry])), [records]);
@@ -111,12 +112,20 @@ export function CycleTracker() {
   const recordedDay = periods.get(selected);
   const selectedDate = parseDate(selected)!;
   const canLog = selected <= today;
+  const when = selected === today ? 'today' : shortFormatter.format(selectedDate);
+  const ended = canLog ? periodEnd(personalEntries, selected) : null;
 
   return (
     <div className="cycle-page" ref={root}>
       <header className="cycle-page-header">
-        <div><h1>Cycle journal</h1><p>See your recorded periods, symptoms and daily check-ins.</p></div>
-        <button type="button" className="cycle-primary-button" onClick={() => openCheckin('cycle', today)}><Icon name="plus" size={18} strokeWidth={1.7} /> Log a check-in</button>
+        <div><h1>Cycle journal</h1><p>Tap a day to see or add its check-in. Record a period with one tap.</p></div>
+        {canLog && (
+          <div className="cycle-period-actions">
+            <button type="button" className="cycle-primary-button" onClick={() => saveCheckin(periodStart(personalEntries, selected), `Period start saved for ${when}.`)}>
+              <Icon name="drop" size={17} strokeWidth={1.7} /> Period started {when}</button>
+            {ended && <button type="button" className="cycle-secondary-button" onClick={() => saveCheckin(ended, `Period end saved for ${when}.`)}>Period ended {when}</button>}
+          </div>
+        )}
       </header>
       {sample && <div className="cycle-sample-notice"><span /> You’re viewing example data. Add a check-in to start your own journal.</div>}
       <div className="cycle-layout" ref={layout}>

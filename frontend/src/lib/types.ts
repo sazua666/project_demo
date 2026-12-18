@@ -25,5 +25,5 @@ export type Entry = {
   notes?: string;
 };
 
-export type SessionUser = { full_name: string; email: string; track: string };
+export type SessionUser = { full_name: string; email: string; phone: string; track: string };
 export type SessionInfo = { enabled: boolean; authenticated: boolean; user?: SessionUser | null };

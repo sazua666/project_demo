@@ -17,9 +17,9 @@ from .deps import (
     COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
-from .models import AccountDeletion, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
+from .models import AccountDeletion, AccountDetails, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
 from .repos import checkins
-from .routers import chat, community, cycle, entries, exercise, foods, insights, meals, plans, trends
+from .routers import chat, community, cycle, entries, exercise, foods, insights, meals, plans, research, trends
 
 FRONTEND = ROOT / "frontend"
 # The React app, built with `npm run build` in frontend/.
@@ -47,6 +47,7 @@ app.include_router(insights.router)
 app.include_router(chat.router)
 app.include_router(entries.router)
 app.include_router(community.router)
+app.include_router(research.router)
 
 
 @app.middleware("http")
@@ -73,7 +74,7 @@ async def validation_error(_request: Request, error: RequestValidationError):
 
 # The app is one React page. The server sends it for every address the app routes itself.
 # Addresses of the earlier builds redirect to the matching screen so old bookmarks keep working.
-WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "evidence", "privacy"}
+WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "bloom-circle", "evidence", "privacy"}
 LEGACY_PAGES = {
     "dashboard.html": "/dashboard/overview", "cycle.html": "/dashboard/cycle", "log.html": "/dashboard/food",
     "plans.html": "/dashboard/food", "trends.html": "/dashboard/trends", "chat.html": "/dashboard/chat",
@@ -96,7 +97,6 @@ def app_shell():
 @app.get("/", include_in_schema=False)
 @app.get("/index.html", include_in_schema=False)
 @app.get("/lifestyle", include_in_schema=False)
-@app.get("/bloom-circle", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 def app_page():
     return app_shell()
@@ -109,11 +109,20 @@ def workspace_page(section: str):
     return app_shell()
 
 
-@app.get("/bloom-circle/{post_id}", include_in_schema=False)
+@app.get("/dashboard/bloom-circle/{post_id}", include_in_schema=False)
 def post_page(post_id: str):
     if not post_id.isdigit():
         raise HTTPException(404, "Page not found.")
     return app_shell()
+
+
+# Bloom Circle moved into the dashboard; its old addresses still work.
+@app.get("/bloom-circle", include_in_schema=False)
+@app.get("/bloom-circle/{post_id}", include_in_schema=False)
+def old_bloom_circle(post_id: str = ""):
+    if post_id and not post_id.isdigit():
+        raise HTTPException(404, "Page not found.")
+    return RedirectResponse(f"/dashboard/bloom-circle/{post_id}".rstrip("/"))
 
 
 @app.get("/{name}.html", include_in_schema=False)
@@ -226,6 +235,34 @@ def delete_profile(
     )
 
 
+def confirm_password(user_id: int, password: str):
+    """Check the signed-in person's password again before a change to the account."""
+    with connection() as db:
+        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
+    try:
+        with HASH_SLOTS:
+            PASSWORDS.verify(saved["password_hash"], password)
+    except VerifyMismatchError:
+        # 403, not 401: the person is still signed in, only the password was wrong.
+        raise HTTPException(403, "That password is not correct.") from None
+
+
+@app.put("/api/account", dependencies=[Depends(same_origin_json)])
+def update_account(data: AccountDetails, request: Request, user: Annotated[sqlite3.Row, Depends(require_user)]):
+    """Change the signed-in account's name, phone and email, after checking the password again."""
+    limit_auth(request, "update-account", 10)
+    confirm_password(user["id"], data.password)
+    try:
+        with connection() as db:
+            db.execute(
+                "UPDATE users SET full_name = ?, phone = ?, email = ? WHERE id = ?",
+                (data.full_name, data.phone, data.email, user["id"]),
+            )
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Another account already uses this email.") from None
+    return {"full_name": data.full_name, "phone": data.phone, "email": data.email}
+
+
 @app.delete("/api/account", status_code=204, dependencies=[Depends(same_origin_json)])
 def delete_account(
     data: AccountDeletion,
@@ -235,14 +272,7 @@ def delete_account(
 ):
     """Delete the signed-in account and everything saved for it, after checking the password again."""
     limit_auth(request, "delete-account", 5)
-    with connection() as db:
-        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
-    try:
-        with HASH_SLOTS:
-            PASSWORDS.verify(saved["password_hash"], data.password)
-    except VerifyMismatchError:
-        # 403, not 401: the person is still signed in, only the password was wrong.
-        raise HTTPException(403, "That password is not correct.") from None
+    confirm_password(user["id"], data.password)
     with connection() as db:
         # Foreign keys cascade to the profile, every log, the chat history and every session.
         db.execute("DELETE FROM users WHERE id = ?", (user["id"],))

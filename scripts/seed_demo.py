@@ -59,7 +59,7 @@ PLATES = {
 
 ACCOUNTS = (
     {
-        "email": "demo.pmos@example.test", "full_name": "Demo PMOS User", "phone": "9000000001",
+        "email": "demo.pmos@example.test", "full_name": "Aanya Sharma", "phone": "9000000001",
         "weight_kg": 68.4, "weight_change": 0.0, "portion": 1.1,
         "profile": {
             "track": "pmos", "date_of_birth": "1999-04-12", "height_cm": 162, "gender": "female", "diet": "veg",
@@ -69,7 +69,7 @@ ACCOUNTS = (
         },
     },
     {
-        "email": "demo.general@example.test", "full_name": "Demo General User", "phone": "9000000002",
+        "email": "demo.general@example.test", "full_name": "Riya Mehta", "phone": "9000000002",
         "weight_kg": 84.0, "weight_change": -0.05, "portion": 1.35,
         "profile": {
             "track": "general", "date_of_birth": "1994-09-30", "height_cm": 175, "gender": "male", "diet": "non-veg",

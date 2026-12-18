@@ -4,10 +4,10 @@ A companion app for PMOS (polyendocrine metabolic ovarian syndrome, formerly PCO
 
 The site has four parts, in the top navigation:
 
-- **Home**: a landing page about the PMOS rename, with an intro animation, topic cards, Bloom Circle and the daily check-in.
+- **Home**: a landing page about the PMOS rename, with an intro animation, a feature strip, topic cards with photos, Bloom Circle and the daily check-in.
 - **Lifestyle**: a plain-language, guideline-informed guide (diagnosis, cycles, skin and hair, the Indian plate, movement, sleep and mood, weight without stigma, long-term health).
-- **Bloom Circle**: an anonymous, moderated community for questions, small wins and support.
-- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends, Ask Sakhi, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
+- **Bloom Circle**: an anonymous, moderated community for questions, small wins and support. It lives inside the dashboard and needs an account.
+- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
 
 The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**. The app runs offline and loads nothing from other hosts.
 
@@ -45,8 +45,8 @@ Open <http://127.0.0.1:8000>. The database `data/pmos.sqlite3` is created on fir
 
 | Email | Profile |
 | --- | --- |
-| `demo.pmos@example.test` | The demo account. PMOS track, vegetarian, peanut allergy, six irregular periods, one Bloom Circle post |
-| `demo.general@example.test` | General wellness, fat loss, non-vegetarian |
+| `demo.pmos@example.test` | Aanya Sharma, the demo account. PMOS track, vegetarian, peanut allergy, six irregular periods, one Bloom Circle post |
+| `demo.general@example.test` | Riya Mehta. General wellness, fat loss, non-vegetarian |
 | The 30 emails in `database/pmos_users_synthetic.csv` | PMOS track, one per row, e.g. `diya.nair@example.test` |
 
 **My Dashboard** has a **Use demo account** button that fills in `demo.pmos@example.test` and its password.
@@ -64,34 +64,34 @@ For a guided walk-through, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 | Address | What it shows |
 | --- | --- |
-| `/` | Home. The intro animation plays once per browser session, and never when the system asks for reduced motion |
+| `/` | Home. The intro animation plays when a visit opens on the home page and whenever the PMOSathi logo is clicked (Skip or Escape ends it), never when the system asks for reduced motion |
 | `/lifestyle` | The lifestyle guide, with sections such as `/lifestyle#plate` |
-| `/bloom-circle` | Bloom Circle. Anyone can read; posting needs an account |
-| `/bloom-circle/<id>` | One post with its replies |
 | `/dashboard` | My Dashboard: sign in, create an account, use the demo account or continue without an account |
 | `/dashboard/<section>` | The workspace sections below |
+| `/dashboard/bloom-circle/<id>` | One Bloom Circle post with its replies. The old `/bloom-circle` addresses redirect here |
 
 Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen.
 
 | Section | What it does |
 | --- | --- |
-| Overview (`overview`) | Today's snapshot (sleep, stress, water, steps), a 7- or 14-day trend chart, cycle day at a glance and the latest guidance |
-| Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. Never predicts a period |
-| Daily check-in (`check-in`) | Three optional steps: daily wellbeing, cycle and symptoms, movement and food. A panel for symptoms that need medical care is always available |
-| Your insights (`insights`) | Care level (emergency, same day, book a clinician visit, routine), what prompted it, cycle interval and BMI, everyday next steps and a downloadable clinician visit summary |
-| Food guide (`food`) | Indian meal ideas that follow the diet and food preferences in the check-in |
+| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); a 7-day chart of sleep, water, stress or movement; a cycle snapshot (cycle day, last recorded period, last cycle length and the range of logged cycles, no prediction); and a note for the day |
+| Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Never predicts a period |
+| Daily check-in (`check-in`) | Three optional steps with a progress bar: daily wellbeing, cycle and symptoms, movement and food. Age, height, weight and food preferences carry over from the last check-in, and it can be saved from any step. A panel for symptoms that need medical care is always available |
+| Your insights (`insights`) | One main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary |
+| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection on the logged food preference (vegetarian when none is logged). **Vegetarian**, **Vegan**, **With eggs** and **Meat or fish** switch it like that preference: With eggs adds the egg dishes and Meat or fish shows all 17. Egg dishes are marked "Contains egg" and meat and fish "Non-vegetarian" |
 | Trends (`trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
-| Ask Sakhi (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
-| Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed |
-| Data & privacy (`privacy`) | Sign in or out, download and import logs as JSON, switch to the sample dashboard, delete personal logs, delete the account (password required) |
+| Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
+| Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
+| Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed. Source numbers on Your insights open the matching source here |
+| Data & privacy (`privacy`) | Download and import logs as JSON, delete personal logs, delete the account (password required) |
 
-**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. **Sign out** (sidebar) or **Use this browser only** (Data & privacy) signs out. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 
-**Ask Sakhi** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
+**Ask Petal** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
 
-**Bloom Circle** shows only a random nickname (for example "Calm Lotus 27"), never a name or email. Posts and replies are checked before they are saved:
+**Bloom Circle** needs a signed-in account to read or post, and shows only a random nickname (for example "Calm Lotus 27"), never a name or email. Posts and replies are checked before they are saved:
 
 - Words suggesting someone is in danger (self-harm, fainting or chest pain, starving) are **held, not published**, and the author sees the helplines.
 - Unkind words are refused with a request to reword.
@@ -112,7 +112,7 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
 | `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
-| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import and helpers (Vitest) |
+| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
 
 ## Project structure
@@ -133,9 +133,9 @@ frontend/
   src/site/          landing page, lifestyle guide, My Dashboard sign-in, header and footer
   src/community/     Bloom Circle
   src/workspace/     the dashboard sections, one component per section, and their stylesheets
-  src/lib/           API client, guidance rules, log import, dates, session
+  src/lib/           API client, guidance rules, Overview helpers, recipes, photo credits, log import, dates, session
   src/components/    logo, icons, intro animation, scroll reveal
-  public/assets/     fonts, favicon and the hero image
+  public/assets/     fonts, favicon, illustrations (art/) and photos (photos/)
   dist/              the build (not committed)
 knowledge_base/      draft notes the chat answers from
 scripts/             seed, demo check, chat scorer
@@ -144,6 +144,8 @@ docs/                rules, ER diagram, demo script
 ```
 
 Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in the insights API). npm packages: React, React DOM and React Router, with Vite, TypeScript, Tailwind CSS and Vitest for building and testing. The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/public/assets/fonts/`.
+
+**Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts`. Each recipe window names its photo's author and licence, and a line under the home page's topic photos names theirs. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups.
 
 ## Settings and security
 
@@ -161,6 +163,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 - Food values are **project demo estimates per 100 g**, not IFCT or INDB data. The app's pages do not say so.
 - Only six allergens are checked: peanut, milk, wheat, soy, egg and fish. The app's pages do not say this either.
 - The PCOS/PMOS food tags are a simple rule of this project, not a clinical classification.
+- The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian and carry no nutrition values.
 - The helpline numbers in the chat, Bloom Circle and footer (112 and Tele-MANAS 14416) **have not been verified**.
 - The notes in `knowledge_base/` and the Lifestyle guide have not been medically reviewed.
 - The chat and Bloom Circle checks match keywords. They can miss urgent messages that are worded unexpectedly, misspelt or in Hindi or Hinglish.

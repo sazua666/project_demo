@@ -11,8 +11,8 @@ SOURCE = FRONTEND / "src"
 DIST = FRONTEND / "dist"
 BUILT = (DIST / "index.html").is_file()
 NOT_BUILT = "The frontend is not built. Run npm install and npm run build in frontend/."
-APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/bloom-circle", "/bloom-circle/12", "/dashboard",
-                 "/dashboard/overview", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
+APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/dashboard/bloom-circle", "/dashboard/bloom-circle/12", "/dashboard",
+                 "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
 
 
 class SourceFilesTest(unittest.TestCase):
@@ -29,14 +29,25 @@ class SourceFilesTest(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             with self.subTest(path.name):
                 self.assertNotRegex(text, r"\bstyle=\{")
-                self.assertNotRegex(text, r"https?://(?!www\.w3\.org)[^\s'\"`]*\.(js|css|woff2?|png|jpe?g|webp|svg)\b")
+                # Photo credits link to Wikimedia Commons file pages, which are web pages, not loaded assets.
+                self.assertNotRegex(text, r"https?://(?!www\.w3\.org|commons\.wikimedia\.org/wiki/File:)[^\s'\"`]*\.(js|css|woff2?|png|jpe?g|webp|svg)\b")
                 self.assertNotRegex(text, r"@import\s+url\(\s*['\"]?https?:")
+
+    def test_every_local_image_the_code_names_exists(self):
+        public = FRONTEND / "public"
+        names = set()
+        for path in [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), *SOURCE.rglob("*.css")]:
+            names.update(re.findall(r"/assets/[\w/.-]+\.(?:webp|png|jpe?g|svg|woff2)", path.read_text(encoding="utf-8")))
+        self.assertGreater(len(names), 20)
+        for name in sorted(names):
+            with self.subTest(name):
+                self.assertTrue((public / name.lstrip("/")).is_file(), name)
 
     def test_the_old_names_are_not_shown(self):
         for path in [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), FRONTEND / "index.html"]:
             text = re.sub(r"aara-(ins|reference|insights|dialog)[\w-]*|pmos-sakhi-wellness-v1", "", path.read_text(encoding="utf-8"))
             with self.subTest(path.name):
-                self.assertNotRegex(text, r"(?i)\baara\b|PMOS-SAKHI")
+                self.assertNotRegex(text, r"(?i)\baara\b|PMOS-SAKHI|\bSakhi\b")
 
 
 @unittest.skipUnless(BUILT, NOT_BUILT)
@@ -76,7 +87,7 @@ class PageRoutesTest(ServerTestCase):
 
     def test_unknown_addresses_are_not_found(self):
         client, _ = self.client()
-        for path in ("/dashboard/settings", "/bloom-circle/abc", "/nothing.html", "/api/nothing"):
+        for path in ("/dashboard/settings", "/bloom-circle/abc", "/dashboard/bloom-circle/abc", "/nothing.html", "/api/nothing", "/credits"):
             with self.subTest(path):
                 self.assertEqual(self.request(client, path)[0], 404)
 
@@ -89,6 +100,9 @@ class PageRoutesTest(ServerTestCase):
                 self.assertTrue(url.endswith(target), url)
                 if BUILT:
                     self.assertEqual(status, 200)
+        for old in ("/bloom-circle", "/bloom-circle/12"):
+            with self.subTest(old):
+                self.assertTrue(self.request(client, old)[3].endswith(f"/dashboard{old}"))
 
     def test_the_cdn_backed_api_reference_pages_are_off(self):
         client, _ = self.client()

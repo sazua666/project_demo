@@ -1,7 +1,7 @@
 """Bloom Circle: an anonymous, moderated community.
 
-Reading is open to everyone and shows nicknames only. Posting, replying, hearts and reports need a
-signed-in account and a same-origin JSON request.
+Everything needs a signed-in account, and other members only ever see nicknames. Posting, replying,
+hearts and reports also need a same-origin JSON request.
 """
 
 import random
@@ -11,13 +11,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
 from ..database import connection
-from ..deps import current_user, limit_auth, require_user, same_origin_json
+from ..deps import limit_auth, require_user, same_origin_json
 from ..models import CommunityTopic, NewPost, NewReply, Report
 from ..repos import community
 from ..services.community import PAGE_SIZE, TOPICS, check_message, nickname, should_hide
 
 router = APIRouter(prefix="/api/community")
-Viewer = Annotated[sqlite3.Row | None, Depends(current_user)]
 User = Annotated[sqlite3.Row, Depends(require_user)]
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
@@ -58,10 +57,9 @@ def moderate(text: str, response: Response) -> dict | None:
 
 
 @router.get("/posts")
-def list_posts(viewer: Viewer, topic: CommunityTopic | None = None, before: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None):
-    viewer_id = viewer["id"] if viewer else 0
+def list_posts(user: User, topic: CommunityTopic | None = None, before: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None):
     with connection() as db:
-        rows = community.list_posts(db, viewer_id, topic, before, PAGE_SIZE + 1)
+        rows = community.list_posts(db, user["id"], topic, before, PAGE_SIZE + 1)
     posts = [post_out(row) for row in rows[:PAGE_SIZE]]
     return {
         "posts": posts,
@@ -71,13 +69,12 @@ def list_posts(viewer: Viewer, topic: CommunityTopic | None = None, before: Anno
 
 
 @router.get("/posts/{post_id}")
-def get_post(post_id: Id, viewer: Viewer):
-    viewer_id = viewer["id"] if viewer else 0
+def get_post(post_id: Id, user: User):
     with connection() as db:
-        row = community.get_post(db, viewer_id, post_id)
+        row = community.get_post(db, user["id"], post_id)
         if row is None:
             raise HTTPException(404, "This post is not available.")
-        return {"post": post_out(row), "replies": [reply_out(reply) for reply in community.replies(db, viewer_id, post_id)]}
+        return {"post": post_out(row), "replies": [reply_out(reply) for reply in community.replies(db, user["id"], post_id)]}
 
 
 @router.get("/me")

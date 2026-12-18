@@ -15,7 +15,8 @@ type LocalState = { entries: Entry[]; sample: boolean };
 export type DialogState =
   | null
   | { kind: 'confirm'; title: string; body: string; label: string; danger?: boolean; onConfirm: () => void | Promise<void> }
-  | { kind: 'delete-account' };
+  | { kind: 'delete-account' }
+  | { kind: 'edit-profile' };
 
 function load(): LocalState {
   for (const key of [STORAGE_KEY, OLD_STORAGE_KEY]) {
@@ -41,12 +42,14 @@ function sampleEntries(): Entry[] {
   const sleep = [7 + 20 / 60, 7.7, 7.15, 6.65, 7.95, 7.65, 6.4, 7.2, 7.45, 6.9, 7.8, 7.35, 6.75, 7.15];
   const stress = [2, 2, 3, 3, 2, 3, 4, 3, 2, 3, 4, 2, 3, 4];
   const water = [1.5, 1.75, 1.5, 1.25, 1.75, 1.5, 1.25, 1.5, 1.5, 1.75, 1.25, 1.5, 1.75, 1.5];
+  const minutes = [32, 20, 25, 18, 40, 15, 30, 22, 35, 12, 28, 18, 30, 25];
   return sleep.map((hours, index) => ({
     ...base,
     date: today(-index),
     sleep: hours,
     stress: stress[index],
     water: water[index],
+    exerciseMinutes: minutes[index],
     steps: index === 0 ? base.steps : 4310 + index * 129,
     symptoms: index === 0 ? base.symptoms : index % 3 === 0 ? ['cramps'] : [],
   }));
@@ -67,7 +70,7 @@ type Workspace = {
   setDialog: (dialog: DialogState) => void;
   go: (section: string, state?: Record<string, unknown>) => void;
   openCheckin: (section?: string, date?: string) => void;
-  saveCheckin: (entry: Entry) => Promise<void>;
+  saveCheckin: (entry: Entry, notice?: string) => Promise<void>;
   importRecords: (records: Entry[]) => Promise<void>;
   toggleSample: () => void;
   deleteLogs: () => Promise<void>;
@@ -76,8 +79,6 @@ type Workspace = {
   signedOut: () => void;
   announceSync: () => void;
   deleteAccount: (password: string) => Promise<void>;
-  copyBrowserLogs: () => Promise<void>;
-  browserEntryCount: number;
 };
 
 const WorkspaceContext = createContext<Workspace | null>(null);
@@ -175,7 +176,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [showToast]);
 
-  const saveCheckin = useCallback(async (entry: Entry) => {
+  // With a notice the page stays put and shows it; otherwise the check-in's guidance opens.
+  const saveCheckin = useCallback(async (entry: Entry, notice?: string) => {
     const validDate = typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : today();
     const nextEntry = { ...entry, date: validDate };
     if (restoring || writing.current) return;
@@ -185,7 +187,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         await api.putEntry(nextEntry);
         setSyncEntries(current => [...(current ?? []).filter(record => record.date !== validDate), nextEntry]);
         setSyncSample(false);
-        go('insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
+        if (notice) showToast(notice);
+        else go('insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
       } catch (error) {
         if ((error as api.ApiError).status === 401) signedOut();
         showToast((error as Error).message);
@@ -195,10 +198,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return;
     }
     const persisted = save({ sample: false, entries: [...local.entries.filter(record => record.date !== validDate), nextEntry] });
-    go('insights', {
-      entryDate: validDate,
-      notice: persisted ? 'Check-in saved on this device.' : 'Browser storage is unavailable. This check-in will last for this visit only.',
-    });
+    const message = persisted ? notice ?? 'Check-in saved on this device.' : 'Browser storage is unavailable. This check-in will last for this visit only.';
+    if (notice) showToast(message);
+    else go('insights', { entryDate: validDate, notice: message });
   }, [restoring, syncActive, go, signedOut, showToast, save, local.entries]);
 
   const importRecords = useCallback(async (incoming: Entry[]) => perform(async () => {
@@ -284,8 +286,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     signedOut,
     announceSync: () => { announce.current = true; },
     deleteAccount,
-    copyBrowserLogs: () => importRecords(local.entries),
-    browserEntryCount: local.entries.length,
   };
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

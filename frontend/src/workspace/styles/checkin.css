@@ -58,6 +58,7 @@
 
 .ci-back-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   background: transparent;
@@ -156,9 +157,9 @@
 .ci-heading h1:focus { outline: none; }
 
 .ci-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
-  letter-spacing: .12em;
+  letter-spacing: .02em;
   color: #7a5473;
 }
 
@@ -283,11 +284,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  min-height: 38px;
+  padding: 10px 14px;
+  min-height: 44px;
   border: 1px solid #e7dce1;
   border-radius: 11px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ci-ink);
   background: #fcf9f8;
   user-select: none;
@@ -309,6 +310,8 @@
 
 .ci-clear-choice {
   flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
   align-self: center;
   padding: 4px 6px;
   border: 0;
@@ -433,7 +436,7 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 14px;
   font-weight: 750 !important;
   font-size: 13px !important;
@@ -481,3 +484,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Progress through the three steps. */
+.ci-progress { display: flex; gap: 6px; max-width: 320px; margin: 8px 0 2px; }
+.ci-progress span { flex: 1; height: 6px; border-radius: 6px; background: #eadfe7; }
+.ci-progress span.is-done { background: #7a5473; }

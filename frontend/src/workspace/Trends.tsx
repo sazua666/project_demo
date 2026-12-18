@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import * as api from '../lib/api';
 import { readable, today } from '../lib/dates';
+import { sleepLabel } from '../lib/overview';
 import { useWorkspace } from './WorkspaceContext';
 
 const RANGES = [14, 28, 90];
@@ -34,11 +35,6 @@ type Point = { key: string; title: string; value: number | null; short?: string 
 type Select = (chart: string, key: string) => void;
 
 const shortDay = (day: string) => readable(day);
-
-function sleepLabel(value: number): string {
-  const minutes = Math.round(value * 60);
-  return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes / 60}h`;
-}
 
 function ticks(low: number, high: number): number[] {
   const rough = (high - low) / 4 || 1;
@@ -201,7 +197,7 @@ function Donut({ label, slices, centre }: { label: string; slices: Slice[]; cent
         <svg viewBox="0 0 120 120" role="img" aria-label={label}><g transform="rotate(-90 60 60)"><circle className="tr-donut-track" cx="60" cy="60" r="48" />{arcs}</g></svg>
         <div className="tr-donut-centre" aria-hidden="true"><strong>{centre[0]}</strong><span>{centre[1]}</span></div>
       </div>
-      <ul className="tr-legend">{slices.map(slice => (
+      <ul className="tr-legend">{shown.map(slice => (
         <li key={slice.label}>
           <span className="tr-swatch" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><rect width="10" height="10" rx="3" fill={slice.color} /></svg></span>
           <span>{slice.label}{slice.note && <small>{slice.note}</small>}</span><strong>{total ? Math.round(slice.value / total * 100) : 0}%</strong>

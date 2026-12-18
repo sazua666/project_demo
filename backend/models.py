@@ -61,17 +61,11 @@ class Login(Credentials):
     remember: bool = False
 
 
-class Registration(Credentials):
+class AccountDetails(Credentials):
+    """Name, phone and email. To change them, password is the account's current password."""
+
     full_name: str = Field(max_length=100)
     phone: str = Field(max_length=25)
-    consent: Literal[True]
-
-    @field_validator("consent", mode="before")
-    @classmethod
-    def require_consent(cls, value):
-        if value is not True:
-            raise ValueError("Consent is required to create an account.")
-        return value
 
     @field_validator("full_name")
     @classmethod
@@ -88,6 +82,17 @@ class Registration(Credentials):
         if not PHONE_PATTERN.fullmatch(number):
             raise ValueError("Enter a phone number with 10 to 15 digits.")
         return number
+
+
+class Registration(AccountDetails):
+    consent: Literal[True]
+
+    @field_validator("consent", mode="before")
+    @classmethod
+    def require_consent(cls, value):
+        if value is not True:
+            raise ValueError("Consent is required to create an account.")
+        return value
 
     @field_validator("password")
     @classmethod
