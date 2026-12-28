@@ -1,13 +1,13 @@
 # PMOSathi
 
-A companion app for PMOS (polyendocrine metabolic ovarian syndrome, formerly PCOS), usable by anyone for everyday wellness. *Sathi* means companion. It is a BCA final-year prototype, not a medical product: it does not diagnose, name medicines or predict periods.
+A companion app for PMOS (polyendocrine metabolic ovarian syndrome, formerly PCOS), usable by anyone for everyday wellness. *Sathi* means companion. It is a BCA final-year prototype, not a medical product: it does not diagnose or name medicines. Its estimate of the next period is not medical advice or contraception.
 
 The site has four parts, in the top navigation:
 
 - **Home**: a landing page about the PMOS rename, with an intro animation, a feature strip, topic cards with photos, Bloom Circle and the daily check-in.
 - **Lifestyle**: a plain-language, guideline-informed guide (diagnosis, cycles, skin and hair, the Indian plate, movement, sleep and mood, weight without stigma, long-term health).
 - **Bloom Circle**: an anonymous, moderated community for questions, small wins and support. It lives inside the dashboard and needs an account.
-- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights, Food guide, Trends, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
+- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights** (with **Trends** inside), **Food guide, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
 
 The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**. The app runs offline and loads nothing from other hosts.
 
@@ -41,15 +41,18 @@ Open <http://127.0.0.1:8000>. The database `data/pmos.sqlite3` is created on fir
 
 ## Seeded accounts
 
-`scripts/seed_demo.py` creates 32 accounts with 30 days of made-up data ending today, plus 10 Bloom Circle posts with replies and hearts. All accounts use the password `Demo-pass-123!`.
+`scripts/seed_demo.py` creates 32 accounts with made-up data ending today (105 days for the demo account, 30 days for the others), plus 10 Bloom Circle posts with replies and hearts. All accounts use the password `Demo-pass-123!`.
 
 | Email | Profile |
 | --- | --- |
-| `demo.pmos@example.test` | Aanya Sharma, the demo account. PMOS track, vegetarian, peanut allergy, six irregular periods, one Bloom Circle post |
+| `demo.pmos@example.test` | Aanya Sharma, the demo account. PMOS track, vegetarian, peanut allergy, 105 days of logs, four periods 29, 31 and 29 days apart, one Bloom Circle post |
 | `demo.general@example.test` | Riya Mehta. General wellness, fat loss, non-vegetarian |
 | The 30 emails in `database/pmos_users_synthetic.csv` | PMOS track, one per row, e.g. `diya.nair@example.test` |
 
 **My Dashboard** has a **Use demo account** button that fills in `demo.pmos@example.test` and its password.
+
+- **Its data never goes stale.** `backend/services/demo_data.py` builds it from a fixed seed with dates relative to today. When the dashboard opens and that data does not end today, it asks the server to rebuild it (`POST /api/demo/reset`, which refuses every other account). Changes made during a demo last until the next day.
+- **Reset demo**, in the profile menu and on Data & privacy, rebuilds it at any time. It keeps the account and its Bloom Circle posts.
 
 - Each account gets app check-ins, daily metrics, meals chosen from `database/foods_demo.csv` (respecting diet and listed allergies), exercise and, on the PMOS track, periods and daily symptom scores.
 - The dataset accounts take their profile, last period, usual cycle length, symptoms, sleep and fatigue from their CSV row. The CSV is a snapshot taken on 2026-12-10: its dates move forward by the days since then, so the data always ends on the day you seed.
@@ -74,18 +77,19 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 | Section | What it does |
 | --- | --- |
-| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); a 7-day chart of sleep, water, stress or movement; a cycle snapshot (cycle day, last recorded period, last cycle length and the range of logged cycles, no prediction); and a note for the day |
-| Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Never predicts a period |
+| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); a chart of sleep, water, stress or movement over 7 days, 4 weeks or 3 months; a cycle snapshot (cycle day, last recorded period, last cycle length, the range of logged cycles and an estimate of the next period); and a note for the day |
+| Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Small drops show the logged flow, and dashed days show when the next period may start |
 | Daily check-in (`check-in`) | Three optional steps with a progress bar: daily wellbeing, cycle and symptoms, movement and food. Age, height, weight and food preferences carry over from the last check-in, and it can be saved from any step. A panel for symptoms that need medical care is always available |
-| Your insights (`insights`) | One main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary |
+| Your insights (`insights`) | Opens with two cards, **Insights** and **Trends**. **Insights** (`?view=insights`): one main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary. **Trends** (`?view=trends`; the old `/dashboard/trends` address goes there): 14, 28 or 90 days of sleep, water, stress, weekly exercise and weight lines, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
 | Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection on the logged food preference (vegetarian when none is logged). **Vegetarian**, **Vegan**, **With eggs** and **Meat or fish** switch it like that preference: With eggs adds the egg dishes and Meat or fish shows all 17. Egg dishes are marked "Contains egg" and meat and fish "Non-vegetarian" |
-| Trends (`trends`) | 14, 28 or 90 days of sleep and weight lines, daily water and weekly exercise bars, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
 | Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
 | Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed. Source numbers on Your insights open the matching source here |
 | Data & privacy (`privacy`) | Download and import logs as JSON, delete personal logs, delete the account (password required) |
 
-**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and a sample dashboard is shown until the first one is saved. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+
+**Next-period estimate** (`frontend/src/lib/prediction.ts`): the last start plus the average of the last three cycle lengths, shown as a window from the shortest to the longest of them. It needs two complete cycles, and it is hidden while a possible pregnancy or an urgent symptom is logged. It is labelled an estimate and says nothing about ovulation or fertility.
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 
@@ -112,7 +116,7 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
 | `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
-| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
+| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, charts, the period estimate, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
 
 ## Project structure
@@ -124,7 +128,7 @@ backend/
   models.py          request validation
   database.py        schema and connections
   routers/           API routes for each feature (community.py: Bloom Circle)
-  services/          rules and calculations (plans, insights, cycle, chat, trends, entries, community)
+  services/          rules and calculations (plans, insights, cycle, chat, trends, entries, community, demo data)
   repos/             SQL, one module per feature
 database/            demo food data, synthetic users and the PCOS patient datasets (CSV), the food loader
 frontend/
@@ -132,8 +136,8 @@ frontend/
   src/main.tsx       entry point; App.tsx holds the routes
   src/site/          landing page, lifestyle guide, My Dashboard sign-in, header and footer
   src/community/     Bloom Circle
-  src/workspace/     the dashboard sections, one component per section, and their stylesheets
-  src/lib/           API client, guidance rules, Overview helpers, recipes, photo credits, log import, dates, session
+  src/workspace/     the dashboard sections, one component per section, shared parts (ui/) and stylesheets (styles/theme.css holds the design tokens)
+  src/lib/           API client, guidance rules, Overview helpers, chart geometry, period estimate, recipes, photo credits, log import, dates, session
   src/components/    logo, icons, intro animation, scroll reveal
   public/assets/     fonts, favicon, illustrations (art/) and photos (photos/)
   dist/              the build (not committed)
@@ -163,6 +167,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 - Food values are **project demo estimates per 100 g**, not IFCT or INDB data. The app's pages do not say so.
 - Only six allergens are checked: peanut, milk, wheat, soy, egg and fish. The app's pages do not say this either.
 - The PCOS/PMOS food tags are a simple rule of this project, not a clinical classification.
+- The next-period estimate is simple arithmetic on past cycles. PCOS/PMOS cycles can be irregular, so it can be wrong by weeks.
 - The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian and carry no nutrition values.
 - The helpline numbers in the chat, Bloom Circle and footer (112 and Tele-MANAS 14416) **have not been verified**.
 - The notes in `knowledge_base/` and the Lifestyle guide have not been medically reviewed.

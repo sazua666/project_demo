@@ -1,6 +1,6 @@
 # Cycle insight rules (for review)
 
-The code is in `backend/services/cycle.py`. The app records periods and describes them. It does not predict the next period, estimate ovulation or fertility, or diagnose anything.
+The code is in `backend/services/cycle.py`. The app records periods and describes them. This code does not predict the next period. The dashboard shows a labelled estimate worked out in `frontend/src/lib/prediction.ts` (last start plus the average of the last three cycles, from two complete cycles). Nothing estimates ovulation or fertility, or diagnoses anything.
 
 ## What counts as a cycle
 

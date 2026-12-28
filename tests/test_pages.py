@@ -43,6 +43,21 @@ class SourceFilesTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue((public / name.lstrip("/")).is_file(), name)
 
+    def test_dashboard_styles_stay_off_the_public_pages(self):
+        styles = SOURCE / "workspace" / "styles"
+        css = re.sub(r"/\*.*?\*/", "", "".join(path.read_text(encoding="utf-8") for path in styles.glob("*.css")), flags=re.DOTALL)
+        # Every rule names a dashboard class, never a bare element. The one exception, "*", turns off motion everywhere.
+        for selectors in re.findall(r"(?:^|[{}])\s*([^{}@;]+)\{", css):
+            for selector in re.split(r",(?![^(]*\))", selectors):
+                if not re.fullmatch(r"\s*(from|to|[\d.]+%)\s*", selector):
+                    with self.subTest(selector.strip()):
+                        self.assertRegex(selector, r"\.[a-z]|^\s*\*")
+        ours = set(re.findall(r"\.([a-z][\w-]+)", css)) - {"sr-only", "field"}
+        for path in [*(SOURCE / "site").rglob("*.tsx"), *(SOURCE / "components").rglob("*.tsx")]:
+            used = {name for names in re.findall(r'className="([^"]+)"', path.read_text(encoding="utf-8")) for name in names.split()}
+            with self.subTest(path.name):
+                self.assertEqual(used & ours, set())
+
     def test_the_old_names_are_not_shown(self):
         for path in [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), FRONTEND / "index.html"]:
             text = re.sub(r"aara-(ins|reference|insights|dialog)[\w-]*|pmos-sakhi-wellness-v1", "", path.read_text(encoding="utf-8"))
