@@ -49,10 +49,6 @@
 .ws-details dd { margin: 0; font-weight: 600; }
 .ws-menu-item { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 44px; padding: .5rem .7rem; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font-weight: 600; text-align: left; }
 .ws-menu-item:hover { background: var(--tint); }
-.ws-switch { flex: none; width: 2.7rem; height: 1.55rem; margin-left: auto; padding: 3px; border-radius: 999px; background: var(--muted); }
-.ws-switch::before { content: ""; display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: #fff; transition: transform .2s ease; }
-[aria-checked="true"] > .ws-switch { background: var(--primary); box-shadow: var(--primary-shadow); }
-[aria-checked="true"] > .ws-switch::before { transform: translateX(1.15rem); }
 
 /* Top bar and page. On wide screens the bar's controls float beside the page heading. */
 .shell { position: relative; display: flex; flex-direction: column; min-height: 100vh; margin-left: var(--sidebar-width); }
@@ -61,6 +57,16 @@
 .topbar-actions { display: flex; align-items: center; gap: .8rem; width: fit-content; margin-left: auto; pointer-events: auto; }
 .top-date { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-right: .2rem; padding: 0 1.1rem; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); font-weight: 550; white-space: nowrap; }
 .ws-bell-wrap, .top-profile { position: relative; }
+/* The theme switch: the filled circle sits behind the sun or the moon. The button is taller than the pill, for easier tapping. */
+.ws-theme { display: grid; flex: none; place-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; }
+.ws-theme-pill { position: relative; display: grid; flex: none; grid-template-columns: 28px 28px; place-items: center; width: 64px; height: 36px; padding: 3px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); color: var(--muted); }
+.ws-theme:hover .ws-theme-pill { background: var(--soft-hover); }
+.ws-theme-pill::before { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); box-shadow: var(--primary-shadow); transition: transform .25s ease; }
+.ws-theme-pill svg { position: relative; }
+[aria-checked="false"] > .ws-theme-pill svg:first-child, [aria-checked="true"] > .ws-theme-pill svg:last-child { color: #fff; }
+[aria-checked="true"] > .ws-theme-pill::before { transform: translateX(28px); }
+.ws-theme-row { display: none; }
+.ws-theme-row .ws-theme-pill { margin-left: auto; }
 .ws-bell-dot { position: absolute; top: 9px; right: 10px; width: 10px; height: 10px; border: 2px solid var(--edge); border-radius: 50%; background: var(--accent); }
 .top-avatar { display: block; padding: 0; border: 0; border-radius: 50%; background: none; }
 .main-content { flex: 1; width: 100%; max-width: 104rem; margin-inline: auto; padding: 1.7rem var(--gutter) 2.2rem; }
@@ -111,6 +117,8 @@
   .mobile-brand { display: flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--heading); }
   .mobile-brand .brand-word { font-size: 1.9rem; }
   .topbar-actions { gap: .5rem; }
+  .ws-theme { display: none; }
+  .ws-theme-row { display: flex; }
   .top-avatar .ws-avatar { width: 44px; height: 44px; }
   .main-content { padding-top: 1.2rem; }
 }

@@ -152,6 +152,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
               </button>
             )}
             <span className="top-date"><Icon name="calendar-plain" size={18} /> <time dateTime={today()}>{readable(today(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</time></span>
+            <ThemeSwitch />
             <Reminders />
             <TopProfile name={name} onSignOut={signOut} />
           </div>
@@ -200,18 +201,21 @@ function Avatar({ name }: { name: string }) {
   return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
 }
 
-// Dark mode on or off. Until it is used, the dashboard follows the system's setting.
-function ThemeSwitch() {
+// Light or dark: a small pill with a sun and a moon. It sits in the top bar, or in the account menu on phones,
+// where the bar has no room. Until it is used, the dashboard follows the system's setting.
+function ThemeSwitch({ inMenu }: { inMenu?: boolean }) {
   const dark = useTheme() === 'dark';
   return (
-    <button type="button" role="switch" aria-checked={dark} className="ws-menu-item" onClick={() => setTheme(dark ? 'light' : 'dark')}>
-      <Icon name="moon" size={17} /> Dark mode <span className="ws-switch" aria-hidden="true" />
+    <button type="button" role="switch" aria-checked={dark} aria-label="Dark mode" title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={inMenu ? 'ws-menu-item ws-theme-row' : 'ws-theme'} onClick={() => setTheme(dark ? 'light' : 'dark')}>
+      {inMenu && <><Icon name="moon" size={17} /> Dark mode</>}
+      <span className="ws-theme-pill" aria-hidden="true"><Icon name="sun" size={16} /><Icon name="moon" size={16} /></span>
     </button>
   );
 }
 
 // The account menu, opened from the foot of the sidebar or the avatar at the top right: the profile details,
-// Edit profile, dark mode, Data & privacy, and log in or out.
+// Edit profile, dark mode (on phones), Data & privacy, and log in or out.
 function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof usePopover>; id: string; up?: boolean; onSignOut: () => void }) {
   const { setDialog, askResetDemo } = useWorkspace();
   const session = useSession();
@@ -229,7 +233,7 @@ function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof useP
         <dl className="ws-details"><div><dt>Not signed in</dt><dd>Logs stay in this browser.</dd></div></dl>
       )}
       {user && <button type="button" className="ws-menu-item" onClick={() => { close(); setDialog({ kind: 'edit-profile' }); }}><Icon name="edit" size={17} /> Edit profile</button>}
-      <ThemeSwitch />
+      <ThemeSwitch inMenu />
       <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
       {session.info?.demo && <button type="button" className="ws-menu-item" onClick={() => { close(); askResetDemo(); }}><Icon name="cycle" size={17} /> Reset demo</button>}
       {user

@@ -20,7 +20,7 @@
 .panel { display: grid; align-content: start; gap: 1rem; padding: 1.6rem; }
 
 /* Headings */
-.page-heading { min-height: 3.6rem; margin-bottom: 1.6rem; padding-right: 26rem; scroll-margin-top: 1rem; }
+.page-heading { min-height: 3.6rem; margin-bottom: 1.6rem; padding-right: 31rem; scroll-margin-top: 1rem; }
 .page-heading h1 { font: 400 clamp(2.4rem, 3.4vw, 3.6rem)/1.05 var(--serif); letter-spacing: -.012em; }
 .page-heading h1:focus { outline: none; }
 .page-heading > p { max-width: 46rem; margin-top: .45rem; color: var(--muted); font-size: 1.14rem; line-height: 1.5; }
@@ -177,7 +177,7 @@
 .page-footnote svg { flex: none; margin-top: .15rem; }
 
 @media (max-width: 1150px) {
-  .page-heading { padding-right: 19.5rem; }
+  .page-heading { padding-right: 25rem; }
 }
 @media (max-width: 760px) {
   /* One line of chips that scrolls on its own. */

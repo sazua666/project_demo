@@ -52,7 +52,7 @@ Open <http://127.0.0.1:8000>. The database `data/pmos.sqlite3` is created on fir
 **My Dashboard** has a **Use demo account** button that fills in `demo.pmos@example.test` and its password.
 
 - **Its data never goes stale.** `backend/services/demo_data.py` builds it from a fixed seed with dates relative to today. When the dashboard opens, the server rebuilds it if it was written on another day (`POST /api/demo/reset`, which refuses every other account). Changes made during a demo last until the next day.
-- **Dark mode** is a switch in the profile menu (the avatar at the top right, or your name in the sidebar). It covers every dashboard section; the home page, Lifestyle guide and sign-in page stay light. Until you use the switch, the dashboard follows your system's setting. The choice is kept in this browser.
+- **Dark mode** is the sun and moon switch in the top bar. On phones it is in the profile menu instead. It covers every dashboard section; the home page, Lifestyle guide and sign-in page stay light. Until you use the switch, the dashboard follows your system's setting. The choice is kept in this browser.
 - **Reset demo**, in the profile menu and on Data & privacy, rebuilds it at any time. It keeps the account and its Bloom Circle posts.
 
 - Each account gets app check-ins, daily metrics, meals chosen from `database/foods_demo.csv` (respecting diet and listed allergies), exercise and, on the PMOS track, periods and daily symptom scores.
