@@ -37,7 +37,7 @@ These are aims. The page says when a plan misses them.
 ## Meals
 
 - Breakfast; lunch and dinner each of one grain, one protein and one vegetable; one snack. Eight items a day.
-- Foods outside the diet, or containing a listed allergen, are removed first and never come back. Only peanut, milk, wheat, soy, egg and fish can be recognised.
+- Foods outside the diet, or containing a listed allergen, are removed first and never come back. Only peanut, milk, wheat, soy, egg, fish and coconut can be recognised, and no food in the demo list is marked with coconut. The app asks everyone who listed an allergy to check the ingredients too.
 - For each day the engine builds 150 random menus, using a random generator seeded from the week, variant and profile.
 - Each menu starts at one serving per item. One portion at a time is moved by 0.25 (limits 0.75 to 1.5) while that brings the day closer to the target.
 - The best menu is chosen by: within 10% of target, then the fibre (PMOS) or protein (General) shortfall in 5 g steps, then the fewest foods already used that week.

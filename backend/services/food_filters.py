@@ -16,6 +16,7 @@ ALLERGEN_WORDS = {
     "soy": ("soy", "soya"),
     "egg": ("egg",),
     "fish": ("fish",),
+    "coconut": ("coconut",),  # two recipes use it; no food in the demo list is marked with it
 }
 
 

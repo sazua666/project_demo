@@ -23,6 +23,7 @@ from .models import (
 from .repos import accounts, checkins
 from .routers import chat, community, cycle, demo, entries, exercise, foods, insights, meals, plans, research, trends
 from .services.demo_data import EMAIL as DEMO_EMAIL
+from .services.food_filters import listed_allergens
 
 FRONTEND = ROOT / "frontend"
 # The React app, built with `npm run build` in frontend/.
@@ -188,9 +189,11 @@ def logout(request: Request, response: Response):
 
 @app.get("/api/me")
 def me(user: Annotated[sqlite3.Row, Depends(require_user)]):
+    profile = json.loads(user["answers"]) if user["answers"] is not None else None
     return {
-        "full_name": user["full_name"], "email": user["email"], "track": user["track"],
-        "profile": json.loads(user["answers"]) if user["answers"] is not None else None,
+        "full_name": user["full_name"], "email": user["email"], "track": user["track"], "profile": profile,
+        # The allergens recognised in the free-text answer, so recipes and foods are left out by the same rule.
+        "allergens": sorted(listed_allergens(profile["allergies"])) if profile else [],
     }
 
 

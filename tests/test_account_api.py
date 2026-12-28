@@ -80,8 +80,10 @@ class ProfileEditTests(ServerTestCase):
         other, _ = self.register("other@example.test")
         before = self.saved(other)
         self.assertIsNone(self.saved(owner)["profile"])
+        self.assertEqual(self.saved(owner)["allergens"], [])
         self.assertEqual(self.request(owner, "/api/profile", "PUT", PMOS)[0], 200)
         self.assertEqual((self.saved(owner)["track"], self.saved(owner)["profile"]), ("pmos", PMOS))
+        self.assertEqual(self.saved(owner)["allergens"], ["peanut"])
         edited = {**PMOS, "diet": "non-veg", "food_preferences": ["meat"], "height_cm": 170, "last_period": None, "symptoms": []}
         self.assertEqual(self.request(owner, "/api/profile", "PUT", edited)[0], 200)
         self.assertEqual(self.saved(owner)["profile"], edited)
