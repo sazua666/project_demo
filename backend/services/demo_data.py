@@ -71,7 +71,7 @@ def meals(rng: random.Random, foods: dict[str, list]) -> list[tuple]:
     for meal_type, plate in PLATES.items():
         for category in plate:
             food = rng.choice(foods[category])
-            chosen.append((meal_type, food["id"], round(food["default_serving_g"] * rng.uniform(0.95, 1.25) / 5) * 5))
+            chosen.append((meal_type, food["id"], round(food["default_serving_g"] * rng.uniform(1.2, 1.6) / 5) * 5))
     return chosen
 
 
