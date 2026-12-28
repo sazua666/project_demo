@@ -1,14 +1,19 @@
-// Home-style Indian recipes, one for each meal idea the food guide can suggest (buildMeals in guidance.ts).
+// Home-style Indian recipes. Today's plan (plan.ts) and the Food guide pick from this list.
 // Everyday cooking only: no health claims, no "PCOS diet" wording.
-import type { Entry } from './types';
+// nutrition is an estimate per serving and gi is the level for the whole dish: docs/recipe_nutrition.md shows how both were worked out.
 
 export type Diet = 'vegan' | 'vegetarian' | 'eggetarian' | 'non-vegetarian';
+export type FoodType = 'Veg' | 'Egg' | 'Non-veg';
+export const MEALS = ['Breakfast', 'Lunch', 'Dinner'] as const;
 export type Recipe = {
   id: string;
   title: string;
-  meal: 'Breakfast' | 'Lunch' | 'Dinner';
+  meal: (typeof MEALS)[number];
   diet: Diet;
   image: string;
+  nutrition: { kcal: number; protein: number; carbs: number; fat: number };
+  gi: 'Low' | 'Medium' | 'High';
+  tags: string[]; // the check-in's food preferences it suits
   time: string;
   serves: string;
   ingredients: string[];
@@ -21,6 +26,7 @@ export const recipes: Recipe[] = [
   {
     id: 'poha-chana', title: 'Vegetable poha with roasted chana', meal: 'Breakfast', diet: 'vegan',
     image: '/assets/photos/food/poha.webp', time: '20 min', serves: '2',
+    nutrition: { kcal: 370, protein: 13, carbs: 68, fat: 5 }, gi: 'Medium', tags: ['quick-meals', 'budget-friendly'],
     ingredients: [
       '1½ cups thick poha', '1 small onion, chopped', '½ cup green peas', '1 small carrot, finely chopped',
       '1 tsp oil', '½ tsp mustard seeds', '8–10 curry leaves', '1 green chilli, slit (optional)', '¼ tsp turmeric',
@@ -38,6 +44,7 @@ export const recipes: Recipe[] = [
   {
     id: 'idli-sambar', title: 'Idli with vegetable sambar', meal: 'Breakfast', diet: 'vegan',
     image: '/assets/photos/food/idli-sambar.webp', time: '40 min, with ready batter', serves: '3',
+    nutrition: { kcal: 360, protein: 16, carbs: 67, fat: 3 }, gi: 'Medium', tags: ['south-indian', 'budget-friendly'],
     ingredients: [
       '2 cups idli batter (rice and urad dal)', '½ cup toor dal', '2 cups mixed vegetables: drumstick, pumpkin, carrot, beans',
       '1 small onion, cut in chunks', '1 tomato, chopped', '1½ tbsp sambar powder', 'Tamarind the size of a small lemon, soaked in ½ cup warm water',
@@ -56,6 +63,7 @@ export const recipes: Recipe[] = [
   {
     id: 'besan-chilla-bhurji', title: 'Besan chilla with egg bhurji', meal: 'Breakfast', diet: 'eggetarian',
     image: '/assets/photos/food/egg-bhurji.webp', time: '25 min', serves: '2',
+    nutrition: { kcal: 340, protein: 21, carbs: 27, fat: 17 }, gi: 'Low', tags: ['quick-meals', 'north-indian', 'high-protein'],
     ingredients: [
       'For the chilla: 1 cup besan, ½ tsp ajwain, ¼ tsp turmeric, salt, about ¾ cup water, oil for the pan',
       'For the bhurji: 3 eggs, beaten with a pinch of salt', '1 small onion, chopped', '1 tomato, chopped', '1 cup chopped spinach',
@@ -74,6 +82,7 @@ export const recipes: Recipe[] = [
   {
     id: 'egg-bhurji-roti', title: 'Egg bhurji with roti', meal: 'Breakfast', diet: 'eggetarian',
     image: '/assets/photos/food/egg-bhurji-roti.webp', time: '20 min', serves: '2',
+    nutrition: { kcal: 370, protein: 21, carbs: 43, fat: 13 }, gi: 'Low', tags: ['quick-meals', 'north-indian', 'high-protein'],
     ingredients: [
       '4 eggs, beaten with a pinch of salt', '1 onion, finely chopped', '1 tomato, chopped', '1 green chilli, chopped (optional)',
       '½ tsp cumin seeds', '¼ tsp turmeric', '½ tsp chilli powder', '1 tsp oil', '2 tbsp chopped coriander',
@@ -92,6 +101,7 @@ export const recipes: Recipe[] = [
   {
     id: 'moong-chilla', title: 'Moong dal chilla', meal: 'Breakfast', diet: 'vegan',
     image: '/assets/photos/food/moong-chilla.webp', time: '25 min, plus 3 hours soaking', serves: '2',
+    nutrition: { kcal: 330, protein: 24, carbs: 48, fat: 5 }, gi: 'Low', tags: ['north-indian', 'budget-friendly', 'high-protein'],
     ingredients: [
       '1 cup yellow or green moong dal, soaked for 3–4 hours', '1 inch ginger', '1 green chilli (optional)', '½ tsp cumin seeds',
       'Salt to taste', '½ cup finely chopped vegetables: onion, capsicum, grated carrot', '2 tbsp chopped coriander', '1–2 tsp oil',
@@ -109,6 +119,7 @@ export const recipes: Recipe[] = [
   {
     id: 'fish-curry-poriyal', title: 'Fish curry with beans poriyal', meal: 'Lunch', diet: 'non-vegetarian',
     image: '/assets/photos/food/fish-curry.webp', time: '40 min', serves: '3',
+    nutrition: { kcal: 450, protein: 32, carbs: 43, fat: 17 }, gi: 'Medium', tags: ['south-indian', 'high-protein'],
     ingredients: [
       '400 g firm fish such as rohu, surmai or pomfret, in pieces', '1 onion, sliced', '2 tomatoes, chopped', '1 tsp ginger-garlic paste',
       '½ tsp turmeric', '1½ tsp Kashmiri chilli powder', '1 tsp coriander powder', 'A small piece of tamarind or 2 kokum, soaked in ½ cup water',
@@ -129,6 +140,7 @@ export const recipes: Recipe[] = [
   {
     id: 'chicken-tikka-bowl', title: 'Chicken tikka bowl', meal: 'Lunch', diet: 'non-vegetarian',
     image: '/assets/photos/food/chicken-tikka.webp', time: '35 min, plus 30 min marinating', serves: '2',
+    nutrition: { kcal: 460, protein: 40, carbs: 43, fat: 14 }, gi: 'Medium', tags: ['north-indian', 'high-protein'],
     ingredients: [
       '300 g boneless chicken, cubed', '½ cup thick plain dahi', '1 tsp ginger-garlic paste', '1 tsp chilli powder', '½ tsp garam masala',
       '½ tsp roasted cumin powder', 'Juice of ½ lemon', 'Salt to taste', '1 tsp oil',
@@ -146,6 +158,7 @@ export const recipes: Recipe[] = [
   {
     id: 'chicken-keema-matar', title: 'Chicken keema with peas', meal: 'Lunch', diet: 'non-vegetarian',
     image: '/assets/photos/food/keema-matar.webp', time: '35 min', serves: '3',
+    nutrition: { kcal: 480, protein: 35, carbs: 46, fat: 17 }, gi: 'Low', tags: ['north-indian', 'high-protein'],
     ingredients: [
       '400 g chicken mince (keema)', '1 cup green peas, fresh or frozen', '1 onion, finely chopped', '2 tomatoes, chopped',
       '1 tsp ginger-garlic paste', '½ tsp turmeric', '1 tsp coriander powder', '½ tsp chilli powder', '½ tsp garam masala',
@@ -163,6 +176,7 @@ export const recipes: Recipe[] = [
   {
     id: 'poriyal-dal-rice', title: 'Beans poriyal and dal rice', meal: 'Lunch', diet: 'vegan',
     image: '/assets/photos/food/poriyal-dal-rice.webp', time: '35 min', serves: '3',
+    nutrition: { kcal: 310, protein: 16, carbs: 49, fat: 6 }, gi: 'Low', tags: ['south-indian', 'budget-friendly'],
     ingredients: [
       '¾ cup moong dal', '½ tsp turmeric', '1 tomato, chopped', '½ tsp cumin seeds', 'A pinch of hing', '2 tsp oil',
       '2 cups finely chopped beans and carrot (frozen is fine)', '½ tsp mustard seeds', '1 tsp urad dal', '8 curry leaves',
@@ -180,6 +194,7 @@ export const recipes: Recipe[] = [
   {
     id: 'dal-sabzi-roti', title: 'Dal, seasonal sabzi and roti', meal: 'Lunch', diet: 'vegan',
     image: '/assets/photos/food/dal-sabzi-roti.webp', time: '40 min', serves: '3',
+    nutrition: { kcal: 410, protein: 21, carbs: 70, fat: 5 }, gi: 'Low', tags: ['north-indian', 'budget-friendly', 'high-protein'],
     ingredients: [
       'For the dal: ¾ cup masoor dal, ½ tsp turmeric, 1 onion, 1 tomato, 1 tsp grated ginger, ½ tsp cumin seeds, ½ tsp chilli powder, 1 tsp oil, salt, lemon',
       'For the sabzi: 3 cups of a seasonal vegetable (bhindi, lauki, cabbage or beans), ½ tsp cumin seeds, ¼ tsp turmeric, 1 tsp coriander powder, 1 tsp oil, salt',
@@ -199,6 +214,7 @@ export const recipes: Recipe[] = [
   {
     id: 'moong-khichdi', title: 'Moong dal and vegetable khichdi', meal: 'Dinner', diet: 'vegan',
     image: '/assets/photos/food/khichdi.webp', time: '35 min', serves: '3',
+    nutrition: { kcal: 240, protein: 11, carbs: 44, fat: 2 }, gi: 'Medium', tags: ['north-indian', 'budget-friendly'],
     ingredients: [
       '½ cup rice', '½ cup yellow moong dal', '2 cups chopped vegetables: carrot, peas, beans, spinach', '1 tsp oil or ghee',
       '1 tsp cumin seeds', 'A pinch of hing', '1 tsp grated ginger', '½ tsp turmeric', 'Salt to taste', '4 cups water',
@@ -217,6 +233,7 @@ export const recipes: Recipe[] = [
   {
     id: 'palak-chicken', title: 'Palak chicken', meal: 'Dinner', diet: 'non-vegetarian',
     image: '/assets/photos/food/palak-chicken.webp', time: '45 min', serves: '3',
+    nutrition: { kcal: 410, protein: 35, carbs: 38, fat: 13 }, gi: 'Medium', tags: ['north-indian', 'high-protein'],
     ingredients: [
       '400 g boneless chicken, in pieces', '1 large bunch palak (about 300 g), washed', '1 onion, finely chopped', '1 tomato, chopped',
       '1 tsp ginger-garlic paste', '1 green chilli (optional)', '½ tsp cumin seeds', '½ tsp turmeric', '1 tsp coriander powder',
@@ -235,7 +252,7 @@ export const recipes: Recipe[] = [
   ...curryBowls(),
 ];
 
-// The dinner curry bowl, made with the filling buildMeals picks.
+// The dinner curry bowl, with five different fillings.
 function curryBowls(): Recipe[] {
   const base = (extra: string[]) => [
     '1 onion, finely chopped', '2 tomatoes, puréed', '1 tsp ginger-garlic paste', '½ tsp turmeric', '1 tsp coriander powder',
@@ -248,6 +265,7 @@ function curryBowls(): Recipe[] {
     {
       id: 'chana-curry-bowl', title: 'Vegetable and chana curry bowl', meal: 'Dinner', diet: 'vegan',
       image: '/assets/photos/food/chana-curry.webp', time: '35 min, with cooked chana', serves: '3',
+      nutrition: { kcal: 350, protein: 13, carbs: 56, fat: 8 }, gi: 'Low', tags: ['north-indian', 'budget-friendly'],
       ingredients: base(['1½ cups cooked kabuli chana (soaked overnight and pressure-cooked)', '1 cup chopped capsicum and carrot', '1 cup spinach']),
       steps: [masala, 'Add the chana, capsicum and carrot with 1 cup of water and simmer for 10 minutes. Mash a few chana against the pan to thicken the gravy.', 'Stir in the spinach until it wilts.', serve],
       contains: [],
@@ -255,6 +273,7 @@ function curryBowls(): Recipe[] {
     {
       id: 'chicken-curry-bowl', title: 'Vegetable and chicken curry bowl', meal: 'Dinner', diet: 'non-vegetarian',
       image: '/assets/photos/food/chicken-curry.webp', time: '45 min', serves: '3',
+      nutrition: { kcal: 400, protein: 33, carbs: 39, fat: 13 }, gi: 'Medium', tags: ['north-indian', 'high-protein'],
       ingredients: base(['400 g chicken, curry cut or boneless', '1 cup chopped beans, carrot and capsicum']),
       steps: ['Heat the oil and sear the chicken with the turmeric for 5 minutes, then lift it out.', masala, 'Return the chicken with the vegetables and ¾ cup of water. Cover and simmer for 15–20 minutes, until the chicken is cooked through with no pink near the bone.', serve],
       contains: [],
@@ -262,6 +281,7 @@ function curryBowls(): Recipe[] {
     {
       id: 'egg-curry-bowl', title: 'Vegetable and egg curry bowl', meal: 'Dinner', diet: 'eggetarian',
       image: '/assets/photos/food/egg-curry.webp', time: '30 min', serves: '2–3',
+      nutrition: { kcal: 360, protein: 16, carbs: 41, fat: 15 }, gi: 'Medium', tags: ['quick-meals', 'north-indian', 'budget-friendly'],
       ingredients: base(['4 eggs', '1 cup peas, capsicum or spinach']),
       steps: ['Boil the eggs for 10 minutes, cool them in water, peel, and cut 2–3 shallow slits in each.', masala, 'Add the vegetables and 1 cup of water and simmer for 6–8 minutes.', 'Add the eggs and simmer for 5 minutes so they take on the flavour.', serve],
       contains: ['Egg'],
@@ -269,6 +289,7 @@ function curryBowls(): Recipe[] {
     {
       id: 'tofu-curry-bowl', title: 'Vegetable and tofu curry bowl', meal: 'Dinner', diet: 'vegan',
       image: '/assets/photos/food/tofu-curry.webp', time: '30 min', serves: '2–3',
+      nutrition: { kcal: 380, protein: 19, carbs: 45, fat: 14 }, gi: 'Medium', tags: ['quick-meals', 'high-protein'],
       ingredients: base(['200 g firm tofu, pressed and cubed', '1 capsicum, chopped', '½ cup green peas', '¼ cup unsweetened soy milk (optional)']),
       steps: ['Wrap the tofu in a clean cloth under a weight for 15 minutes, cube it, and pan-fry it in 1 tsp of the oil until golden. Set it aside.', masala, 'Add the capsicum, peas and ½ cup of water and simmer for 5 minutes.', 'Add the tofu and the soy milk, if using, and simmer for 3–4 minutes.', serve],
       contains: ['Soy'],
@@ -276,6 +297,7 @@ function curryBowls(): Recipe[] {
     {
       id: 'paneer-curry-bowl', title: 'Vegetable and paneer curry bowl', meal: 'Dinner', diet: 'vegetarian',
       image: '/assets/photos/food/paneer-curry.webp', time: '30 min', serves: '2–3',
+      nutrition: { kcal: 500, protein: 23, carbs: 46, fat: 25 }, gi: 'Medium', tags: ['quick-meals', 'north-indian', 'high-protein'],
       ingredients: base(['200 g paneer, cubed', '1 cup peas or capsicum', '1 cup spinach (optional)', '1 tsp kasuri methi']),
       steps: ['Soak the paneer cubes in warm salted water for 10 minutes so they stay soft.', masala, 'Add the peas or capsicum with ¾ cup of water and simmer for 5 minutes.', 'Add the paneer and spinach and simmer for 3 minutes. Crush in the kasuri methi.', serve],
       contains: ['Dairy'],
@@ -283,11 +305,7 @@ function curryBowls(): Recipe[] {
   ];
 }
 
-export function recipeById(id: string | undefined): Recipe | undefined {
-  return recipes.find(recipe => recipe.id === id);
-}
-
-// Which diets each logged diet can eat. No diet logged: vegetarian recipes only.
+// Which diets each logged diet can eat.
 const allowed: Record<Diet, Diet[]> = {
   vegan: ['vegan'],
   vegetarian: ['vegan', 'vegetarian'],
@@ -295,8 +313,18 @@ const allowed: Record<Diet, Diet[]> = {
   'non-vegetarian': ['vegan', 'vegetarian', 'eggetarian', 'non-vegetarian'],
 };
 
-export function recipesFor(entry: Pick<Entry, 'diet' | 'foodPreferences'> | undefined): Recipe[] {
-  const diet = allowed[entry?.diet && Object.hasOwn(allowed, entry.diet) ? (entry.diet as Diet) : 'vegetarian'];
-  const dairyFree = entry?.diet === 'vegan' || Boolean(entry?.foodPreferences?.includes('dairy-free'));
-  return recipes.filter(recipe => diet.includes(recipe.diet) && !(dairyFree && recipe.contains.includes('Dairy')));
+export function isDiet(value: string | null | undefined): value is Diet {
+  return Boolean(value) && Object.hasOwn(allowed, value!);
+}
+
+export function fitsDiet(recipe: Recipe, diet: Diet): boolean {
+  return allowed[diet].includes(recipe.diet);
+}
+
+export const isVegDiet = (diet: Diet | null) => diet === 'vegan' || diet === 'vegetarian';
+
+// Every recipe has exactly one type, so the Food guide's tabs never overlap. Vegan dishes are Veg.
+export function foodType(recipe: Recipe): FoodType {
+  if (recipe.diet === 'non-vegetarian') return 'Non-veg';
+  return recipe.diet === 'eggetarian' ? 'Egg' : 'Veg';
 }

@@ -19,15 +19,21 @@ def food_choices(db, profile) -> dict[str, list]:
     return choices
 
 
+def written_for(db, user_id: int) -> str | None:
+    """The day the demo data was last written for. Editing the profile does not change it."""
+    row = db.execute("SELECT completed_at FROM profiles WHERE user_id = ?", (user_id,)).fetchone()
+    return row["completed_at"] if row else None
+
+
 def rewrite(db, user_id: int, today: date):
     """Replace the profile and every log. The account, its sessions and its community posts stay."""
     profile = demo_data.profile(today)
     entries.clear_logs(db, user_id)
     db.execute("UPDATE users SET track = ? WHERE id = ?", (profile.track, user_id))
     db.execute(
-        """INSERT INTO profiles (user_id, answers) VALUES (?, ?)
-           ON CONFLICT(user_id) DO UPDATE SET answers = excluded.answers""",
-        (user_id, json.dumps(profile.model_dump(mode="json"), sort_keys=True)),
+        """INSERT INTO profiles (user_id, answers, completed_at) VALUES (?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET answers = excluded.answers, completed_at = excluded.completed_at""",
+        (user_id, json.dumps(profile.model_dump(mode="json"), sort_keys=True), today.isoformat()),
     )
     for period in demo_data.periods(today):
         cycles.save_period(db, user_id, period["start"].isoformat(), period["end"].isoformat(), period["flow"])

@@ -32,6 +32,26 @@ class PlanApiTests(ServerTestCase):
         self.assertNotIn("Peanuts", names)  # the test profile lists peanuts
         self.assertNotIn("Chicken curry", names)
 
+    def test_counts_weight_and_exercise_from_the_app_check_ins(self):
+        owner, _ = self.register("owner@example.test", "pmos")
+        other, _ = self.register("other@example.test", "pmos")
+
+        def check_in(client, day, **values):
+            self.assertEqual(self.request(client, f"/api/entries/{day}", "PUT", {"date": day, **values})[0], 200)
+
+        check_in(other, "2026-12-09", weight=120)
+        self.assertTrue(self.plan(owner)[1]["needs_weight"])
+        check_in(owner, "2026-12-08", weight=66, exerciseMinutes=50)
+        self.assertEqual(self.plan(owner)[1]["targets"]["weight_kg"], 66)
+        self.weigh(owner, "2026-12-08", 70)  # same day: the app's check-in wins
+        self.assertEqual(self.plan(owner)[1]["targets"]["weight_kg"], 66)
+        self.weigh(owner, "2026-12-09", 71)
+        self.assertEqual(self.plan(owner)[1]["targets"]["weight_kg"], 71)
+
+        check_in(owner, "2026-12-06", exerciseMinutes=40)  # the Sunday before
+        check_in(owner, "2026-11-29", exerciseMinutes=25)  # too old
+        self.assertEqual(self.plan(owner)[1]["exercise"]["recent_minutes"], 40)
+
     def test_week_snaps_to_monday_and_is_repeatable(self):
         owner, _ = self.register("owner@example.test")
         self.weigh(owner, "2026-12-08", 65)

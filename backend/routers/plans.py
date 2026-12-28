@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Query
 
 from ..database import connection
 from ..deps import require_profile
-from ..repos import checkins, exercise, foods
+from ..repos import checkins, entries, exercise, foods
+from ..services.entries import merge_exercise
 from ..services.plan_engine import build_plan, monday_of
 
 router = APIRouter(prefix="/api/plan")
@@ -20,10 +21,11 @@ def get_plan(
     variant: Annotated[int, Query(ge=0, le=1000)] = 0,
 ):
     monday = monday_of(week_start)
+    week_before = (monday - timedelta(days=7)).isoformat(), (monday - timedelta(days=1)).isoformat()
     with connection() as db:
         weight = checkins.latest_weight(db, user["id"])
         catalogue = foods.catalogue(db)
-        recent = exercise.between(
-            db, user["id"], (monday - timedelta(days=7)).isoformat(), (monday - timedelta(days=1)).isoformat(),
+        recent = merge_exercise(
+            exercise.between(db, user["id"], *week_before), entries.between(db, user["id"], *week_before),
         )
     return build_plan(json.loads(user["answers"]), weight, monday, variant, catalogue, recent)

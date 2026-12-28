@@ -1,13 +1,11 @@
-// Trends: line and donut charts of the check-ins over 14, 28 or 90 days. Days with nothing logged stay as gaps, never zero.
+// The Trends tab of Your insights: line and donut charts of the check-ins over 14, 28 or 90 days. Days with nothing logged stay as gaps, never zero.
 import { useEffect, useState, type ReactNode } from 'react';
-import { Icon } from '../components/Icon';
 import * as api from '../lib/api';
 import { ticks, weekBlocks } from '../lib/chart';
 import { readable, today } from '../lib/dates';
 import { useWorkspace } from './WorkspaceContext';
 import { LineChart, type ChartPoint } from './ui/LineChart';
 import { MetricChart } from './ui/MetricChart';
-import { PageHeader } from './ui/PageHeader';
 import { Segmented } from './ui/Segmented';
 import { EmptyState, LoadingState } from './ui/States';
 
@@ -15,9 +13,9 @@ const RANGES = [[14, '14 days'], [28, '28 days'], [90, '90 days']] as const;
 const WEEKLY_GUIDE = 150; // minutes
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 
-// Categorical slots, validated for colour-vision separation on the card surface. Each slice also has a
+// Categorical slots (colours in styles/theme.css and dark.css), validated for colour-vision separation on the card surface. Each slice also has a
 // written label and value in its legend, so colour is never the only signal.
-const SLOTS = ['#8e5f99', '#d9743f', '#2f74b8', '#4f8f3a', '#b8486c', '#a8820f'];
+const SLOTS = ['var(--slot-1)', 'var(--slot-2)', 'var(--slot-3)', 'var(--slot-4)', 'var(--slot-5)', 'var(--slot-6)'];
 
 // Symptoms are grouped so each group keeps one fixed colour, whatever the counts are.
 const SYMPTOM_GROUPS = [
@@ -174,16 +172,16 @@ export function Trends() {
 
   return (
     <>
-      <PageHeader title="Trends" intro="See how your sleep, body, habits and symptoms change across the days you log." back={{ to: '/dashboard/insights', label: 'Your insights' }}>
+      <div className="tr-head">
+        <p className="section-intro">How your sleep, body, habits and symptoms change across the days you log.</p>
         <Segmented label="Date range" options={RANGES} value={range} onChange={setRange} />
-      </PageHeader>
+      </div>
       <div className="tr-grid">
         <ChartCard id="sleep" title="Sleep"><MetricChart metric="sleep" days={days} /></ChartCard>
         <ChartCard id="water" title="Water"><MetricChart metric="water" days={days} /></ChartCard>
         <ChartCard id="stress" title="Stress"><MetricChart metric="stress" days={days} /></ChartCard>
         {exerciseCard()}{weightCard()}{symptomsCard()}{energyCard()}
       </div>
-      <p className="page-footnote"><Icon name="shield" size={16} /> Trends are for self-reflection, not a diagnosis. Talk to a doctor about anything that worries you.</p>
     </>
   );
 }

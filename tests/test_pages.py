@@ -12,14 +12,18 @@ DIST = FRONTEND / "dist"
 BUILT = (DIST / "index.html").is_file()
 NOT_BUILT = "The frontend is not built. Run npm install and npm run build in frontend/."
 APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/dashboard/bloom-circle", "/dashboard/bloom-circle/12", "/dashboard",
-                 "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
+                 "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy",
+                 "/dashboard/profile", "/dashboard/onboarding")
 
 
 class SourceFilesTest(unittest.TestCase):
-    def test_the_entry_page_loads_one_module_and_nothing_inline(self):
+    def test_the_entry_page_loads_the_theme_and_one_module_and_nothing_inline(self):
         html = (FRONTEND / "index.html").read_text(encoding="utf-8")
         self.assertIn("<title>PMOSathi", html)
-        self.assertEqual(re.findall(r"<script[^>]*>", html), ['<script type="module" src="/src/main.tsx">'])
+        # theme.js blocks the first paint on purpose: it sets the theme, so dark mode never flashes white.
+        self.assertEqual(re.findall(r"<script[^>]*>", html), ['<script src="/assets/theme.js">', '<script type="module" src="/src/main.tsx">'])
+        self.assertLess(html.index("/assets/theme.js"), html.index("</head>"))
+        self.assertTrue((FRONTEND / "public" / "assets" / "theme.js").is_file())
         self.assertNotIn("style=", html)
 
     def test_components_set_no_inline_styles_and_load_nothing_from_other_hosts(self):
@@ -57,6 +61,17 @@ class SourceFilesTest(unittest.TestCase):
             used = {name for names in re.findall(r'className="([^"]+)"', path.read_text(encoding="utf-8")) for name in names.split()}
             with self.subTest(path.name):
                 self.assertEqual(used & ours, set())
+
+    def test_dark_mode_only_sets_tokens_that_light_mode_has(self):
+        styles = SOURCE / "workspace" / "styles"
+        dark = (styles / "dark.css").read_text(encoding="utf-8")
+        light = "".join(path.read_text(encoding="utf-8") for path in styles.glob("*.css") if path.name != "dark.css")
+        light += "".join(path.read_text(encoding="utf-8") for path in (SOURCE / "styles").glob("*.css"))
+        tokens = set(re.findall(r"(--[\w-]+):", dark))
+        self.assertGreater(len(tokens), 40)
+        for token in sorted(tokens):
+            with self.subTest(token):
+                self.assertRegex(light, rf"{token}\s*[:,)]")
 
     def test_the_old_names_are_not_shown(self):
         for path in [*SOURCE.rglob("*.tsx"), *SOURCE.rglob("*.ts"), FRONTEND / "index.html"]:

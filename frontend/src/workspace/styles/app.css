@@ -18,16 +18,16 @@
   margin-bottom: .5rem;
   padding: .55rem 1.15rem;
   border-radius: 999px;
-  background: var(--primary);
-  box-shadow: 0 3px 9px rgb(90 26 95 / .18), inset 0 1px 0 rgb(255 255 255 / .16);
-  color: #fff;
+  background: var(--nav);
+  box-shadow: var(--nav-shadow);
+  color: var(--nav-ink);
   font-weight: 600;
   transition: filter .18s ease, box-shadow .18s ease;
 }
 .nav-item svg { flex: none; }
 .nav-item:hover { filter: brightness(1.16); }
 .nav-item:focus-visible { outline-color: #fff; outline-offset: -4px; }
-.nav-item.is-active { padding-left: 1.6rem; background: var(--primary-bright); box-shadow: 0 0 0 2px rgb(255 255 255 / .85), 0 6px 20px rgb(190 60 190 / .5), inset 0 1px 0 rgb(255 255 255 / .35); font-weight: 700; }
+.nav-item.is-active { padding-left: 1.6rem; background: var(--primary-bright); box-shadow: var(--nav-active-shadow); color: #fff; font-weight: 700; }
 .nav-item.is-active::before { content: ""; position: absolute; left: .65rem; width: 4px; height: 1.4rem; border-radius: 4px; background: #ffb3d6; }
 
 /* Profile */
@@ -38,7 +38,7 @@
 .ws-profile-text { display: grid; min-width: 0; }
 .ws-profile-text strong { overflow: hidden; color: var(--heading); font-size: 1.08rem; text-overflow: ellipsis; white-space: nowrap; }
 .ws-profile-text span { color: var(--muted); font-size: .9rem; }
-.ws-avatar { display: grid; flex: none; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px rgb(255 255 255 / .7), 0 6px 14px rgb(90 26 95 / .28); color: #fff; font-size: 1.2rem; font-weight: 700; }
+.ws-avatar { display: grid; flex: none; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px var(--avatar-ring), 0 6px 14px rgb(var(--shade) / .28); color: #fff; font-size: 1.2rem; font-weight: 700; }
 .ws-popover-up { top: auto; right: auto; bottom: calc(100% + 6px); left: 0; width: max(100%, 17rem); }
 .ws-reminder-list { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .ws-reminder-list li { display: flex; gap: .7rem; }
@@ -57,7 +57,17 @@
 .topbar-actions { display: flex; align-items: center; gap: .8rem; width: fit-content; margin-left: auto; pointer-events: auto; }
 .top-date { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-right: .2rem; padding: 0 1.1rem; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); font-weight: 550; white-space: nowrap; }
 .ws-bell-wrap, .top-profile { position: relative; }
-.ws-bell-dot { position: absolute; top: 9px; right: 10px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); }
+/* The theme switch: the filled circle sits behind the sun or the moon. The button is taller than the pill, for easier tapping. */
+.ws-theme { display: grid; flex: none; place-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; }
+.ws-theme-pill { position: relative; display: grid; flex: none; grid-template-columns: 28px 28px; place-items: center; width: 64px; height: 36px; padding: 3px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); color: var(--muted); }
+.ws-theme:hover .ws-theme-pill { background: var(--soft-hover); }
+.ws-theme-pill::before { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); box-shadow: var(--primary-shadow); transition: transform .25s ease; }
+.ws-theme-pill svg { position: relative; }
+[aria-checked="false"] > .ws-theme-pill svg:first-child, [aria-checked="true"] > .ws-theme-pill svg:last-child { color: #fff; }
+[aria-checked="true"] > .ws-theme-pill::before { transform: translateX(28px); }
+.ws-theme-row { display: none; }
+.ws-theme-row .ws-theme-pill { margin-left: auto; }
+.ws-bell-dot { position: absolute; top: 9px; right: 10px; width: 10px; height: 10px; border: 2px solid var(--edge); border-radius: 50%; background: var(--accent); }
 .top-avatar { display: block; padding: 0; border: 0; border-radius: 50%; background: none; }
 .main-content { flex: 1; width: 100%; max-width: 104rem; margin-inline: auto; padding: 1.7rem var(--gutter) 2.2rem; }
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; width: 100%; max-width: 104rem; margin-inline: auto; padding: 0 var(--gutter) 1.2rem; color: var(--muted); font-size: .92rem; }
@@ -99,14 +109,16 @@
 
 @media (max-width: 760px) {
   .shell { margin-left: 0; }
-  .sidebar { inset: .7rem auto .7rem .7rem; width: var(--sidebar-width); background: rgb(247 233 247 / .94); transform: translateX(calc(-100% - 1.4rem)); visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .sidebar { inset: .7rem auto .7rem .7rem; width: var(--sidebar-width); background: var(--drawer); transform: translateX(calc(-100% - 1.4rem)); visibility: hidden; transition: transform .25s ease, visibility .25s; }
   .menu-open .sidebar { transform: none; visibility: visible; }
-  .menu-open .mobile-scrim { position: fixed; inset: 0; z-index: 5; display: block; padding: 0; border: 0; background: rgb(63 15 76 / .42); }
+  .menu-open .mobile-scrim { position: fixed; inset: 0; z-index: 5; display: block; padding: 0; border: 0; background: var(--veil); }
   .topbar { position: relative; top: 0; display: flex; align-items: center; gap: .6rem; padding-top: .9rem; pointer-events: auto; }
   .topbar-left { display: flex; align-items: center; gap: .7rem; min-width: 0; }
   .mobile-brand { display: flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--heading); }
   .mobile-brand .brand-word { font-size: 1.9rem; }
   .topbar-actions { gap: .5rem; }
+  .ws-theme { display: none; }
+  .ws-theme-row { display: flex; }
   .top-avatar .ws-avatar { width: 44px; height: 44px; }
   .main-content { padding-top: 1.2rem; }
 }

@@ -17,9 +17,13 @@ from .deps import (
     COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
-from .models import AccountDeletion, AccountDetails, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
-from .repos import checkins
+from .models import (
+    AccountDeletion, AccountDetails, DailyCheckIn, GeneralProfile, Login, PasswordChange, PMOSProfile, Registration, TrackChoice,
+)
+from .repos import accounts, checkins
 from .routers import chat, community, cycle, demo, entries, exercise, foods, insights, meals, plans, research, trends
+from .services.demo_data import EMAIL as DEMO_EMAIL
+from .services.food_filters import listed_allergens
 
 FRONTEND = ROOT / "frontend"
 # The React app, built with `npm run build` in frontend/.
@@ -75,7 +79,8 @@ async def validation_error(_request: Request, error: RequestValidationError):
 
 # The app is one React page. The server sends it for every address the app routes itself.
 # Addresses of the earlier builds redirect to the matching screen so old bookmarks keep working.
-WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "bloom-circle", "evidence", "privacy"}
+WORKSPACE_SECTIONS = {"overview", "cycle", "check-in", "insights", "food", "trends", "chat", "bloom-circle", "evidence", "privacy",
+                      "profile", "onboarding"}
 LEGACY_PAGES = {
     "dashboard.html": "/dashboard/overview", "cycle.html": "/dashboard/cycle", "log.html": "/dashboard/food",
     "plans.html": "/dashboard/food", "trends.html": "/dashboard/trends", "chat.html": "/dashboard/chat",
@@ -184,9 +189,11 @@ def logout(request: Request, response: Response):
 
 @app.get("/api/me")
 def me(user: Annotated[sqlite3.Row, Depends(require_user)]):
+    profile = json.loads(user["answers"]) if user["answers"] is not None else None
     return {
-        "full_name": user["full_name"], "email": user["email"], "track": user["track"],
-        "profile": json.loads(user["answers"]) if user["answers"] is not None else None,
+        "full_name": user["full_name"], "email": user["email"], "track": user["track"], "profile": profile,
+        # The allergens recognised in the free-text answer, so recipes and foods are left out by the same rule.
+        "allergens": sorted(listed_allergens(profile["allergies"])) if profile else [],
     }
 
 
@@ -200,24 +207,14 @@ def choose_track(data: TrackChoice, user: Annotated[sqlite3.Row, Depends(require
 
 
 @app.put("/api/profile", dependencies=[Depends(same_origin_json)])
-def complete_profile(
+def save_profile(
     data: Annotated[GeneralProfile | PMOSProfile, Body(discriminator="track")],
     user: Annotated[sqlite3.Row, Depends(require_user)],
 ):
-    if user["track"] is None:
-        raise HTTPException(422, "Choose a wellness track before completing your profile.")
-    if data.track != user["track"]:
-        raise HTTPException(422, "The profile must match your selected wellness track.")
-    answers = json.dumps(data.model_dump(mode="json"), sort_keys=True)
+    """Save the onboarding answers, the first time or as an edit. Changing the track here is allowed."""
     with connection() as db:
-        db.execute(
-            "INSERT INTO profiles (user_id, answers) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING",
-            (user["id"], answers),
-        )
-        saved = db.execute("SELECT answers FROM profiles WHERE user_id = ?", (user["id"],)).fetchone()
-        if saved["answers"] != answers:
-            raise HTTPException(409, "Your profile is already complete. Open your dashboard to continue.")
-    return {"next": destination(True, user["track"])}
+        accounts.save_profile(db, user["id"], data.model_dump(mode="json"))
+    return {"next": destination(True, data.track)}
 
 
 @app.delete("/api/profile", status_code=204, dependencies=[Depends(same_origin_json)])
@@ -251,6 +248,9 @@ def confirm_password(user_id: int, password: str):
 @app.put("/api/account", dependencies=[Depends(same_origin_json)])
 def update_account(data: AccountDetails, request: Request, user: Annotated[sqlite3.Row, Depends(require_user)]):
     """Change the signed-in account's name, phone and email, after checking the password again."""
+    # The demo account is recognised by its email, so a new one would also lift the block on changing its password.
+    if user["email"] == DEMO_EMAIL and data.email != DEMO_EMAIL:
+        raise HTTPException(403, "The demo account's email cannot be changed.")
     limit_auth(request, "update-account", 10)
     confirm_password(user["id"], data.password)
     try:
@@ -262,6 +262,19 @@ def update_account(data: AccountDetails, request: Request, user: Annotated[sqlit
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Another account already uses this email.") from None
     return {"full_name": data.full_name, "phone": data.phone, "email": data.email}
+
+
+@app.put("/api/account/password", status_code=204, dependencies=[Depends(same_origin_json)])
+def change_password(data: PasswordChange, request: Request, user: Annotated[sqlite3.Row, Depends(require_user)]):
+    """Set a new password after checking the current one, and sign out the account's other sessions."""
+    if user["email"] == DEMO_EMAIL:
+        raise HTTPException(403, "The demo account's password cannot be changed.")
+    limit_auth(request, "change-password", 5)
+    confirm_password(user["id"], data.password)
+    with HASH_SLOTS:
+        password_hash = PASSWORDS.hash(data.new_password)
+    with connection() as db:
+        accounts.set_password(db, user["id"], password_hash, token_hash(request.cookies[COOKIE]))
 
 
 @app.delete("/api/account", status_code=204, dependencies=[Depends(same_origin_json)])

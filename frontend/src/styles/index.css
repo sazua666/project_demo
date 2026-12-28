@@ -12,8 +12,15 @@
 @import "../workspace/styles/checkin.css";
 @import "../workspace/styles/cycle.css";
 @import "../workspace/styles/insights.css";
+@import "../workspace/styles/plan.css";
 @import "../workspace/styles/trends.css";
 @import "../workspace/styles/chat.css";
+@import "../workspace/styles/profile.css";
+/* Dark mode for all of the above. Last, so its component adjustments win. */
+@import "../workspace/styles/dark.css";
+
+/* dark:... utilities, for Bloom Circle inside the dashboard. */
+@custom-variant dark (&:where([data-theme="dark"] .ws-app *));
 
 
 @theme {
@@ -61,6 +68,13 @@
   .reveal { opacity: 0; transform: translateY(22px); transition-property: opacity, transform; transition-duration: .7s; transition-timing-function: ease; }
   .reveal.is-visible { opacity: 1; transform: none; }
 }
+
+/* Password box with its show/hide button. Outside the layers, so it also wins over the dashboard's own form styles. */
+.password-box { position: relative; display: block; }
+.password-box input { width: 100%; padding-right: 48px; }
+.password-box input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.password-box button { position: absolute; inset: 0 2px 0 auto; display: grid; place-items: center; width: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--color-muted); cursor: pointer; }
+.password-box button:hover { color: var(--color-ink); }
 
 /* Load animation: the logo blooms over about two seconds, then the page fades in. Plays when a visit opens on the home page and on logo clicks.
    Keep INTRO_MS in components/IntroAnimation.tsx in step with intro-leave (2.7s + .6s). */

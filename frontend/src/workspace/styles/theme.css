@@ -40,6 +40,54 @@ html.ws-mode body::before {
   --lavender: #ecd6f1;
   --danger: #97204a;
   --danger-tint: #fcdfe8;
+  --danger-hover: #f9cddb;
+  --danger-line: #f3bfd0;
+  --danger-soft: rgb(253 232 239 / .85);
+  --danger-solid: #fde6ed;
+  --danger-ink: #6f1637;
+  /* Parts of surfaces. --shade is the shadow colour and --veil the page cover behind a dialog. */
+  --shade: 90 26 95;
+  --edge: #fff;
+  --veil: rgb(63 15 76 / .42);
+  --field: rgb(255 255 255 / .74);
+  --placeholder: #7d6289;
+  --popover-shadow: 0 18px 50px rgb(90 26 95 / .24);
+  --dialog-shadow: 0 24px 80px rgb(63 15 76 / .35);
+  --drawer: rgb(247 233 247 / .94);
+  --bubble: rgb(255 255 255 / .62);
+  --composer: rgb(255 255 255 / .8);
+  --avatar-ring: rgb(255 255 255 / .7);
+  --tile-shine: #fff9;
+  /* Sidebar links */
+  --nav: var(--primary);
+  --nav-ink: #fff;
+  --nav-shadow: 0 3px 9px rgb(90 26 95 / .18), inset 0 1px 0 rgb(255 255 255 / .16);
+  --nav-active-shadow: 0 0 0 2px rgb(255 255 255 / .85), 0 6px 20px rgb(190 60 190 / .5), inset 0 1px 0 rgb(255 255 255 / .35);
+  /* Charts */
+  --chart-grid: rgb(90 26 95 / .1);
+  --chart-tip: rgb(255 255 255 / .82);
+  --dot-line: #fff;
+  --dot-latest: #fff;
+  --slot-1: #8e5f99;
+  --slot-2: #d9743f;
+  --slot-3: #2f74b8;
+  --slot-4: #4f8f3a;
+  --slot-5: #b8486c;
+  --slot-6: #a8820f;
+  --sample-with: #7b2d80;
+  --sample-without: #e08a5c;
+  /* Cycle */
+  --ring-track: #fbd9e8;
+  --ring-fill: #ee6fa8;
+  --day: rgb(255 255 255 / .42);
+  --period: #fbc6da;
+  --period-hover: #f9b3cd;
+  --period-soft: #fbd3e2;
+  --period-ink: #7c1444;
+  --period-flow: #c22463;
+  --estimate: rgb(255 235 244 / .7);
+  --estimate-line: #d0458a;
+  --kicker: #a02264;
   --radius: 24px;
   --radius-small: 16px;
   --gap: 1.35rem;

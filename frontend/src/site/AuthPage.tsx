@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { Logo, LogoMark } from '../components/Logo';
-import { safeNext } from '../lib/navigation';
+import { PasswordInput } from '../components/PasswordInput';
+import { onboardingLink, safeNext } from '../lib/navigation';
 import { DEMO_ACCOUNT, useSession } from '../lib/session';
 
 
@@ -49,7 +50,7 @@ export function DashboardEntry() {
       } else {
         await session.signIn(field('email').value, field('password').value, field('remember').checked);
       }
-      navigate(next, { replace: true });
+      navigate(mode === 'register' ? onboardingLink(next) : next, { replace: true });
     } catch (problem) {
       setJustSignedIn(false);
       field('password').value = '';
@@ -124,10 +125,11 @@ export function DashboardEntry() {
                   </>
                 )}
                 <label className="block"><span className="mb-1.5 block text-[14px] font-semibold">Email</span><input ref={email} className="field" name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-                <label className="block"><span className="mb-1.5 block text-[14px] font-semibold">Password</span>
-                  <input ref={password} className="field" name="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={mode === 'register' ? 8 : undefined} maxLength={128} aria-describedby={mode === 'register' ? 'password-help' : undefined} />
+                <div>
+                  <label htmlFor="auth-password" className="mb-1.5 block text-[14px] font-semibold">Password</label>
+                  <PasswordInput ref={password} id="auth-password" className="field" name="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={mode === 'register' ? 8 : undefined} maxLength={128} aria-describedby={mode === 'register' ? 'password-help' : undefined} />
                   {mode === 'register' && <span id="password-help" className="mt-1 block text-[12px] text-muted">At least 8 characters with uppercase, lowercase, a number and a symbol.</span>}
-                </label>
+                </div>
                 {mode === 'register' ? (
                   <label className="flex items-start gap-2.5 text-[14px] text-ink/80"><input className="mt-1 accent-plum" type="checkbox" name="consent" required /> I agree to PMOSathi storing my account details and wellness logs to support self-management.</label>
                 ) : (

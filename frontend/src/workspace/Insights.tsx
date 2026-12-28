@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
-import { dateLabel, daysBetween, readable, today } from '../lib/dates';
-import { photo } from '../lib/credits';
-import { doctorQuestions, getGuidance, sources, type Card, type Guidance, type Insight, type Meal } from '../lib/guidance';
-import { periodStarts } from '../lib/overview';
-import { recipeById, recipesFor, type Diet, type Recipe } from '../lib/recipes';
+import { dateLabel } from '../lib/dates';
+import { doctorQuestions, getGuidance, sources, type Card, type Guidance, type Insight } from '../lib/guidance';
 import type { Entry } from '../lib/types';
 import { ClinicSample } from './ClinicSample';
+import { BodyDetails, CycleDetails, HabitDetails } from './InsightDetails';
+import { TodayPlan } from './TodayPlan';
+import { Trends } from './Trends';
 import { PageHeader } from './ui/PageHeader';
 import { Segmented } from './ui/Segmented';
-import { EmptyState } from './ui/States';
+import { usePlan } from './usePlan';
+import { WeekPlan } from './WeekPlan';
 import { useWorkspace } from './WorkspaceContext';
 
 const kinds: Record<string, { label: string; icon: IconName }> = {
@@ -68,42 +69,6 @@ function FlagCards({ flags, onOpen }: { flags: Card[]; onOpen: (id: string) => v
   );
 }
 
-function Measurements({ result }: { result: Guidance }) {
-  if (result.bmi === null || !Number.isFinite(result.bmi)) return null;
-  return (
-    <div className="aara-ins-measurements" aria-label="Calculated measurements">
-      <article className="glass aara-ins-measurement">
-        <span className="icon-tile"><Icon name="activity" size={18} /></span>
-        <div><p>BMI from your measurements</p><strong>{result.bmi.toFixed(1)}</strong> <span className="aara-ins-measurement-unit">kg/m²</span></div>
-      </article>
-    </div>
-  );
-}
-
-// The last few logged period starts on a line, with the days between them.
-function CycleTimeline({ records }: { records: Entry[] }) {
-  const starts = periodStarts(records).filter(start => start <= today()).slice(-3);
-  if (!starts.length) return null;
-  return (
-    <section className="aara-ins-section" aria-labelledby="ins-cycle-title">
-      <div><h2 id="ins-cycle-title" className="section-title">Your cycle so far</h2><p className="section-intro">Days from one period start to the next, as you logged them.</p></div>
-      <ol className="glass ins-timeline">
-        {starts.map((start, index) => (
-          <li key={start}>
-            {index > 0 && <span className="ins-timeline-gap">{daysBetween(starts[index - 1], start)} days</span>}
-            <span className="ins-timeline-dot" aria-hidden="true" />
-            <strong>{readable(start)}</strong><small>Period started</small>
-          </li>
-        ))}
-        <li className="is-today">
-          <span className="ins-timeline-dot" aria-hidden="true" />
-          <strong>Today</strong><small>Day {daysBetween(starts.at(-1)!, today()) + 1}</small>
-        </li>
-      </ol>
-    </section>
-  );
-}
-
 // Habit advice one topic at a time.
 function HabitCards({ insights, onOpen }: { insights: Insight[]; onOpen: (id: string) => void }) {
   const [chosen, setChosen] = useState(0);
@@ -149,123 +114,6 @@ function VisitCard({ onDownload }: { onDownload: (questions: string[]) => void }
   );
 }
 
-const dietNames: Record<Diet, string> = { vegan: 'Vegan', vegetarian: 'Vegetarian', eggetarian: 'Contains egg', 'non-vegetarian': 'Non-vegetarian' };
-const preferenceNames: Record<Diet, string> = { vegan: 'vegan', vegetarian: 'vegetarian', eggetarian: 'vegetarian + eggs', 'non-vegetarian': 'meat or fish' };
-const mealFilters = [['All', 'All'], ['Breakfast', 'Breakfast'], ['Lunch', 'Lunch'], ['Dinner', 'Dinner']] as const;
-const platePhoto = photo('/assets/photos/explore/indian-plate.webp');
-// The check-in's food preferences: With eggs adds egg dishes to the vegetarian ones, and Meat or fish shows every recipe.
-const dietChoices: [Diet, string][] = [['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['eggetarian', 'With eggs'], ['non-vegetarian', 'Meat or fish']];
-
-function RecipeDialog({ recipe, onClose }: { recipe: Recipe | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const modal = ref.current;
-    if (!modal) return;
-    if (recipe && !modal.open) modal.showModal();
-    if (!recipe && modal.open) modal.close();
-  }, [recipe]);
-  const credit = recipe ? photo(recipe.image) : null;
-  return (
-    <dialog ref={ref} className="aara-dialog recipe-dialog" aria-labelledby="recipe-title" onClose={onClose}
-      onClick={event => { if (event.target === event.currentTarget) ref.current?.close(); }}>
-      {recipe && credit && (
-        <>
-          <img className="recipe-dialog-photo" src={recipe.image} alt={credit.shows} width={800} height={600} />
-          <div className="recipe-dialog-body">
-            <div className="dialog-head">
-              <div><p className="recipe-kicker">{recipe.meal} · {dietNames[recipe.diet]}</p><h2 id="recipe-title">{recipe.title}</h2></div>
-              <button className="icon-button" type="button" aria-label="Close recipe" onClick={() => ref.current?.close()}><Icon name="close" size={21} /></button>
-            </div>
-            <p className="recipe-facts"><span><Icon name="clock" size={16} /> {recipe.time}</span><span><Icon name="users" size={16} /> Serves {recipe.serves}</span></p>
-            <h3>Ingredients</h3>
-            <ul className="recipe-ingredients">{recipe.ingredients.map(item => <li key={item}>{item}</li>)}</ul>
-            <h3>Method</h3>
-            <ol className="recipe-steps">{recipe.steps.map(step => <li key={step}>{step}</li>)}</ol>
-            {recipe.contains.length > 0 && <p className="recipe-contains"><strong>Contains:</strong> {recipe.contains.join(', ')}</p>}
-            {recipe.tip && <p className="recipe-tip"><Icon name="info" size={15} /> {recipe.tip}</p>}
-            <p className="recipe-note">Adapt portions and ingredients to your appetite, allergies and dietary needs. Photo: {credit.creator}, {credit.licence}.</p>
-          </div>
-        </>
-      )}
-    </dialog>
-  );
-}
-
-// warnings: the urgent signs in the latest check-in. While there are any, meal ideas are paused but recipes stay.
-function MealPanel({ meals, entry, warnings, onLog }: { meals: Meal[]; entry: Entry | undefined; warnings: string[]; onLog: () => void }) {
-  const logged = entry?.diet && Object.hasOwn(dietNames, entry.diet) ? (entry.diet as Diet) : undefined;
-  const [showRecipes, setShowRecipes] = useState(false);
-  const [filter, setFilter] = useState<(typeof mealFilters)[number][0]>('All');
-  const [dietFilter, setDietFilter] = useState<Diet>(logged ?? 'vegetarian');
-  const [open, setOpen] = useState<Recipe | null>(null);
-  const collection = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (!showRecipes) return;
-    collection.current?.focus({ preventScroll: true });
-    collection.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, [showRecipes]);
-  const diet = logged ? preferenceNames[logged] : '';
-  const available = recipesFor({ diet: dietFilter, foodPreferences: entry?.foodPreferences });
-  const shown = filter === 'All' ? available : available.filter(recipe => recipe.meal === filter);
-  return (
-    <section className="aara-ins-section" aria-labelledby="aara-ins-food">
-      <div className="glass aara-ins-food-intro">
-        <div>
-          <h2 id="aara-ins-food" className="section-title">A balanced plate, with familiar food.</h2>
-          {warnings.length
-            ? <p>Meal ideas are paused while your latest check-in needs care ({warnings.join(', ')}). <Link to="/dashboard/insights?view=insights">See your insights</Link>. The recipes are still here.</p>
-            : <p>{diet ? `These meal ideas follow your food preference: ${diet}.` : 'Showing vegetarian ideas. Add your food preference in a check-in to see egg, meat or fish ideas too.'} Adapt portions and ingredients to your appetite, allergies and dietary needs.</p>}
-          <button type="button" className="button button-primary" aria-expanded={showRecipes} aria-controls="recipe-collection" onClick={() => setShowRecipes(value => !value)}>
-            <Icon name="book" size={17} /> {showRecipes ? 'Hide recipes' : 'View recipes'}
-          </button>
-        </div>
-        <figure className="aara-ins-food-figure">
-          <img className="aara-ins-food-photo" src={platePhoto.file} alt="A vegetarian thali with roti, dal and sabzi" width={800} height={600} />
-          <figcaption>Photo: {platePhoto.creator}, {platePhoto.licence}.</figcaption>
-        </figure>
-      </div>
-      {warnings.length ? null : meals.length ? (
-        <div className="aara-ins-meals">{meals.map(meal => {
-          const recipe = recipeById(meal.recipeId);
-          return (
-            <article key={meal.label} className="glass aara-ins-meal">
-              {recipe && <img className="aara-ins-meal-photo" src={recipe.image} alt={photo(recipe.image).shows} width={800} height={600} loading="lazy" />}
-              <div className="aara-ins-meal-body">
-                <div className="aara-ins-card-label"><span className="icon-tile"><Icon name="plate" size={17} /></span> {meal.label}</div>
-                <h3>{meal.title}</h3><p>{meal.body}</p>
-                {recipe && <button type="button" className="button button-outline" onClick={() => setOpen(recipe)} aria-label={`View recipe: ${recipe.title}`}>View recipe <Icon name="arrow-right" size={15} /></button>}
-              </div>
-            </article>
-          );
-        })}</div>
-      ) : (
-        <section className="glass"><EmptyState icon="plate" title="Meal ideas for you" action="Start a check-in" onAction={onLog}>Add your food preferences in a check-in to see meal ideas.</EmptyState></section>
-      )}
-      {showRecipes && (
-        <section id="recipe-collection" className="glass panel recipe-collection" aria-labelledby="recipe-collection-title">
-          <div className="recipe-collection-head">
-            <div>
-              <h3 id="recipe-collection-title" className="section-title" ref={collection} tabIndex={-1}>Recipe collection</h3>
-              <p>Home-style recipes from across India. Choose a food preference and a meal.</p>
-            </div>
-            <Segmented label="Food preference" options={dietChoices} value={dietFilter} onChange={setDietFilter} />
-            <Segmented label="Show recipes for" options={mealFilters} value={filter} onChange={setFilter} />
-          </div>
-          <ul className="recipe-grid">{shown.map(recipe => (
-            <li key={recipe.id}>
-              <button type="button" className="recipe-card" onClick={() => setOpen(recipe)}>
-                <img src={recipe.image} alt="" width={800} height={600} loading="lazy" />
-                <span className="recipe-card-text"><span className="recipe-kicker">{recipe.meal} · {recipe.time}</span><strong>{recipe.title}</strong><span className="recipe-card-diet">{dietNames[recipe.diet]}</span></span>
-              </button>
-            </li>
-          ))}</ul>
-        </section>
-      )}
-      <RecipeDialog recipe={open} onClose={() => setOpen(null)} />
-    </section>
-  );
-}
-
 function LibraryPanel() {
   const diagnosis = sources.findIndex(source => source.id === 'cycles') + 1;
   // A source number on a guidance card opens this page on that source.
@@ -284,7 +132,7 @@ function LibraryPanel() {
       <details className="glass aara-ins-method">
         <summary>How guidance is generated</summary>
         <p>PMOSathi checks your reported symptoms against care rules first. For example, sudden severe pelvic pain triggers emergency guidance. Persistent cycle changes or coarse hair growth with irregular periods can prompt a clinician visit.</p>
-        <p>Habit suggestions use the logs you enter, and meal ideas use your food preferences. Period starts are used to calculate past intervals, and the average of your last three cycles gives the estimated next start. The rules have not been clinically validated for use as a diagnostic or prediction tool.</p>
+        <p>Habit suggestions use the logs you enter. Today’s food and movement follow your diet, allergies and preferences, and how you slept and felt. Period starts are used to calculate past intervals, and the average of your last three cycles gives the estimated next start. The rules have not been clinically validated for use as a diagnostic or prediction tool.</p>
       </details>
       <div className="glass aara-ins-card aara-ins-diagnosis">
         <h3>How PCOS/PMOS is diagnosed <span className="aara-references"><span className="aara-reference-button" aria-label={`Source ${diagnosis}`}>{diagnosis}</span></span></h3>
@@ -359,46 +207,60 @@ function downloadVisitSummary(entry: Entry | undefined, entries: Entry[], result
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Three pages that share the guidance: Your insights, Food guide and Evidence library.
-export function Insights({ page, entryDate }: { page: string; entryDate?: string }) {
-  const { records, openCheckin } = useWorkspace();
+type View = 'insights' | 'trends';
+const VIEWS = [['insights', 'Insights'], ['trends', 'Trends']] as const satisfies [View, string][];
+
+// The Insights tab: guidance, today's plan, the week, then the logs in more detail.
+function InsightsPanel({ entryDate }: { entryDate?: string }) {
+  const { records } = useWorkspace();
   const navigate = useNavigate();
+  const [variant, setVariant] = useState(0);
+  const account = usePlan(variant);
   const entry = records.find(record => record.date === entryDate) || records[0];
   const entries = records.filter(record => !entry || record.date <= entry.date);
-  const result = getGuidance(entry ?? { date: '', symptoms: [], hairAreas: [], redFlags: [], foodPreferences: [] }, new Date(), entries);
-  const date = dateLabel(entry?.date);
-  const heading = page === 'food'
-    ? { title: 'Food guide', intro: 'Indian meal ideas and home-style recipes that follow your food preference.' }
-    : page === 'evidence'
-      ? { title: 'Evidence library', intro: 'The guidelines and research behind PMOSathi’s guidance.' }
-      : { title: 'Insights', intro: date ? `Based on your check-in from ${date}.` : 'Guidance for your cycle, habits and symptoms.' };
+  const result = getGuidance(entry, new Date(), entries);
+  const openSource = (id: string) => navigate('/dashboard/evidence', { state: { source: id, keepFocus: true } });
+  return (
+    <div className="aara-ins-panel">
+      {(result.level === 'urgent' || result.level === 'soon') && <StatusPanel result={result} date={dateLabel(entry?.date)} />}
+      <FlagCards flags={result.flags} onOpen={openSource} />
+      {result.level !== 'urgent' && (
+        <>
+          <TodayPlan account={account} />
+          <WeekPlan account={account} onOther={() => setVariant(count => count + 1)} />
+        </>
+      )}
+      {records.length > 0 && (
+        <>
+          <HabitDetails records={records} />
+          <CycleDetails records={records} />
+          <BodyDetails records={records} />
+          <HabitCards insights={result.insights} onOpen={openSource} />
+          <VisitCard onDownload={questions => downloadVisitSummary(entry, entries, result, questions)} />
+        </>
+      )}
+    </div>
+  );
+}
 
-  function openSource(id: string) {
-    navigate('/dashboard/evidence', { state: { source: id, keepFocus: true } });
-  }
-
+export function Insights({ view, entryDate }: { view: View; entryDate?: string }) {
+  const navigate = useNavigate();
   return (
     <div className="aara-insights">
-      <PageHeader title={heading.title} intro={heading.intro} back={page === 'insights' ? { to: '/dashboard/insights', label: 'Your insights' } : undefined} />
-      <div className="aara-ins-panel">
-        {page === 'food' && result.level === 'urgent' && <StatusPanel result={result} date={date} />}
-        {page === 'food' && <MealPanel meals={result.meals} entry={entry} warnings={result.level === 'urgent' ? result.flags.map(flag => flag.title) : []} onLog={() => openCheckin()} />}
-        {page === 'evidence' && <LibraryPanel />}
-        {page === 'insights' && (
-          result.level === 'insufficient' ? (
-            <section className="glass"><EmptyState icon="sparkles" title="Start with what you know" action="Start a check-in" onAction={() => openCheckin()}>A check-in can be as simple as a symptom or how you slept. Add more details whenever you’re ready.</EmptyState></section>
-          ) : (
-            <>
-              <StatusPanel result={result} date={date} />
-              <FlagCards flags={result.flags} onOpen={openSource} />
-              <CycleTimeline records={entries} />
-              <Measurements result={result} />
-              <HabitCards insights={result.insights} onOpen={openSource} />
-              <VisitCard onDownload={questions => downloadVisitSummary(entry, entries, result, questions)} />
-            </>
-          )
-        )}
-      </div>
+      <PageHeader title="Your insights" intro="What to eat and how to move today, and what your check-ins show over time.">
+        <Segmented label="Insights or trends" options={VIEWS} value={view} onChange={next => navigate(`/dashboard/insights${next === 'trends' ? '?view=trends' : ''}`, { state: { keepFocus: true } })} />
+      </PageHeader>
+      {view === 'trends' ? <Trends /> : <InsightsPanel entryDate={entryDate} />}
+      <p className="page-footnote"><Icon name="shield" size={16} /> Educational guidance based on your entries, not a diagnosis. Talk to a doctor about anything that worries you.</p>
+    </div>
+  );
+}
+
+export function EvidenceLibrary() {
+  return (
+    <div className="aara-insights">
+      <PageHeader title="Evidence library" intro="The guidelines and research behind PMOSathi’s guidance." />
+      <LibraryPanel />
       <p className="page-footnote"><Icon name="shield" size={16} /> Educational guidance based on your entries. A clinician can assess symptoms and make a diagnosis.</p>
     </div>
   );

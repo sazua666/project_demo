@@ -42,6 +42,8 @@ const paths = {
   reply: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/>',
   send: '<path d="M4 12 20 4l-5 16-3.5-6.5L4 12Zm7.5 1.5L20 4"/>',
   back: '<path d="M19 12H5m6 6-6-6 6-6"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  'eye-off': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/>',
   edit: '<path d="m13.5 6.5 4 4M4 20l4-.7L20 7a2.8 2.8 0 0 0-4-4L4.7 15Z"/>',
   journal: '<rect x="6" y="3" width="14" height="18" rx="2"/><path d="M3 8h5M3 13h5M3 18h5M11 8h5M11 12h5"/>',
   flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',

@@ -1,0 +1,137 @@
+/* Dark mode: midnight plum glass. <html data-theme="dark"> turns it on (public/assets/theme.js, then lib/theme.ts).
+   It gives the tokens in theme.css dark values. Below them are the few parts that need more than a new colour. */
+html.ws-mode[data-theme="dark"] { color-scheme: dark; background: #171321; }
+html.ws-mode[data-theme="dark"] body::before {
+  background:
+    linear-gradient(118deg, transparent 52%, rgb(151 98 190 / .1) 62%, transparent 70%, rgb(151 98 190 / .08) 82%, transparent 92%),
+    radial-gradient(52rem 34rem at 82% 0%, rgb(118 68 156 / .3), transparent 70%),
+    radial-gradient(48rem 38rem at 0% 100%, rgb(104 52 138 / .26), transparent 70%),
+    #171321;
+}
+/* The cross-fade when the theme changes */
+html.ws-mode::view-transition-old(root), html.ws-mode::view-transition-new(root) { animation-duration: .35s; }
+
+[data-theme="dark"] .ws-app {
+  --heading: #f3d6f7;
+  --ink: #f8edf8;
+  --muted: #c6b6d0;
+  --plum: #e2b3f2;
+  --plum-hover: #d28cee;
+  --primary: linear-gradient(135deg, #8b36ab, #561d76);
+  --primary-bright: linear-gradient(135deg, #8d35ae, #5b2080);
+  --primary-shadow: 0 6px 16px rgb(8 3 16 / .4), inset 0 0 0 1px rgb(222 150 245 / .42), inset 0 1px 0 rgb(255 255 255 / .16);
+  --accent: #f18ab7;
+  --skip-link: #561d76;
+  --glass: linear-gradient(145deg, rgb(74 56 92 / .62), rgb(48 37 59 / .66) 42%, rgb(37 30 50 / .7));
+  --glass-line: rgb(214 168 236 / .25);
+  --glass-shadow: 0 12px 32px rgb(8 4 16 / .38), inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 30px rgb(190 120 226 / .05);
+  --soft: rgb(236 208 250 / .065);
+  --soft-hover: rgb(236 208 250 / .14);
+  --tint: rgb(198 106 232 / .2);
+  --paper: #30253b;
+  --canvas: #251e32;
+  --line: rgb(214 168 236 / .2);
+  --lavender: rgb(198 106 232 / .22);
+  --danger: #ff9dbd;
+  --danger-tint: rgb(236 84 134 / .17);
+  --danger-hover: rgb(236 84 134 / .28);
+  --danger-line: rgb(255 140 178 / .4);
+  --danger-soft: rgb(96 34 62 / .6);
+  --danger-solid: #4d2138;
+  --danger-ink: #ffdbe7;
+  --shade: 8 4 16;
+  --edge: rgb(214 168 236 / .32);
+  --veil: rgb(12 8 20 / .66);
+  --field: rgb(23 19 33 / .55);
+  --placeholder: #a996b6;
+  --popover-shadow: 0 18px 50px rgb(8 4 16 / .6);
+  --dialog-shadow: 0 24px 80px rgb(8 4 16 / .7);
+  --drawer: rgb(41 33 55 / .96);
+  --bubble: rgb(236 208 250 / .08);
+  --composer: rgb(23 19 33 / .6);
+  --avatar-ring: rgb(222 150 245 / .38);
+  --tile-shine: rgb(255 255 255 / .2);
+  --nav: transparent;
+  --nav-ink: var(--ink);
+  --nav-shadow: none;
+  --nav-active-shadow: 0 6px 18px rgb(8 3 16 / .4), inset 0 0 0 1px rgb(222 150 245 / .5), inset 0 1px 0 rgb(255 255 255 / .18);
+  --chart-grid: rgb(214 168 236 / .13);
+  --chart-tip: rgb(41 33 55 / .92);
+  --dot-fill: #2b2138;
+  --dot-line: #f8edf8;
+  --slot-1: #c48add;
+  --slot-2: #f09a66;
+  --slot-3: #6ba9ee;
+  --slot-4: #84c46c;
+  --slot-5: #ee82a6;
+  --slot-6: #d9b64c;
+  --sample-with: #c66ae8;
+  --sample-without: #f0a87f;
+  --ring-track: rgb(241 138 183 / .3);
+  --ring-fill: #f26bab;
+  --day: rgb(236 208 250 / .06);
+  --period: #7a2f56;
+  --period-hover: #8f3a66;
+  --period-soft: rgb(162 58 108 / .42);
+  --period-ink: #ffe0ec;
+  --period-flow: #ff9cc6;
+  --estimate: rgb(241 138 183 / .1);
+  --estimate-line: #f18ab7;
+  --kicker: #f7a3c7;
+  --color-rose: #f79fc4;
+  --color-rose-soft: rgb(241 138 183 / .2);
+  --color-peach-soft: #46301f;
+}
+
+/* Metric colours: --tone for lines and small icons, --tint for the filled icon tiles. */
+[data-theme="dark"] .tone-sleep { --tone: #d05ce8; --tint: #8440a8; }
+[data-theme="dark"] .tone-water { --tone: #56abf7; --tint: #1f62a6; }
+[data-theme="dark"] .tone-movement { --tone: #70cc76; --tint: #357c40; }
+[data-theme="dark"] .tone-stress { --tone: #f5a25c; --tint: #ad5b22; }
+[data-theme="dark"] .tone-weight { --tone: #f18ab7; --tint: #96386b; }
+[data-theme="dark"] .tone-danger { --tone: var(--danger); --tint: #8a2f54; }
+[data-theme="dark"] .icon-tile { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 4px 14px rgb(8 4 16 / .3); color: #fff4ff; }
+
+@supports not (backdrop-filter: blur(1px)) {
+  [data-theme="dark"] .glass { background: #30253b; }
+}
+
+/* Shell: only the open section is a filled pill, so it needs no extra marker. */
+[data-theme="dark"] .sidebar.glass { background: linear-gradient(170deg, rgb(58 45 76 / .8), rgb(41 33 55 / .78) 40%, rgb(33 26 46 / .84)); }
+[data-theme="dark"] .nav-item:not(.is-active):hover { background: var(--soft-hover); filter: none; }
+[data-theme="dark"] .nav-item.is-active { padding-left: 1.15rem; }
+[data-theme="dark"] .nav-item.is-active::before { content: none; }
+@media (max-width: 940px) and (min-width: 761px) {
+  [data-theme="dark"] .nav-item.is-active { padding-left: 0; }
+}
+@media (max-width: 760px) {
+  [data-theme="dark"] .sidebar.glass { background: var(--drawer); }
+}
+
+/* Overview: the same illustrations, cut out of their pink backgrounds. */
+[data-theme="dark"] .ov-banner img { filter: brightness(.93); }
+[data-theme="dark"] .ov-banner { background: linear-gradient(105deg, rgb(86 64 106 / .75), rgb(56 42 72 / .7) 45%, rgb(74 50 92 / .72)); }
+[data-theme="dark"] .ov-banner-woman { content: url("/assets/art/banner-woman-leaves-dark.webp"); }
+[data-theme="dark"] .ov-banner-flower { content: url("/assets/art/banner-flower-dark.webp"); -webkit-mask-image: none; mask-image: none; }
+[data-theme="dark"] .ov-banner-last { color: var(--ink); }
+[data-theme="dark"] .ov-stat :is(.ov-stat-title, .ov-stat-value) { color: var(--ink); }
+[data-theme="dark"] .ov-stat .ov-heart { color: #f26bab; }
+[data-theme="dark"] .ov-meter i { opacity: .3; }
+[data-theme="dark"] .ov-meter i.is-full { opacity: 1; }
+[data-theme="dark"] .ov-bars rect { opacity: .6; }
+[data-theme="dark"] .ov-bars rect:last-child { opacity: 1; }
+[data-theme="dark"] .ov-note.tone-danger { background: var(--danger-soft); }
+
+/* Check-in */
+[data-theme="dark"] .ci-progress span:not(.is-done) { background: rgb(236 208 250 / .16); }
+[data-theme="dark"] .ci-flag { border-top-color: var(--danger-line); }
+[data-theme="dark"] .ci-urgent-message { background: var(--danger-solid); }
+
+/* Insights and trends */
+[data-theme="dark"] .aara-ins-status--urgent { --tint: #8a2f54; }
+[data-theme="dark"] .aara-ins-status--soon { --tone: #ffbd8a; --tint: #8a4a1e; border-color: rgb(255 189 138 / .42); background: rgb(78 48 30 / .72); }
+[data-theme="dark"] button.aara-reference-button:hover { background: rgb(198 106 232 / .36); }
+[data-theme="dark"] .ins-timeline li::before { border-top-color: rgb(241 138 183 / .4); }
+[data-theme="dark"] .ins-timeline-dot { border-color: #f8edf8; }
+[data-theme="dark"] .is-today .ins-timeline-dot { border-color: var(--ring-fill); background: #2b2138; }
+[data-theme="dark"] .tr-donut-track { stroke: var(--chart-grid); }

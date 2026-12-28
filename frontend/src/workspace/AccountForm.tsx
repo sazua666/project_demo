@@ -1,11 +1,16 @@
 // The sign-in or sign-up form inside the workspace, shown in Data & privacy and in Ask Petal.
 import { useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { PasswordInput } from '../components/PasswordInput';
+import { onboardingLink } from '../lib/navigation';
 import { useSession } from '../lib/session';
 import { useWorkspace } from './WorkspaceContext';
 
 export function AccountForm() {
   const { syncMode, setSyncMode, announceSync, showToast } = useWorkspace();
   const session = useSession();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +26,7 @@ export function AccountForm() {
           full_name: field('full_name').value, phone: field('phone').value, email: field('email').value,
           password: field('password').value, consent: field('consent').checked,
         });
+        navigate(onboardingLink(pathname));
       } else {
         await session.signIn(field('email').value, field('password').value, field('remember').checked);
       }
@@ -50,7 +56,7 @@ export function AccountForm() {
           <label htmlFor="sync-email">Email</label>
           <input id="sync-email" type="email" name="email" autoComplete="email" required maxLength={254} />
           <label htmlFor="sync-password">Password</label>
-          <input id="sync-password" type="password" name="password" autoComplete="new-password" required minLength={8} maxLength={128} aria-describedby="sync-password-help" />
+          <PasswordInput id="sync-password" name="password" autoComplete="new-password" required minLength={8} maxLength={128} aria-describedby="sync-password-help" />
           <span className="sync-help" id="sync-password-help">At least 8 characters with uppercase, lowercase, a number and a symbol.</span>
           <label className="sync-check"><input type="checkbox" name="consent" required /> I agree to PMOSathi storing my account details and wellness logs to support self-management.</label>
           <button type="submit" className="button button-primary" disabled={busy}>Create account and use sync</button>
@@ -65,7 +71,7 @@ export function AccountForm() {
         <label htmlFor="sync-email">Email</label>
         <input id="sync-email" type="email" name="email" autoComplete="email" required maxLength={254} />
         <label htmlFor="sync-password">Password</label>
-        <input id="sync-password" type="password" name="password" autoComplete="current-password" required maxLength={128} />
+        <PasswordInput id="sync-password" name="password" autoComplete="current-password" required maxLength={128} />
         <label className="sync-check"><input type="checkbox" name="remember" /> Keep me signed in for 30 days</label>
         <button type="submit" className="button button-primary" disabled={busy}>Sign in and use sync</button>
       </form>

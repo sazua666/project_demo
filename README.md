@@ -52,6 +52,7 @@ Open <http://127.0.0.1:8000>. The database `data/pmos.sqlite3` is created on fir
 **My Dashboard** has a **Use demo account** button that fills in `demo.pmos@example.test` and its password.
 
 - **Its data never goes stale.** `backend/services/demo_data.py` builds it from a fixed seed with dates relative to today. When the dashboard opens, the server rebuilds it if it was written on another day (`POST /api/demo/reset`, which refuses every other account). Changes made during a demo last until the next day.
+- **Dark mode** is the sun and moon switch in the top bar. On phones it is in the profile menu instead. It covers every dashboard section; the home page, Lifestyle guide and sign-in page stay light. Until you use the switch, the dashboard follows your system's setting. The choice is kept in this browser.
 - **Reset demo**, in the profile menu and on Data & privacy, rebuilds it at any time. It keeps the account and its Bloom Circle posts.
 
 - Each account gets app check-ins, daily metrics, meals chosen from `database/foods_demo.csv` (respecting diet and listed allergies), exercise and, on the PMOS track, periods and daily symptom scores.
@@ -77,21 +78,25 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 | Section | What it does |
 | --- | --- |
-| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); a chart of sleep, water, stress or movement over 7 days, 4 weeks or 3 months; a cycle snapshot (cycle day, last recorded period, last cycle length, the range of logged cycles and an estimate of the next period); and a note for the day |
+| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); **Today's plan** in short; a chart of sleep, water, stress or movement over 7 days, 4 weeks or 3 months; a cycle snapshot (cycle day, last recorded period, last cycle length, the range of logged cycles and an estimate of the next period); and a note for the day |
 | Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Small drops show the logged flow, and dashed days show when the next period may start |
 | Daily check-in (`check-in`) | Three optional steps with a progress bar: daily wellbeing, cycle and symptoms, movement and food. Age, height, weight and food preferences carry over from the last check-in, and it can be saved from any step. A panel for symptoms that need medical care is always available |
-| Your insights (`insights`) | Opens with two cards, **Insights** and **Trends**. **Insights** (`?view=insights`): one main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary. **Trends** (`?view=trends`; the old `/dashboard/trends` address goes there): 14, 28 or 90 days of sleep, water, stress, weekly exercise and weight lines, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
-| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection on the logged food preference (vegetarian when none is logged). **Vegetarian**, **Vegan**, **With eggs** and **Meat or fish** switch it like that preference: With eggs adds the egg dishes and Meat or fish shows all 17. Egg dishes are marked "Contains egg" and meat and fish "Non-vegetarian" |
+| Your insights (`insights`) | Two tabs, **Insights** and **Trends**; saving a check-in opens Insights. **Insights**: anything that needs care first (emergency, same day, or book a clinician visit) with what prompted it; **Your plan for today**, a breakfast, lunch and dinner with macros and recipes, and two or three activities; **Your week**, seven days of meals and exercise with a daily calorie aim (signed-in accounts with a profile and a weight); the last 7 days of sleep, water, movement and stress compared with the 7 before; cycle facts and a timeline of period starts; weight, BMI and the most frequent symptoms; everyday next steps one topic at a time; and questions for a doctor to tick, which go into the downloadable visit summary. **Trends** (`?view=trends`; the old `/dashboard/trends` address goes there): 14, 28 or 90 days of sleep, water, stress, weekly exercise and weight lines, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
+| Food guide (`food`) | Today's three meal ideas, then all 17 home-style recipes under **All**, **Veg**, **Egg** and **Non-veg** tabs that never overlap, grouped into breakfast, lunch and dinner. It opens on Veg for vegetarians and vegans and on All for everyone else; vegan dishes sit under Veg with a Vegan label. Each card shows protein, carbs, fat, calories and the glycemic index (GI) level, and opens the recipe |
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
 | Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
 | Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed. Source numbers on Your insights open the matching source here |
+| Set up your profile (`onboarding`) | Opens once after creating an account: three short steps about you, your health, and food and activity. It can be skipped and finished later from the profile |
+| Your profile (`profile`) | Opened with **View profile** in the profile menu. Shows the account details and every setup answer. **Edit profile** changes any of them: name, phone and email need the current password, setup answers (track included) do not, and a new password signs out other devices |
 | Data & privacy (`privacy`) | Download and import logs as JSON, delete personal logs, delete the account (password required) |
 
-**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **View profile** and **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
 
 **Next-period estimate** (`frontend/src/lib/prediction.ts`): the last start plus the average of the last three cycle lengths, shown as a window from the shortest to the longest of them. It needs two complete cycles, and it is hidden for the rest of a cycle in which a possible pregnancy or an urgent symptom is logged. It is labelled an estimate and says nothing about ovulation or fertility.
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
+
+**Today's plan** (`frontend/src/lib/plan.ts`) picks recipes and movement with fixed rules, so it also works without an account. It leaves out dishes that do not fit the diet, the profile's allergies or a dairy-free or gluten-free preference, and turns gentle after a short night, high stress, heavy flow, cramps or fatigue. An urgent sign pauses it, a possible pregnancy pauses exercise and the weekly plan, and anyone under 18 gets no minutes or calorie aims. **Your week** comes from the server's plan engine. Both sets of rules are in [docs/plan_rules.md](docs/plan_rules.md).
 
 **Ask Petal** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
 
@@ -105,7 +110,7 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 The checks use the chatbot's keyword rules, so they can miss messages worded unexpectedly. There is no human moderator.
 
-The rules behind the older API features: [plans](docs/plan_rules.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
+The rules in detail: [plans](docs/plan_rules.md), [recipe nutrition](docs/recipe_nutrition.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
 
 ## Checks
 
@@ -116,7 +121,7 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
 | `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
-| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, charts, the period estimate, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
+| `npm test` (in `frontend/`) | Unit tests for the guidance rules, today's plan, log import, the Overview helpers, charts, the period estimate, profile answers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
 
 ## Project structure
@@ -136,10 +141,10 @@ frontend/
   src/main.tsx       entry point; App.tsx holds the routes
   src/site/          landing page, lifestyle guide, My Dashboard sign-in, header and footer
   src/community/     Bloom Circle
-  src/workspace/     the dashboard sections, one component per section, shared parts (ui/) and stylesheets (styles/theme.css holds the design tokens)
-  src/lib/           API client, guidance rules, Overview helpers, chart geometry, period estimate, recipes, photo credits, log import, dates, session
+  src/workspace/     the dashboard sections, one component per section, shared parts (ui/) and stylesheets (styles/theme.css holds the design tokens, styles/dark.css their dark mode values)
+  src/lib/           API client, guidance rules, today's plan, Overview and insight helpers, chart geometry, period estimate, profile answers, recipes, photo credits, log import, dates, session, light and dark theme
   src/components/    logo, icons, intro animation, scroll reveal
-  public/assets/     fonts, favicon, illustrations (art/) and photos (photos/)
+  public/assets/     theme.js (sets the theme before the first paint), fonts, favicon, illustrations (art/) and photos (photos/)
   dist/              the build (not committed)
 knowledge_base/      draft notes the chat answers from
 scripts/             seed, demo check, chat scorer
@@ -149,7 +154,7 @@ docs/                rules, ER diagram, demo script
 
 Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in the insights API). npm packages: React, React DOM and React Router, with Vite, TypeScript, Tailwind CSS and Vitest for building and testing. The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/public/assets/fonts/`.
 
-**Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts`. Each recipe window names its photo's author and licence, and a line under the home page's topic photos names theirs. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups.
+**Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts`. Each recipe window names its photo's author and licence, and a line under the home page's topic photos names theirs. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups. The two `-dark` files are the Overview banner's illustrations with the pink background removed.
 
 ## Settings and security
 
@@ -165,18 +170,20 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 **Health content**
 
 - Food values are **project demo estimates per 100 g**, not IFCT or INDB data. The app's pages do not say so.
-- Only six allergens are checked: peanut, milk, wheat, soy, egg and fish. The app's pages do not say this either.
+- Only seven allergens are recognised: peanut, milk, wheat, soy, egg, fish and coconut. The app asks anyone who listed an allergy to check the ingredients, but does not say which ones it recognises.
 - The PCOS/PMOS food tags are a simple rule of this project, not a clinical classification.
 - The next-period estimate is simple arithmetic on past cycles. PCOS/PMOS cycles can be irregular, so it can be wrong by weeks.
-- The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian and carry no nutrition values.
+- The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian. Their calories, macros and GI levels are estimates worked out from the ingredients, not measured; the amounts, sources and assumptions are in [docs/recipe_nutrition.md](docs/recipe_nutrition.md).
+- The exercise ideas are general suggestions for healthy adults and have not been reviewed by a clinician or a trainer.
 - The helpline numbers in the chat, Bloom Circle and footer (112 and Tele-MANAS 14416) **have not been verified**.
 - The notes in `knowledge_base/` and the Lifestyle guide have not been medically reviewed.
 - The chat and Bloom Circle checks match keywords. They can miss urgent messages that are worded unexpectedly, misspelt or in Hindi or Hinglish.
 
 **Accounts and data**
 
-- Profiles cannot be completed or edited from the app: accounts created there have no profile, so the energy split in Trends stays hidden for them. The older profile, plan, food-log and cycle APIs still work and are tested.
-- There is no password change, password recovery or email verification.
+- Setup questions can be skipped. Until they are answered, the energy split in Trends stays hidden. The older plan, food-log and cycle APIs still work and are tested, but no screen uses them.
+- The daily check-in asks for height, age and diet separately; it does not read or change the profile.
+- There is no password recovery or email verification. The demo account's email and password cannot be changed.
 - Browser-only check-ins are not encrypted and can be lost when site data is cleared.
 - Everything is stored unencrypted in one SQLite file.
 - Bloom Circle has no human moderators, no editing and no notifications.
@@ -188,20 +195,30 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 - The interface was checked with Playwright in Chromium at desktop and phone widths. Not checked: Firefox, Safari, real phones, screen readers or a printer.
 - Some "today" checks use the server's date, so a server in another time zone could disagree with the browser.
 
-## SQLite now, MySQL later
+## SQLite now, Supabase PostgreSQL later
 
-SQLite keeps the demo to one file with nothing to install. MySQL is planned for after the demo, when several people need to use one server. It is not started, and it is more than a change of connection string:
+SQLite keeps the demo to one file with nothing to install. Supabase PostgreSQL is planned for after the demo, when several people need to use one server. It is not started, and it is more than a change of connection string.
 
-| Today | Needed for MySQL |
+Only the database is planned to move. Sign-in stays as it is (Argon2 hashes and server-side sessions), and Supabase Auth is not part of the plan.
+
+| Today | Needed for PostgreSQL |
 | --- | --- |
-| `sqlite3` with `?` placeholders | A MySQL driver with its own placeholders and connection handling |
-| `ON CONFLICT ...` | `ON DUPLICATE KEY UPDATE` or `INSERT IGNORE` |
-| `RETURNING` | Read `lastrowid`, then select |
-| `json_extract` on a TEXT column | A JSON column and MySQL's JSON functions |
-| `PRAGMA`, `executescript`, WAL mode | Remove; manage the schema with migration scripts |
+| `sqlite3` with `?` placeholders | A PostgreSQL driver such as `psycopg`, with `%s` placeholders and connection pooling |
+| `INTEGER PRIMARY KEY` numbers rows by itself | `GENERATED BY DEFAULT AS IDENTITY`, with each counter moved past the copied ids |
 | TEXT dates with `CHECK (day IS date(day))` | `DATE` columns |
-| TEXT primary and unique keys | `VARCHAR` with a length |
-| Partial unique indexes (`... WHERE post_id IS NOT NULL`) | Separate report tables or generated columns |
+| TEXT timestamps | `TIMESTAMPTZ` columns |
+| JSON in TEXT columns, `json_valid` and `json_extract` | `JSONB` columns and the `->>` operator |
+| `REAL` numbers | `DOUBLE PRECISION` |
+| `executemany` on the connection | `executemany` on a cursor |
+| `PRAGMA`, `executescript`, WAL mode and the upgrade steps in `database.py` | Remove; manage the schema with migration scripts |
 | `sqlite3.Row` and SQLite exceptions | The driver's row and error types |
 
-The SQL for the newer features is already in `backend/repos/`. Account, profile and session SQL is still inside `backend/main.py` and `backend/deps.py` and should be moved out first. The demo food loader and the seed and check scripts also use SQLite directly. Existing data would need a one-off copy script.
+`ON CONFLICT`, `RETURNING` and the partial unique indexes work in PostgreSQL too.
+
+Before starting:
+
+- **Lock down Supabase's Data API.** It can expose tables to anyone who has the project's public key. Turn it off, or enable Row Level Security on every table.
+- **Keep the connection string in `.env`,** used by the server only. The browser still calls only `/api/*`.
+- **Move the remaining SQL first.** The SQL for the newer features is in `backend/repos/`, but account, profile and session SQL, among others, is still inside `backend/main.py` and `backend/deps.py`.
+- **Update what else uses SQLite directly:** the demo food loader, the seed and check scripts, and the tests.
+- **Copy existing data** with a one-off script.

@@ -11,9 +11,11 @@ import { PREDICTION_NOTE, predictPeriod, type Prediction } from '../lib/predicti
 import { useSession } from '../lib/session';
 import { glassCount } from '../lib/takeaway';
 import type { Entry } from '../lib/types';
+import { TodayCard } from './TodayPlan';
 import { METRICS, MetricChart } from './ui/MetricChart';
 import { PageHeader } from './ui/PageHeader';
 import { Segmented } from './ui/Segmented';
+import { usePlan } from './usePlan';
 import { useWorkspace } from './WorkspaceContext';
 
 const sign = (value: number) => (value > 0 ? '+' : '−');
@@ -130,7 +132,7 @@ function WeekCard() {
 
 const paused = 'Paused because a check-in this cycle mentions a possible pregnancy or an urgent symptom.';
 
-function NextPeriod({ prediction }: { prediction: Prediction }) {
+export function NextPeriod({ prediction }: { prediction: Prediction }) {
   if (prediction.status !== 'ready') {
     return <div><dt>Next period</dt><dd><small>{prediction.status === 'paused' ? paused : 'Not enough data yet. Log at least two complete cycles.'}</small></dd></div>;
   }
@@ -179,7 +181,7 @@ function NoteCard({ note }: { note: Note }) {
       <div>
         <h2 id="ov-note-title">{note.title}</h2>
         <p>{note.body}</p>
-        {care && <Link to="/dashboard/insights?view=insights" className="text-link">View your insights <Icon name="arrow-right" size={15} /></Link>}
+        {care && <Link to="/dashboard/insights" className="text-link">View your insights <Icon name="arrow-right" size={15} /></Link>}
       </div>
       {!care && <span className="ov-note-script" aria-hidden="true">You’ve got this!</span>}
     </section>
@@ -188,6 +190,7 @@ function NoteCard({ note }: { note: Note }) {
 
 export function Overview() {
   const { records } = useWorkspace();
+  const account = usePlan();
   const name = firstName(useSession().info?.user?.full_name);
   const latest = records[0];
   const guidance = getGuidance(latest || {}, new Date(), records);
@@ -199,6 +202,7 @@ export function Overview() {
       <Banner loggedToday={latest?.date === today()} lastDate={latest?.date} />
       {note.tone === 'care' && <NoteCard note={note} />}
       <div className="ov-stats">{buildStats(records, latest, movementUnit(latest)).map(stat => <StatCard key={stat.title} stat={stat} />)}</div>
+      <TodayCard account={account} />
       <div className="ov-grid">
         <WeekCard />
         <CycleCard records={records} />

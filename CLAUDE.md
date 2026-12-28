@@ -4,7 +4,7 @@ PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general
 
 ## Stack
 - Backend: FastAPI + Pydantic. Frontend: React 19 + TypeScript + Vite + Tailwind CSS v4 in frontend/, built to frontend/dist and served by FastAPI. No CDN scripts, styles or fonts (decided 2026-12-17: the user asked to move from vanilla JS to React).
-- Database: SQLite through the stdlib sqlite3 module (backend/database.py). MySQL is a planned post-demo migration, so keep SQL out of route handlers.
+- Database: SQLite through the stdlib sqlite3 module (backend/database.py). Supabase PostgreSQL is a planned post-demo migration, so keep SQL out of route handlers.
 - Auth: Argon2 password hashes, HttpOnly session cookie, token hashes in SQLite. Do not weaken any of it.
 - Build: cd frontend && npm install && npm run build (again after any frontend change). Dev: npm run dev in frontend/ (http://127.0.0.1:5173, proxies /api to port 8000).
 - Run: python -m uvicorn backend.main:app --reload   (open http://127.0.0.1:8000)
@@ -22,6 +22,7 @@ PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general
 - Nutrition data: database/foods_demo.csv is a project demo estimate, assumed per 100 g, not IFCT/INDB. Say so in the README and docs; the pages do not carry the note (decided 2026-12-10).
 - Period estimate (decided 2026-12-28): frontend/src/lib/prediction.ts, always labelled an estimate and not medical advice or contraception, hidden under two complete cycles, on possible pregnancy and on urgent signs. No ovulation or fertility claims.
 - Dashboard design: tokens in src/workspace/styles/theme.css, shared classes in ui.css, shared components in src/workspace/ui/. Use them instead of one-off styles, and keep them off the public pages.
+- Dark mode: <html data-theme> is set by public/assets/theme.js before the first paint, then by src/lib/theme.ts. Never hard-code a colour in a dashboard stylesheet: add a token to theme.css and its dark value to dark.css (Bloom Circle can use Tailwind's dark: variant). Public pages stay light.
 - Demo and seed data is synthetic and must be labelled as such in the README and docs; the pages show no badge (decided 2026-12-10).
 - Do not add Python dependencies without telling me first. Never commit .env, data/ or .venv.
 

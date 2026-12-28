@@ -88,7 +88,8 @@ class RuleTests(unittest.TestCase):
     def test_allergy_words(self):
         self.assertEqual(listed_allergens("Peanuts, LACTOSE and soya"), {"peanut", "milk", "soy"})
         self.assertEqual(listed_allergens("ground nuts; gluten; eggs"), {"peanut", "wheat", "egg"})
-        self.assertEqual(listed_allergens("eggplant, shellfish, buckwheat, coconut"), set())
+        self.assertEqual(listed_allergens("eggplant, shellfish, buckwheat"), set())
+        self.assertEqual(listed_allergens("Coconut"), {"coconut"})
         self.assertEqual(listed_allergens("Nuts"), {"peanut"})
 
     def test_kcal_share_adds_to_100(self):

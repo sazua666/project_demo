@@ -20,9 +20,13 @@ def save(db, user_id: int, day: str, answers: dict):
 
 
 def latest_weight(db, user_id: int) -> float | None:
+    """The newest weight from either kind of check-in. On the same day the app's check-in wins, as in services/entries.py."""
     row = db.execute(
-        """SELECT json_extract(answers, '$.weight_kg') AS weight FROM daily_checkins
-           WHERE user_id = ? AND json_extract(answers, '$.weight_kg') IS NOT NULL ORDER BY day DESC LIMIT 1""",
-        (user_id,),
+        """SELECT weight FROM (
+               SELECT day, json_extract(payload, '$.weight') AS weight, 1 AS from_app FROM wellness_entries WHERE user_id = ?
+               UNION ALL
+               SELECT day, json_extract(answers, '$.weight_kg'), 0 FROM daily_checkins WHERE user_id = ?
+           ) WHERE weight IS NOT NULL ORDER BY day DESC, from_app DESC LIMIT 1""",
+        (user_id, user_id),
     ).fetchone()
     return row["weight"] if row else None

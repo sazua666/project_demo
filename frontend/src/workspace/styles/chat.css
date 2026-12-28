@@ -25,17 +25,17 @@
 .chat-avatar { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--primary); }
 .chat-bubble { display: grid; flex: 1; gap: .3rem; min-width: 0; }
 .chat-row--user .chat-bubble { padding: .8rem 1.2rem; border-radius: 22px 22px 6px 22px; background: var(--primary); color: #fff; }
-.chat-row--assistant .chat-bubble { padding: .9rem 1.2rem; border-radius: 6px 22px 22px 22px; background: rgb(255 255 255 / .62); }
+.chat-row--assistant .chat-bubble { padding: .9rem 1.2rem; border-radius: 6px 22px 22px 22px; background: var(--bubble); }
 .chat-who { color: var(--plum); font-weight: 700; }
 .chat-text { font-size: 1.07rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 /* Urgent replies: a heavy border and a written label, so colour is never the only signal. */
-.chat-row--escalate .chat-bubble { border: 2px solid var(--danger); background: #fde6ed; }
+.chat-row--escalate .chat-bubble { border: 2px solid var(--danger); background: var(--danger-solid); }
 .chat-urgent { display: inline-flex; align-items: center; gap: .5rem; color: var(--danger); }
 .chat-typing { display: flex; align-items: center; gap: .9rem; margin-top: 1.5rem; }
 
 .chat-dock { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; width: 100%; max-width: 60rem; margin: 0 auto; padding-top: .6rem; }
-.chat-error { padding: .7rem 1rem; border: 1px solid #f3bfd0; border-radius: 14px; background: var(--danger-tint); color: var(--danger); }
-.chat-composer { display: flex; align-items: flex-end; gap: .6rem; padding: .4rem .4rem .4rem 1.3rem; border: 1px solid #fff; border-radius: 28px; background: rgb(255 255 255 / .8); box-shadow: var(--glass-shadow); }
+.chat-error { padding: .7rem 1rem; border: 1px solid var(--danger-line); border-radius: 14px; background: var(--danger-tint); color: var(--danger); }
+.chat-composer { display: flex; align-items: flex-end; gap: .6rem; padding: .4rem .4rem .4rem 1.3rem; border: 1px solid var(--edge); border-radius: 28px; background: var(--composer); box-shadow: var(--glass-shadow); }
 .chat-composer:focus-within { outline: 2px solid var(--plum-hover); outline-offset: 2px; }
 /* field-sizing lets the box grow with the text, up to max-height, without any script. */
 .chat-composer textarea { flex: 1; min-height: 44px; max-height: 11rem; padding: .7rem 0; border: 0; outline: 0; background: transparent; resize: none; field-sizing: content; }

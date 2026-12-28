@@ -252,8 +252,10 @@ def new_account(check: Checker):
     details = {"full_name": "Demo Check Two", "phone": "9876543211", "email": f"check-{uuid4().hex[:12]}@example.test"}
     check.check(who, client, "PUT", "/api/account", expect=403, data={**details, "password": "Wrong-password-1!"})
     check.check(who, client, "PUT", "/api/account", data={**details, "password": PASSWORD}, contains="Demo Check Two")
-    check.check(who, client, "DELETE", "/api/account", expect=403, data={"password": "Wrong-password-1!"})
-    check.check(who, client, "DELETE", "/api/account", expect=204, data={"password": PASSWORD})
+    changed = "Changed-password-9!"
+    check.check(who, client, "PUT", "/api/account/password", expect=204, data={"password": PASSWORD, "new_password": changed})
+    check.check(who, client, "DELETE", "/api/account", expect=403, data={"password": PASSWORD})
+    check.check(who, client, "DELETE", "/api/account", expect=204, data={"password": changed})
     check.check(who, client, "GET", "/api/session", contains='"authenticated":false')
 
 
