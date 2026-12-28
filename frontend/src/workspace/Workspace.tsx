@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 're
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { LogoMark } from '../components/Logo';
-import * as api from '../lib/api';
 import { readable, today } from '../lib/dates';
 import { getGuidance } from '../lib/guidance';
 import { firstName } from '../lib/overview';
@@ -19,6 +18,8 @@ import { InsightsHub } from './InsightsHub';
 import { Trends } from './Trends';
 import { AskPetal } from './AskPetal';
 import { DataPrivacy } from './DataPrivacy';
+import { Onboarding } from './Onboarding';
+import { ProfilePage } from './ProfilePage';
 import { BloomCircle } from '../community/BloomCircle';
 import { PostPage } from '../community/PostPage';
 import { signInLink } from '../community/shared';
@@ -38,7 +39,9 @@ const nav: NavItem[] = [
   { id: 'evidence', label: 'Evidence library', icon: 'book' },
   { id: 'privacy', label: 'Data & privacy', icon: 'shield' },
 ];
-const SECTIONS = nav.map(item => item.id);
+// Pages opened from the profile menu or after signing up, so they are not in the sidebar.
+const otherPages: Record<string, string> = { profile: 'Your profile', onboarding: 'Set up your profile' };
+const SECTIONS = [...nav.map(item => item.id), ...Object.keys(otherPages)];
 
 export function WorkspacePage() {
   // /dashboard/bloom-circle/:postId has no :section part.
@@ -97,7 +100,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
       main.current?.focus({ preventScroll: true });
     }
     const item = nav.find(entry => entry.id === section);
-    document.title = `${item?.label || 'Wellness'} · ${BRAND}`;
+    document.title = `${item?.label || otherPages[section] || 'Wellness'} · ${BRAND}`;
     const notice = (location.state as { notice?: string } | null)?.notice;
     if (notice) showToast(notice);
   }, [section, location.key, location.state, showToast]);
@@ -146,7 +149,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
             <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} tone={logoTone} /><BrandWord /></Link>
           </div>
           <div className="topbar-actions">
-            {section !== 'overview' && section !== 'check-in' && (
+            {section !== 'overview' && section !== 'check-in' && section !== 'onboarding' && (
               <button className="button button-primary header-log" type="button" onClick={() => workspace.openCheckin('daily')}>
                 <Icon name={loggedToday ? 'edit' : 'plus'} size={17} /> <span>{loggedToday ? 'Edit' : 'Log'} check-in</span>
               </button>
@@ -183,6 +186,9 @@ function Section({ section, postId }: { section: string; postId?: string }) {
     case 'bloom-circle':
       if (!session.info?.authenticated) return <Navigate to={signInLink(location.pathname)} replace />;
       return postId ? <PostPage /> : <BloomCircle />;
+    case 'profile': case 'onboarding':
+      if (!session.info?.authenticated) return <Navigate to={signInLink(location.pathname)} replace />;
+      return section === 'profile' ? <ProfilePage /> : <Onboarding />;
     case 'cycle': return <CycleTracker />;
     case 'check-in': return <CheckIn key={`${state.date || today()}-${location.key}`} section={state.section} date={state.date} />;
     case 'insights': {
@@ -214,10 +220,10 @@ function ThemeSwitch({ inMenu }: { inMenu?: boolean }) {
   );
 }
 
-// The account menu, opened from the foot of the sidebar or the avatar at the top right: the profile details,
-// Edit profile, dark mode (on phones), Data & privacy, and log in or out.
+// The account menu, opened from the foot of the sidebar or the avatar at the top right: who is signed in,
+// View profile, dark mode (on phones), Data & privacy, and log in or out.
 function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof usePopover>; id: string; up?: boolean; onSignOut: () => void }) {
-  const { setDialog, askResetDemo } = useWorkspace();
+  const { askResetDemo } = useWorkspace();
   const session = useSession();
   const user = session.info?.user;
   const close = () => menu.setOpen(false);
@@ -227,12 +233,11 @@ function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof useP
         <dl className="ws-details">
           <div><dt>Name</dt><dd>{user.full_name}</dd></div>
           <div><dt>Email</dt><dd>{user.email}</dd></div>
-          <div><dt>Phone</dt><dd>{user.phone}</dd></div>
         </dl>
       ) : (
         <dl className="ws-details"><div><dt>Not signed in</dt><dd>Logs stay in this browser.</dd></div></dl>
       )}
-      {user && <button type="button" className="ws-menu-item" onClick={() => { close(); setDialog({ kind: 'edit-profile' }); }}><Icon name="edit" size={17} /> Edit profile</button>}
+      {user && <Link to="/dashboard/profile" className="ws-menu-item" onClick={close}><Icon name="user" size={17} /> View profile</Link>}
       <ThemeSwitch inMenu />
       <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
       {session.info?.demo && <button type="button" className="ws-menu-item" onClick={() => { close(); askResetDemo(); }}><Icon name="cycle" size={17} /> Reset demo</button>}
@@ -305,9 +310,7 @@ function Reminders() {
 }
 
 function WorkspaceDialog() {
-  const { dialog, setDialog, deleteAccount, showToast } = useWorkspace();
-  const session = useSession();
-  const user = session.info?.user;
+  const { dialog, setDialog, deleteAccount } = useWorkspace();
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -324,7 +327,7 @@ function WorkspaceDialog() {
     if (!dialog && modal.open) modal.close();
   }, [dialog]);
 
-  // Both forms send the password; a wrong one clears that field and shows the server's message.
+  // A wrong password clears the field and shows the server's message.
   async function submit(event: FormEvent<HTMLFormElement>, work: (value: (name: string) => string) => Promise<void>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -343,12 +346,6 @@ function WorkspaceDialog() {
     } finally {
       setBusy(false);
     }
-  }
-
-  async function saveProfile(value: (name: string) => string) {
-    await api.updateAccount({ full_name: value('full_name'), phone: value('phone'), email: value('email'), password: value('password') });
-    await session.refresh();
-    showToast('Your profile is saved.');
   }
 
   const close = () => setDialog(null);
@@ -375,26 +372,6 @@ function WorkspaceDialog() {
             <div className="dialog-actions">
               <button className="button button-outline" type="button" onClick={close}>Cancel</button>
               <button className="button button-danger" type="submit" disabled={busy}><Icon name="trash" size={17} /> Delete my account</button>
-            </div>
-          </form>
-        </>
-      )}
-      {dialog?.kind === 'edit-profile' && user && (
-        <>
-          <div className="dialog-head"><h2 id="dialog-title">Edit profile</h2><button className="icon-button" type="button" aria-label="Close dialog" onClick={close}><Icon name="close" size={21} /></button></div>
-          <form className="dialog-form" onSubmit={event => submit(event, saveProfile)}>
-            <label htmlFor="profile-name">Full name</label>
-            <input id="profile-name" type="text" name="full_name" autoComplete="name" required maxLength={100} defaultValue={user.full_name} />
-            <label htmlFor="profile-phone">Phone</label>
-            <input id="profile-phone" type="tel" name="phone" autoComplete="tel" required maxLength={25} defaultValue={user.phone} />
-            <label htmlFor="profile-email">Email</label>
-            <input id="profile-email" type="email" name="email" autoComplete="email" required maxLength={254} defaultValue={user.email} />
-            <label htmlFor="profile-password">Current password, to confirm the change</label>
-            <input ref={password} id="profile-password" type="password" name="password" autoComplete="current-password" required maxLength={128} aria-describedby="profile-error" />
-            <p className="form-error" id="profile-error" role="alert">{error}</p>
-            <div className="dialog-actions">
-              <button className="button button-outline" type="button" onClick={close}>Cancel</button>
-              <button className="button button-primary" type="submit" disabled={busy}>Save changes</button>
             </div>
           </form>
         </>

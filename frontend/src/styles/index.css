@@ -14,6 +14,7 @@
 @import "../workspace/styles/insights.css";
 @import "../workspace/styles/trends.css";
 @import "../workspace/styles/chat.css";
+@import "../workspace/styles/profile.css";
 /* Dark mode for all of the above. Last, so its component adjustments win. */
 @import "../workspace/styles/dark.css";
 

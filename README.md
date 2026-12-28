@@ -86,9 +86,11 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
 | Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
 | Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed. Source numbers on Your insights open the matching source here |
+| Set up your profile (`onboarding`) | Opens once after creating an account: three short steps about you, your health, and food and activity. It can be skipped and finished later from the profile |
+| Your profile (`profile`) | Opened with **View profile** in the profile menu. Shows the account details and every setup answer. **Edit profile** changes any of them: name, phone and email need the current password, setup answers (track included) do not, and a new password signs out other devices |
 | Data & privacy (`privacy`) | Download and import logs as JSON, delete personal logs, delete the account (password required) |
 
-**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
+**Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **View profile** and **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
 
 **Next-period estimate** (`frontend/src/lib/prediction.ts`): the last start plus the average of the last three cycle lengths, shown as a window from the shortest to the longest of them. It needs two complete cycles, and it is hidden for the rest of a cycle in which a possible pregnancy or an urgent symptom is logged. It is labelled an estimate and says nothing about ovulation or fertility.
 
@@ -117,7 +119,7 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
 | `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
-| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, charts, the period estimate, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
+| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, charts, the period estimate, profile answers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
 
 ## Project structure
@@ -138,7 +140,7 @@ frontend/
   src/site/          landing page, lifestyle guide, My Dashboard sign-in, header and footer
   src/community/     Bloom Circle
   src/workspace/     the dashboard sections, one component per section, shared parts (ui/) and stylesheets (styles/theme.css holds the design tokens, styles/dark.css their dark mode values)
-  src/lib/           API client, guidance rules, Overview helpers, chart geometry, period estimate, recipes, photo credits, log import, dates, session, light and dark theme
+  src/lib/           API client, guidance rules, Overview helpers, chart geometry, period estimate, profile answers, recipes, photo credits, log import, dates, session, light and dark theme
   src/components/    logo, icons, intro animation, scroll reveal
   public/assets/     theme.js (sets the theme before the first paint), fonts, favicon, illustrations (art/) and photos (photos/)
   dist/              the build (not committed)
@@ -176,8 +178,9 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 
 **Accounts and data**
 
-- Profiles cannot be completed or edited from the app: accounts created there have no profile, so the energy split in Trends stays hidden for them. The older profile, plan, food-log and cycle APIs still work and are tested.
-- There is no password change, password recovery or email verification.
+- Setup questions can be skipped. Until they are answered, the energy split in Trends stays hidden. The older plan, food-log and cycle APIs still work and are tested, but no screen uses them.
+- The daily check-in asks for height, age and diet separately; it does not read or change the profile.
+- There is no password recovery or email verification. The demo account's password cannot be changed.
 - Browser-only check-ins are not encrypted and can be lost when site data is cleared.
 - Everything is stored unencrypted in one SQLite file.
 - Bloom Circle has no human moderators, no editing and no notifications.

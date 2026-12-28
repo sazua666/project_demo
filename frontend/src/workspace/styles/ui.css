@@ -74,7 +74,7 @@
 
 /* Chips: a single tappable pill, as a button or a label around a hidden radio or checkbox */
 .chip { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); color: var(--ink); font-weight: 600; line-height: 1.3; cursor: pointer; transition: background-color .18s ease; }
-.chip:hover:not(:disabled) { background: var(--soft-hover); }
+.chip:hover:not(:disabled):not([aria-pressed="true"]):not(:has(:checked)) { background: var(--soft-hover); }
 .chip[aria-pressed="true"], .chip:has(:checked) { background: var(--primary); box-shadow: var(--primary-shadow); color: #fff; }
 .chip:has(:focus-visible) { outline: 2px solid var(--plum-hover); outline-offset: 3px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: .5rem; }

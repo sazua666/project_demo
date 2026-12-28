@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { Logo, LogoMark } from '../components/Logo';
-import { safeNext } from '../lib/navigation';
+import { onboardingLink, safeNext } from '../lib/navigation';
 import { DEMO_ACCOUNT, useSession } from '../lib/session';
 
 
@@ -49,7 +49,7 @@ export function DashboardEntry() {
       } else {
         await session.signIn(field('email').value, field('password').value, field('remember').checked);
       }
-      navigate(next, { replace: true });
+      navigate(mode === 'register' ? onboardingLink(next) : next, { replace: true });
     } catch (problem) {
       setJustSignedIn(false);
       field('password').value = '';

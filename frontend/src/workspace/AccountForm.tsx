@@ -1,11 +1,15 @@
 // The sign-in or sign-up form inside the workspace, shown in Data & privacy and in Ask Petal.
 import { useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { onboardingLink } from '../lib/navigation';
 import { useSession } from '../lib/session';
 import { useWorkspace } from './WorkspaceContext';
 
 export function AccountForm() {
   const { syncMode, setSyncMode, announceSync, showToast } = useWorkspace();
   const session = useSession();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +25,7 @@ export function AccountForm() {
           full_name: field('full_name').value, phone: field('phone').value, email: field('email').value,
           password: field('password').value, consent: field('consent').checked,
         });
+        navigate(onboardingLink(pathname));
       } else {
         await session.signIn(field('email').value, field('password').value, field('remember').checked);
       }

@@ -1,4 +1,5 @@
 // Browser side of the PMOSathi API. The browser only ever calls /api/*.
+import type { Profile } from './profile';
 import type { Entry, SessionInfo } from './types';
 
 export class ApiError extends Error {
@@ -57,6 +58,11 @@ export const deleteAccount = (password: string) => api<null>('account', { method
 export type AccountDetails = { full_name: string; phone: string; email: string };
 // The current password confirms the change.
 export const updateAccount = (details: AccountDetails & { password: string }) => api<AccountDetails>('account', { method: 'PUT', body: details });
+// The onboarding answers. profile is null until they are saved for the first time; saving again replaces them.
+export type Me = { full_name: string; email: string; track: string | null; profile: Profile | null };
+export const getMe = () => api<Me>('me');
+export const saveProfile = (profile: Profile) => api<{ next: string }>('profile', { method: 'PUT', body: profile });
+export const changePassword = (password: string, newPassword: string) => api<null>('account/password', { method: 'PUT', body: { password, new_password: newPassword } });
 export const readEntries = async () => (await api<{ entries: Entry[] }>('entries')).entries;
 export const putEntry = (entry: Entry) => api<Entry>(`entries/${encodeURIComponent(entry.date)}`, { method: 'PUT', body: entry });
 export const clearEntries = () => api<null>('entries', { method: 'DELETE' });

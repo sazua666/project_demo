@@ -39,7 +39,7 @@ The other 28 people in `database/pmos_users_synthetic.csv` can sign in the same 
 ## 2. My Dashboard and sign-in (30 seconds)
 
 1. Click **My Dashboard**. Click **Use demo account**, then **Sign in**.
-2. The workspace opens on **Overview**, greeting **Good morning, Aanya** (or afternoon or evening). The profile button at the bottom of the sidebar shows who is signed in, **Data & privacy** and **Log out**.
+2. The workspace opens on **Overview**, greeting **Good morning, Aanya** (or afternoon or evening). The profile button at the bottom of the sidebar shows who is signed in, **View profile** (the setup answers, with **Edit profile**), **Data & privacy** and **Log out**.
 
 To show browser-only use instead, sign out and click **Continue without an account**: the dashboard starts empty, and nothing leaves the browser. To show sign-up, click **Create account**.
 
