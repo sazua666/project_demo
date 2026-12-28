@@ -13,9 +13,13 @@ export function usePlan(variant = 0) {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
-  // Without an account there is nothing to load: the plan uses the check-ins in this browser.
+  // Without an account the plan uses the check-ins in this browser. A session can end while the page is open, so its profile is dropped.
   useEffect(() => {
-    if (!syncActive) return;
+    if (!syncActive) {
+      setSaved(null);
+      setError('');
+      return;
+    }
     let live = true;
     const load = async () => {
       const me = await api.getMe();
