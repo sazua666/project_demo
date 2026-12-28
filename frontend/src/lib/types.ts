@@ -16,6 +16,7 @@ export type Entry = {
   periodDate?: string | null;
   previousPeriodDate?: string | null;
   periodLength?: number | null;
+  flow?: string | null;
   symptoms?: string[];
   hairAreas?: string[];
   redFlags?: string[];
@@ -26,4 +27,4 @@ export type Entry = {
 };
 
 export type SessionUser = { full_name: string; email: string; phone: string; track: string };
-export type SessionInfo = { enabled: boolean; authenticated: boolean; user?: SessionUser | null };
+export type SessionInfo = { enabled: boolean; authenticated: boolean; user?: SessionUser | null; demo?: boolean };

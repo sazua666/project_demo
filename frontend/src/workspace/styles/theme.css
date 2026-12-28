@@ -1,0 +1,81 @@
+/* Dashboard design tokens. Everything is scoped to .ws-app (or html.ws-mode), so the public pages never see it. */
+html.ws-mode {
+  font-size: clamp(14px, .86vw, 17px);
+  background: #ecdcef;
+}
+html.ws-mode body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55rem 38rem at 88% 4%, #f8dfe8, transparent 70%),
+    radial-gradient(50rem 40rem at 6% 100%, #dcc3e4, transparent 70%),
+    linear-gradient(118deg, #e8d9f2, #f3dbe8);
+}
+
+.ws-app {
+  /* Text */
+  --heading: #3f0f4c;
+  --ink: #43204f;
+  --muted: #69497a;
+  /* Brand */
+  --plum: #5a1a5f;
+  --plum-hover: #7b2d80;
+  --primary: linear-gradient(135deg, #7b2d80, #5a1a5f);
+  --primary-bright: linear-gradient(135deg, #a83fae, #6f2076);
+  --primary-shadow: 0 8px 18px rgb(90 26 95 / .24), inset 0 1px 0 rgb(255 255 255 / .22);
+  --accent: #d9267c;
+  /* Surfaces */
+  --glass: linear-gradient(135deg, rgb(255 255 255 / .58), rgb(255 255 255 / .36));
+  --glass-line: rgb(255 255 255 / .78);
+  --glass-shadow: 0 10px 30px rgb(90 26 95 / .1);
+  --glass-blur: blur(18px) saturate(1.15);
+  --soft: rgb(255 255 255 / .5);
+  --soft-hover: rgb(255 255 255 / .8);
+  --tint: #ecd6f1;
+  --paper: #fdf8fd;
+  --canvas: #f8eef8;
+  --line: rgb(122 45 128 / .17);
+  --lavender: #ecd6f1;
+  --danger: #97204a;
+  --danger-tint: #fcdfe8;
+  --radius: 24px;
+  --radius-small: 16px;
+  --gap: 1.35rem;
+  --sidebar-width: 18.6rem;
+  --gutter: 1.6rem;
+  /* The metric colours. .tone-* below picks one. */
+  --tone: var(--plum);
+  /* Bloom Circle's Tailwind utilities read these. */
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-plum: var(--heading);
+  --color-rose: #b01e68;
+  --color-rose-soft: #fbd9e6;
+  --color-lavender: var(--lavender);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  color: var(--ink);
+}
+
+.tone-sleep { --tone: #9227c6; --tint: #e7c5f5; }
+.tone-water { --tone: #0c74da; --tint: #cee2f9; }
+.tone-movement { --tone: #33883a; --tint: #d3e7cf; }
+.tone-stress { --tone: #d4600c; --tint: #fbd7c9; }
+.tone-weight { --tone: #b8327f; --tint: #f9d3e5; }
+.tone-danger { --tone: var(--danger); --tint: var(--danger-tint); }
+
+@media (max-width: 1150px) {
+  .ws-app { --sidebar-width: 16rem; --gutter: 1.25rem; --gap: 1.1rem; }
+}
+@media (max-width: 940px) and (min-width: 761px) {
+  .ws-app { --sidebar-width: 6.4rem; }
+}
+@media (max-width: 760px) {
+  .ws-app { --sidebar-width: min(20rem, 84vw); --radius: 20px; --gap: 1rem; }
+}
+@media (max-width: 360px) {
+  .ws-app { --gutter: .9rem; }
+}

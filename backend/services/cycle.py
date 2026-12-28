@@ -1,4 +1,4 @@
-"""Cycle statistics and safety flags. Pure functions: no database, no web code, no prediction."""
+"""Cycle statistics and safety flags. Pure functions: no database, no web code, no prediction (the dashboard's estimate is in frontend/src/lib/prediction.ts)."""
 
 from datetime import date
 from statistics import mean, stdev

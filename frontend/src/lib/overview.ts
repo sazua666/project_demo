@@ -5,6 +5,7 @@ import type { Entry } from './types';
 
 export const GLASS_LITRES = 0.25;
 export const GLASS_GUIDE = 8;
+export const SLEEP_GUIDE = 7; // hours
 
 export function greeting(now: Date = new Date()): string {
   const hour = now.getHours();
@@ -23,11 +24,11 @@ export function shiftDay(day: string, offset: number): string {
   return `${moved.getFullYear()}-${String(moved.getMonth() + 1).padStart(2, '0')}-${String(moved.getDate()).padStart(2, '0')}`;
 }
 
-// The seven days shown: the week ending today, or ending on the newest log if nothing was logged this week.
-export function weekWindow(records: Entry[], end: string = today()): string[] {
+// The days a chart shows: the ones ending today, or ending on the newest log if nothing was logged in that time.
+export function dayWindow(records: Entry[], length = 7, end: string = today()): string[] {
   const newest = records.reduce<string>((latest, entry) => (entry.date > latest ? entry.date : latest), '');
-  const last = newest && newest < shiftDay(end, -6) ? newest : end;
-  return Array.from({ length: 7 }, (_, index) => shiftDay(last, index - 6));
+  const last = newest && newest < shiftDay(end, 1 - length) ? newest : end;
+  return Array.from({ length }, (_, index) => shiftDay(last, index - length + 1));
 }
 
 export type Metric = 'sleep' | 'water' | 'stress' | 'movement';
@@ -64,25 +65,20 @@ export function axesFor(metric: Metric, unit: MovementUnit, values: (number | nu
     const high = Math.max(10, Math.ceil(peak / 2) * 2);
     return Array.from({ length: (high - low) / 2 + 1 }, (_, index) => low + index * 2);
   }
-  const [base, round] = metric === 'water' ? [2, 2] : unit === 'minutes' ? [20, 10] : [4000, 1000];
-  const step = Math.max(base, Math.ceil(peak / (metric === 'water' ? 4 : 3) / round) * round);
-  return Array.from({ length: metric === 'water' ? 5 : 4 }, (_, index) => index * step);
+  if (metric === 'water') {
+    const step = peak > 12 ? 4 : 2;
+    return Array.from({ length: Math.max(4, Math.ceil(peak / step)) + 1 }, (_, index) => index * step);
+  }
+  const [base, round] = unit === 'minutes' ? [20, 10] : [4000, 1000];
+  const step = Math.max(base, Math.ceil(peak / 3 / round) * round);
+  return Array.from({ length: 4 }, (_, index) => index * step);
 }
 
-// The latest value minus the average of the seven days before it; null without earlier data.
-export function deltaVsAverage(records: Entry[], entry: Entry | undefined, metric: Metric, unit: MovementUnit = 'minutes'): number | null {
+// The latest value minus the one logged a number of days before it; null when either is missing.
+export function deltaVsDaysAgo(records: Entry[], entry: Entry | undefined, days: number, metric: Metric, unit: MovementUnit = 'minutes'): number | null {
   const current = valueOf(entry, metric, unit);
   if (!entry || current === null) return null;
-  const before = Array.from({ length: 7 }, (_, index) => shiftDay(entry.date, index - 7));
-  const earlier = seriesFor(records, before, metric, unit).filter((value): value is number => value !== null);
-  if (!earlier.length) return null;
-  return current - earlier.reduce((sum, value) => sum + value, 0) / earlier.length;
-}
-
-export function deltaVsYesterday(records: Entry[], entry: Entry | undefined, metric: Metric): number | null {
-  const current = valueOf(entry, metric);
-  if (!entry || current === null) return null;
-  const previous = valueOf(records.find(item => item.date === shiftDay(entry.date, -1)), metric);
+  const previous = valueOf(records.find(item => item.date === shiftDay(entry.date, -days)), metric, unit);
   return previous === null ? null : current - previous;
 }
 

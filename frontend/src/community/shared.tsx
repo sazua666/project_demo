@@ -73,7 +73,7 @@ export function HeartButton({ post, signedIn, onChange, onNeedSignIn }: { post: 
 
 export function PostCard({ post, signedIn, onUpdate, onNeedSignIn }: { post: api.Post; signedIn: boolean; onUpdate: (post: api.Post) => void; onNeedSignIn: () => void }) {
   return (
-    <article className="overflow-hidden rounded-[22px] bg-paper shadow-sm ring-1 ring-line transition hover:shadow-md hover:shadow-plum/5" aria-labelledby={`post-${post.id}-title`}>
+    <article className="glass overflow-hidden" aria-labelledby={`post-${post.id}-title`}>
       <Stripe seed={post.id} />
       <div className="p-5 sm:p-6">
         <div className="flex items-center gap-3"><Avatar nickname={post.nickname} /><Meta nickname={post.nickname} createdAt={post.created_at} topic={post.topic} />
@@ -124,15 +124,15 @@ export function ReportButton({ target, signedIn, onNeedSignIn, label = 'Report' 
           <p className="text-[14px] font-semibold text-ink">Why are you reporting this?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {reasons.map(([value, text]) => (
-              <label key={value} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 ${reason === value ? 'bg-plum text-paper ring-plum' : 'bg-paper text-ink ring-line'}`}>
+              <label key={value} className="chip">
                 <input type="radio" className="sr-only" name={`reason-${id}`} value={value} checked={reason === value} onChange={() => setReason(value)} />{text}
               </label>
             ))}
           </div>
-          {error && <p className="mt-2 text-[13px] font-semibold text-[#8c2949]" role="alert">{error}</p>}
+          {error && <p className="mt-2 text-[13px] font-semibold text-(--danger)" role="alert">{error}</p>}
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={send} disabled={state === 'busy'} className="min-h-[44px] rounded-full bg-plum px-4 py-2 text-[13px] font-semibold text-paper">Send report</button>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] rounded-full px-4 py-2 text-[13px] font-semibold text-muted">Cancel</button>
+            <button type="button" onClick={send} disabled={state === 'busy'} className="button button-primary">Send report</button>
+            <button type="button" onClick={() => setOpen(false)} className="button button-quiet">Cancel</button>
           </div>
         </fieldset>
       )}
@@ -142,8 +142,8 @@ export function ReportButton({ target, signedIn, onNeedSignIn, label = 'Report' 
 
 export function HelpNotice({ message, tone = 'urgent' }: { message: string; tone?: 'urgent' | 'care' }) {
   return (
-    <div role="alert" className={`flex gap-3 rounded-2xl p-5 ring-1 ${tone === 'urgent' ? 'bg-[#fbe9ee] ring-[#efc2cf]' : 'bg-peach-soft ring-peach/50'}`}>
-      <span className={`mt-0.5 shrink-0 ${tone === 'urgent' ? 'text-[#8c2949]' : 'text-[#9a4e2a]'}`}><Icon name="alert" size={20} /></span>
+    <div role="alert" className={`flex gap-3 rounded-2xl p-5 ring-1 ${tone === 'urgent' ? 'bg-[#fcdfe8] ring-[#f3bfd0]' : 'bg-peach-soft ring-peach/50'}`}>
+      <span className={`mt-0.5 shrink-0 ${tone === 'urgent' ? 'text-(--danger)' : 'text-[#9a4e2a]'}`}><Icon name="alert" size={20} /></span>
       <div className="text-[15px] leading-relaxed text-ink">
         <p className="font-bold">{tone === 'urgent' ? 'You deserve support right now' : 'A note for you'}</p>
         <p className="mt-1">{message}</p>

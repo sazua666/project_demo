@@ -4,7 +4,9 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./base.css" layer(base);
-/* Workspace styles: unchanged from the pre-React version. */
+/* Dashboard styles: tokens, shared components, then one file per page. Only .ws-app pages use them. */
+@import "../workspace/styles/theme.css";
+@import "../workspace/styles/ui.css";
 @import "../workspace/styles/app.css";
 @import "../workspace/styles/overview.css";
 @import "../workspace/styles/checkin.css";

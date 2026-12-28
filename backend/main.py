@@ -19,7 +19,7 @@ from .deps import (
 )
 from .models import AccountDeletion, AccountDetails, DailyCheckIn, GeneralProfile, Login, PMOSProfile, Registration, TrackChoice
 from .repos import checkins
-from .routers import chat, community, cycle, entries, exercise, foods, insights, meals, plans, research, trends
+from .routers import chat, community, cycle, demo, entries, exercise, foods, insights, meals, plans, research, trends
 
 FRONTEND = ROOT / "frontend"
 # The React app, built with `npm run build` in frontend/.
@@ -48,6 +48,7 @@ app.include_router(chat.router)
 app.include_router(entries.router)
 app.include_router(community.router)
 app.include_router(research.router)
+app.include_router(demo.router)
 
 
 @app.middleware("http")

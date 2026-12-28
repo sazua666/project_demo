@@ -111,7 +111,7 @@ export function DashboardEntry() {
               {mode === 'signin' && (
                 <div className="mt-6 rounded-2xl bg-peach-soft/70 p-4 ring-1 ring-peach/40">
                   <p className="text-[14px] font-bold text-plum">Try the demo account</p>
-                  <p className="mt-1 text-[13px] text-ink/75">{DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}<br />30 days of synthetic data for a person with irregular cycles.</p>
+                  <p className="mt-1 text-[13px] text-ink/75">{DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}</p>
                   <button type="button" onClick={useDemo} className="mt-3 inline-flex items-center gap-2 rounded-full bg-plum px-4 py-2 text-[14px] font-semibold text-paper hover:bg-plum-soft"><Icon name="sparkles" size={15} /> Use demo account</button>
                 </div>
               )}

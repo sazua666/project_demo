@@ -2,16 +2,19 @@ import { useRef, type ChangeEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { today } from '../lib/dates';
 import { MAX_LOG_ARCHIVE_BYTES, parseLogArchive } from '../lib/records';
+import { useSession } from '../lib/session';
+import { PageHeader } from './ui/PageHeader';
 import { useWorkspace } from './WorkspaceContext';
 
 export function DataPrivacy() {
   const workspace = useWorkspace();
+  const demo = useSession().info?.demo === true;
   const fileInput = useRef<HTMLInputElement>(null);
-  const count = workspace.personalEntries.length;
+  const count = workspace.records.length;
   const location = workspace.syncActive ? 'your account' : 'this browser';
 
   function exportLogs() {
-    const file = new Blob([JSON.stringify({ entries: workspace.personalEntries }, null, 2)], { type: 'application/json' });
+    const file = new Blob([JSON.stringify({ entries: workspace.records }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(file);
     const link = Object.assign(document.createElement('a'), { href: url, download: `pmosathi-logs-${today()}.json` });
     link.click();
@@ -33,10 +36,10 @@ export function DataPrivacy() {
 
   return (
     <>
-      <header className="page-heading"><h1>Data &amp; privacy</h1><p>Download, import or delete the check-ins saved in {location}.</p></header>
+      <PageHeader title="Data &amp; privacy" intro={`Download, import or delete the check-ins saved in ${location}.`} />
       <div className="data-grid">
-        <section className="surface data-card">
-          <div className="metric-icon lavender"><Icon name="lock" size={20} /></div>
+        <section className="glass panel data-card">
+          <span className="icon-tile"><Icon name="lock" size={22} /></span>
           <h2>{workspace.syncActive ? 'Your account’s records' : 'Browser records'}</h2>
           <p>{workspace.syncActive ? 'These records are saved to your account. Files you download may contain sensitive information.' : 'These records stay in browser storage. Download a copy before clearing site data or switching browsers.'}</p>
           <p className="data-count">{count} personal {count === 1 ? 'check-in' : 'check-ins'} in {location}</p>
@@ -46,17 +49,27 @@ export function DataPrivacy() {
               <input ref={fileInput} type="file" accept="application/json,.json" aria-label="Import PMOSathi logs from a JSON file" onChange={importFile} /></label>
           </div>
         </section>
-        <section className="surface data-card">
-          <div className="metric-icon peach"><Icon name="trash" size={20} /></div><h2>Clear my logs</h2>
+        <section className="glass panel data-card">
+          <span className="icon-tile tone-danger"><Icon name="trash" size={22} /></span>
+          <h2>Clear my logs</h2>
           <p>Permanently delete the personal check-ins in {location}.</p>
           <button type="button" className="button button-danger" disabled={!count} onClick={() => workspace.setDialog({
             kind: 'confirm', title: 'Delete your personal logs?', label: 'Delete logs', danger: true, onConfirm: workspace.deleteLogs,
             body: workspace.syncActive ? 'This permanently removes all your check-ins, logs and chat messages saved in your account database.' : 'This permanently removes all personal check-ins saved in this browser.',
           })}><Icon name="trash" size={17} /> Delete personal logs</button>
         </section>
+        {demo && (
+          <section className="glass panel data-card">
+            <span className="icon-tile"><Icon name="cycle" size={22} /></span>
+            <h2>Reset demo</h2>
+            <p>Put this demo account back to its original 105 days of data, ending today.</p>
+            <button type="button" className="button button-primary" onClick={workspace.askResetDemo}><Icon name="cycle" size={17} /> Reset demo</button>
+          </section>
+        )}
         {workspace.syncActive && (
-          <section className="surface data-card">
-            <div className="metric-icon peach"><Icon name="user" size={20} /></div><h2>Delete my account</h2>
+          <section className="glass panel data-card">
+            <span className="icon-tile tone-danger"><Icon name="user" size={22} /></span>
+            <h2>Delete my account</h2>
             <p>Permanently delete your account, profile, logs, chat history and Bloom Circle posts from the server. Check-ins kept in this browser are not affected.</p>
             <button type="button" className="button button-danger" onClick={() => workspace.setDialog({ kind: 'delete-account' })}><Icon name="trash" size={17} /> Delete my account</button>
           </section>

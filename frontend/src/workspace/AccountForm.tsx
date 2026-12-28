@@ -1,6 +1,5 @@
 // The sign-in or sign-up form inside the workspace, shown in Data & privacy and in Ask Petal.
 import { useState, type FormEvent } from 'react';
-import { Icon } from '../components/Icon';
 import { useSession } from '../lib/session';
 import { useWorkspace } from './WorkspaceContext';
 
@@ -56,7 +55,7 @@ export function AccountForm() {
           <label className="sync-check"><input type="checkbox" name="consent" required /> I agree to PMOSathi storing my account details and wellness logs to support self-management.</label>
           <button type="submit" className="button button-primary" disabled={busy}>Create account and use sync</button>
         </form>
-        <button type="button" className="text-link sync-switch" onClick={() => switchMode('signin')}>Already have an account? Sign in</button>
+        <button type="button" className="text-link" onClick={() => switchMode('signin')}>Already have an account? Sign in</button>
       </>
     );
   }
@@ -70,7 +69,7 @@ export function AccountForm() {
         <label className="sync-check"><input type="checkbox" name="remember" /> Keep me signed in for 30 days</label>
         <button type="submit" className="button button-primary" disabled={busy}>Sign in and use sync</button>
       </form>
-      <button type="button" className="text-link sync-switch" onClick={() => switchMode('register')}>New here? Create an account</button>
+      <button type="button" className="text-link" onClick={() => switchMode('register')}>New here? Create an account</button>
     </>
   );
 }
@@ -78,9 +77,7 @@ export function AccountForm() {
 // What a signed-out visitor can do on a page that needs an account, without leaving it.
 export function AccountAccess() {
   const session = useSession();
-  const { startSync } = useWorkspace();
   if (session.info === null) return <p>Checking the connection…</p>;
   if (session.info.enabled === false) return <p>Server sync is unavailable in this setup, so chat is off.</p>;
-  if (session.info.authenticated) return <button type="button" className="button button-primary" onClick={startSync}><Icon name="user" size={17} /> Use server sync</button>;
   return <AccountForm />;
 }

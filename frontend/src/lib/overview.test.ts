@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { photo, photoCredits } from './credits';
 import { getGuidance } from './guidance';
 import {
-  axesFor, cycleDay, deltaVsAverage, deltaVsYesterday, firstName, greeting, moodWord, noteFor, periodRange,
-  cycleLengths, periodEnd, periodStart, seriesFor, shiftDay, sleepLabel, valueOf, weekWindow,
+  axesFor, cycleDay, dayWindow, deltaVsDaysAgo, firstName, greeting, moodWord, noteFor, periodRange,
+  cycleLengths, periodEnd, periodStart, seriesFor, shiftDay, sleepLabel, valueOf,
 } from './overview';
 import { recipeById, recipes, recipesFor } from './recipes';
 import type { Entry } from './types';
@@ -20,9 +20,11 @@ describe('overview helpers', () => {
   });
 
   it('shows the week ending today, or ending on the newest log when this week is empty', () => {
-    expect(weekWindow([day('2026-12-16')], '2026-12-17')).toEqual(
+    expect(dayWindow([day('2026-12-16')], 7, '2026-12-17')).toEqual(
       ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17']);
-    expect(weekWindow([day('2026-12-01'), day('2026-12-03')], '2026-12-17').at(-1)).toBe('2026-12-03');
+    expect(dayWindow([day('2026-12-01'), day('2026-12-03')], 7, '2026-12-17').at(-1)).toBe('2026-12-03');
+    expect(dayWindow([day('2026-12-03')], 28, '2026-12-17')).toHaveLength(28);
+    expect(dayWindow([day('2026-12-03')], 28, '2026-12-17').at(-1)).toBe('2026-12-17');
     expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28');
   });
 
@@ -34,11 +36,11 @@ describe('overview helpers', () => {
     expect(seriesFor([entry], ['2026-12-16', '2026-12-17'], 'water')).toEqual([null, 6]);
   });
 
-  it('compares with the previous week and with yesterday', () => {
-    const records = [day('2026-12-17', { sleep: 8, water: 1.5 }), day('2026-12-16', { sleep: 7, water: 1.25 }), day('2026-12-14', { sleep: 7.5 })];
-    expect(deltaVsAverage(records, records[0], 'sleep')).toBeCloseTo(0.75);
-    expect(deltaVsYesterday(records, records[0], 'water')).toBe(1);
-    expect(deltaVsAverage([records[0]], records[0], 'sleep')).toBeNull();
+  it('compares with the same day last week and with yesterday', () => {
+    const records = [day('2026-12-17', { sleep: 8, water: 1.5 }), day('2026-12-16', { sleep: 7, water: 1.25 }), day('2026-12-10', { sleep: 7.25 })];
+    expect(deltaVsDaysAgo(records, records[0], 7, 'sleep')).toBeCloseTo(0.75);
+    expect(deltaVsDaysAgo(records, records[0], 1, 'water')).toBe(1);
+    expect(deltaVsDaysAgo([records[0]], records[0], 7, 'sleep')).toBeNull();
   });
 
   it('labels sleep, mood and chart axes', () => {
@@ -47,6 +49,7 @@ describe('overview helpers', () => {
     expect(moodWord(2)).toBe('Calm');
     expect(moodWord(null)).toBe('');
     expect(axesFor('water', 'minutes', [5, 6])).toEqual([0, 2, 4, 6, 8]);
+    expect(axesFor('water', 'minutes', [9])).toEqual([0, 2, 4, 6, 8, 10]);
     expect(axesFor('movement', 'minutes', [90])).toEqual([0, 30, 60, 90]);
     expect(axesFor('sleep', 'minutes', [5.5, 11])).toEqual([4, 6, 8, 10, 12]);
   });

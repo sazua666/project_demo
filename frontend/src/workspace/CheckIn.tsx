@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { calculateBmi, getGuidance } from '../lib/guidance';
 import { today as todayKey } from '../lib/dates';
 import type { Entry } from '../lib/types';
+import { PageHeader } from './ui/PageHeader';
 import { useWorkspace } from './WorkspaceContext';
 
 const steps: { id: string; title: string; detail: string; heading: string; intro: string; icon: IconName }[] = [
@@ -17,7 +18,7 @@ const blank: Data = {
   date: '', age: null, stress: null, sleep: null, sleepQuality: null, water: null,
   steps: null, activity: null, exerciseType: '', exerciseMinutes: null, weight: null,
   height: null, cycleRegularity: null, periodDate: null, previousPeriodDate: null,
-  periodLength: null, symptoms: [], hairAreas: [], redFlags: [], pregnancy: null,
+  periodLength: null, flow: null, symptoms: [], hairAreas: [], redFlags: [], pregnancy: null,
   diet: null, foodPreferences: [], notes: '',
 };
 
@@ -89,8 +90,8 @@ function Choices({ data, set, name, title, options, multi = false, className = '
         {options.map(([value, label, detail]) => {
           const checked = multi ? (current as string[]).includes(value) : String(current) === value;
           return (
-            <label key={value} className="ci-chip">
-              <input type={multi ? 'checkbox' : 'radio'} name={name} value={value} checked={checked}
+            <label key={value} className="chip">
+              <input className="sr-only" type={multi ? 'checkbox' : 'radio'} name={name} value={value} checked={checked}
                 onChange={event => {
                   if (multi) {
                     const list = current as string[];
@@ -99,7 +100,7 @@ function Choices({ data, set, name, title, options, multi = false, className = '
                     set(name, (numeric ? Number(value) : value) as never);
                   }
                 }} />
-              <span className="ci-chip-content">{label}{detail && <small>{detail}</small>}</span>
+              <span>{label}{detail && <small>{detail}</small>}</span>
             </label>
           );
         })}
@@ -114,10 +115,10 @@ function Choices({ data, set, name, title, options, multi = false, className = '
 
 function Panel({ eyebrow, heading, icon, children }: { eyebrow: string; heading: string; icon: IconName; children: React.ReactNode }) {
   return (
-    <section className="ci-panel">
+    <section className="glass panel">
       <div className="ci-panel-header">
-        <span className="ci-panel-icon" aria-hidden="true"><Icon name={icon} size={19} strokeWidth={1.6} /></span>
-        <div><div className="ci-eyebrow">{eyebrow}</div><h3>{heading}</h3></div>
+        <span className="icon-tile" aria-hidden="true"><Icon name={icon} size={22} /></span>
+        <div><div className="ci-eyebrow">{eyebrow}</div><h3 className="section-title">{heading}</h3></div>
       </div>
       {children}
     </section>
@@ -132,18 +133,17 @@ function bmiInfo(data: Data): string {
 }
 
 export function CheckIn({ section = 'daily', date }: { section?: string; date?: string }) {
-  const { personalEntries, saveCheckin, go } = useWorkspace();
+  const { records, syncActive, saveCheckin, go } = useWorkspace();
   const latestDate = todayKey();
   const chosenDate = date || latestDate;
-  const lockDate = personalEntries.some(entry => entry.date === chosenDate);
-  const { syncActive } = useWorkspace();
+  const lockDate = records.some(entry => entry.date === chosenDate);
   const storageLabel = syncActive ? 'This check-in will be saved to your server database.' : 'Your check-ins are stored in this browser.';
 
   const [data, setData] = useState<Data>(() => {
-    const existing = personalEntries.find(item => item.date === chosenDate);
+    const existing = records.find(item => item.date === chosenDate);
     let entry: Partial<Entry> = existing ? { ...existing } : { date: chosenDate };
     if (!existing) {
-      const previous = [...personalEntries].filter(item => item.date <= chosenDate).sort((a, b) => b.date.localeCompare(a.date))[0];
+      const previous = records.find(item => item.date <= chosenDate);
       if (previous) {
         for (const key of ['age', 'height', 'weight', 'diet', 'foodPreferences', 'cycleRegularity', 'periodDate', 'previousPeriodDate', 'periodLength'] as const) {
           if (previous[key] !== undefined) entry = { ...entry, [key]: previous[key] };
@@ -161,7 +161,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
   const [urgencyOpen, setUrgencyOpen] = useState(data.redFlags.length > 0);
   const [error, setError] = useState('');
   const form = useRef<HTMLFormElement>(null);
-  const heading = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLElement>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -228,33 +228,29 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
 
   return (
     <article className="ci-page">
-      <div className="ci-heading" ref={heading}>
-        <button type="button" className="ci-back-link" onClick={() => go('overview')}><Icon name="back" size={15} strokeWidth={1.6} /> Back to overview</button>
-        <h1 tabIndex={-1}>Your check-in</h1>
-        <p>Log what feels relevant today. Every question is optional.</p>
-      </div>
+      <PageHeader ref={heading} title="Your check-in" intro="Log what feels relevant today. Every question is optional." back={{ to: '/dashboard/overview', label: 'Back to overview' }} />
       <div className="ci-layout">
         <aside className="ci-aside">
-          <nav className="ci-step-nav" aria-label="Check-in steps">
+          <nav className="glass ci-step-nav" aria-label="Check-in steps">
             {steps.map((step, index) => (
               <button key={step.id} type="button" className={`ci-step-button${active === index ? ' is-active' : ''}`} aria-current={active === index ? 'step' : undefined} onClick={() => navigate(index)}>
-                <span className="ci-step-icon"><Icon name={step.icon} size={18} strokeWidth={1.6} /></span>
+                <span className="ci-step-icon"><Icon name={step.icon} size={18} /></span>
                 <span className="ci-step-label"><strong>{step.title}</strong><small>{step.detail}</small></span>
                 {active === index && <span className="ci-step-dot" aria-hidden="true" />}
               </button>
             ))}
           </nav>
-          <div className="ci-privacy"><Icon name="lock" size={16} strokeWidth={1.6} /><div><strong>Check-in storage</strong><p>{storageLabel}</p></div></div>
+          <div className="ci-privacy"><Icon name="lock" size={16} /><div><strong>Check-in storage</strong><p>{storageLabel}</p></div></div>
         </aside>
         <form className="ci-form" noValidate ref={form} onSubmit={submit}>
-          <details className="ci-urgency" open={urgencyOpen} onToggle={event => setUrgencyOpen((event.target as HTMLDetailsElement).open)}>
+          <details className="ci-urgency tone-danger" open={urgencyOpen} onToggle={event => setUrgencyOpen((event.target as HTMLDetailsElement).open)}>
             <summary>
-              <span className="ci-urgency-icon"><Icon name="warning" size={18} strokeWidth={1.6} /></span>
+              <span className="icon-tile"><Icon name="warning" size={18} /></span>
               <span><strong>Check for symptoms that need medical care</strong><small>See what needs attention, even if you skip the rest.</small></span>
-              <span className="ci-chevron" aria-hidden="true">⌄</span>
+              <Icon name="chevron-down" size={18} className="ci-chevron" />
             </summary>
             <fieldset className="ci-flag-list">
-              <legend className="ci-visually-hidden">Symptoms needing medical attention</legend>
+              <legend className="sr-only">Symptoms needing medical attention</legend>
               {flags.map(flag => (
                 <label key={flag.id} className="ci-flag">
                   <input name="redFlags" type="checkbox" value={flag.id} checked={data.redFlags.includes(flag.id)}
@@ -275,7 +271,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
             <div className="ci-progress" role="progressbar" aria-label="Check-in progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={active + 1}>
               {steps.map((step, index) => <span key={step.id} className={index <= active ? 'is-done' : undefined} />)}
             </div>
-            <h2 id="ci-step-heading" tabIndex={-1} ref={stepHeading}>{current.heading}</h2>
+            <h2 id="ci-step-heading" className="section-title" tabIndex={-1} ref={stepHeading}>{current.heading}</h2>
             <p>{current.intro}</p>
           </header>
 
@@ -308,6 +304,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
                   <Field {...props} name="previousPeriodDate" label="Previous period start" type="date" max={data.date || latestDate} />
                   <Field {...props} name="periodLength" label="Most recent period length in days" unit="days" min={1} max={90} step={1} placeholder="e.g. 5" />
                 </div>
+                <Choices {...props} name="flow" title="If you’re on your period, how heavy is it today?" options={[['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']]} />
                 <Choices {...props} name="cycleRegularity" title="Are your cycles usually regular?" options={[['regular', 'Regular'], ['irregular', 'Irregular'], ['unsure', 'Unsure']]} />
                 <Choices {...props} name="pregnancy" title="Is there a chance you’re pregnant?" options={[['no', 'No'], ['yes', 'Yes or positive test'], ['unsure', 'Unsure']]} />
               </Panel>
@@ -354,14 +351,14 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
             </>
           )}
 
-          <p className="ci-error" id="ci-error" role="alert" hidden={!error}>{error}</p>
+          <p className="form-error" id="form-error" role="alert" hidden={!error}>{error}</p>
           <div className="ci-actions">
             {active === 0
-              ? <button className="ci-button ci-button-quiet" type="button" onClick={() => go('overview')}>Cancel</button>
-              : <button className="ci-button ci-button-quiet" type="button" onClick={() => navigate(active - 1)}><Icon name="back" size={16} strokeWidth={1.6} /> Previous</button>}
+              ? <button className="button button-quiet" type="button" onClick={() => go('overview')}>Cancel</button>
+              : <button className="button button-quiet" type="button" onClick={() => navigate(active - 1)}><Icon name="back" size={16} /> Previous</button>}
             <div className="ci-actions-right">
-              {active < steps.length - 1 && <button className="ci-button ci-button-quiet" type="button" onClick={save}>Save & view guidance</button>}
-              <button className="ci-button ci-button-primary" type="submit">{active < steps.length - 1 ? 'Continue' : 'Save & view guidance'} <Icon name="arrow-right" size={16} strokeWidth={1.6} /></button>
+              {active < steps.length - 1 && <button className="button button-quiet" type="button" onClick={save}>Save & view guidance</button>}
+              <button className="button button-primary" type="submit">{active < steps.length - 1 ? 'Continue' : 'Save & view guidance'} <Icon name="arrow-right" size={16} /></button>
             </div>
           </div>
         </form>
