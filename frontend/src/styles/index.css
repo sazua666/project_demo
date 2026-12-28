@@ -69,6 +69,13 @@
   .reveal.is-visible { opacity: 1; transform: none; }
 }
 
+/* Password box with its show/hide button. Outside the layers, so it also wins over the dashboard's own form styles. */
+.password-box { position: relative; display: block; }
+.password-box input { width: 100%; padding-right: 48px; }
+.password-box input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.password-box button { position: absolute; inset: 0 2px 0 auto; display: grid; place-items: center; width: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--color-muted); cursor: pointer; }
+.password-box button:hover { color: var(--color-ink); }
+
 /* Load animation: the logo blooms over about two seconds, then the page fades in. Plays when a visit opens on the home page and on logo clicks.
    Keep INTRO_MS in components/IntroAnimation.tsx in step with intro-leave (2.7s + .6s). */
 .intro-overlay {
