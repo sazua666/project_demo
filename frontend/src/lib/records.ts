@@ -19,6 +19,7 @@ const choices: Record<string, [string, string[]]> = {
   sleepQuality: ['sleep quality', ['poor', 'fair', 'good', 'great']],
   activity: ['activity level', ['low', 'moderate', 'high']],
   cycleRegularity: ['cycle regularity', ['regular', 'irregular', 'unsure']],
+  flow: ['flow level', ['light', 'medium', 'heavy']],
   pregnancy: ['pregnancy possibility', ['yes', 'no', 'unsure']],
   diet: ['diet', ['vegetarian', 'vegan', 'eggetarian', 'non-vegetarian']],
 };

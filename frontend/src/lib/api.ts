@@ -61,6 +61,8 @@ export const readEntries = async () => (await api<{ entries: Entry[] }>('entries
 export const putEntry = (entry: Entry) => api<Entry>(`entries/${encodeURIComponent(entry.date)}`, { method: 'PUT', body: entry });
 export const clearEntries = () => api<null>('entries', { method: 'DELETE' });
 export const mergeEntries = async (entries: Entry[]) => (await api<{ entries: Entry[] }>('entries/import', { method: 'POST', body: { entries } })).entries;
+// Rewrites the demo account's logs so they end on this browser's current day. The server refuses every other account.
+export const resetDemo = async (today: string) => (await api<{ entries: Entry[] }>('demo/reset', { method: 'POST', body: { today } })).entries;
 export const chatHistory = async () => (await api<{ messages: ChatMessage[] }>('chat/history')).messages;
 export const sendChat = (message: string) => api<{ message: ChatMessage; reply: ChatMessage }>('chat', { method: 'POST', body: { message } });
 export const accountTrends = (endDate: string, days: number) => api<AccountTrends>(`trends?end_date=${endDate}&days=${days}`);
