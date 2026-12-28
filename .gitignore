@@ -12,3 +12,7 @@ frontend/dist/
 *.sqlite3-shm
 .playwright-mcp/
 tests/.test-*.sqlite3*
+
+# macOS and local design references
+.DS_Store
+design/
