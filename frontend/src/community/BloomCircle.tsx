@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
 import * as api from '../lib/api';
 import { useSession } from '../lib/session';
+import { PageHeader } from '../workspace/ui/PageHeader';
+import { EmptyState, ErrorState, LoadingState } from '../workspace/ui/States';
 import { Avatar, HelpNotice, PostCard, TOPICS, signInLink } from './shared';
 
 function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpen: (open: boolean) => void; nickname: string; onPosted: (post: api.Post, care?: string) => void }) {
@@ -53,15 +55,15 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
   }
 
   return (
-    <section id="composer" aria-label="Share with Bloom Circle" className="scroll-mt-28 rounded-[22px] bg-paper p-4 shadow-sm ring-1 ring-line sm:p-5">
+    <section id="composer" aria-label="Share with Bloom Circle" className="glass scroll-mt-28 p-4 sm:p-5">
       {!open ? (
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f6c9d4] to-[#cdb9ee] text-plum"><Icon name="flower" size={21} /></span>
+          <span className="icon-tile"><Icon name="flower" size={22} /></span>
           <button type="button" onClick={start} className="min-h-[44px] min-w-0 flex-1 text-left">
             <span className="block text-[16px] font-bold text-ink">What’s on your mind?</span>
             <span className="block truncate text-[14px] text-muted">{signedIn ? 'Ask a question or share a small win' : 'Sign in to ask a question or share a small win'}</span>
           </button>
-          <button type="button" onClick={start} className="min-h-[44px] shrink-0 rounded-full bg-[#d0607d] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#bb4f6c]">Post</button>
+          <button type="button" onClick={start} className="button button-primary">Post</button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -70,7 +72,7 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
             <legend className="mb-2 text-[14px] font-semibold text-ink">Topic</legend>
             <div className="flex flex-wrap gap-2">
               {TOPICS.map(item => (
-                <label key={item.id} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition ${topic === item.id ? 'bg-plum text-paper ring-plum' : 'bg-canvas text-ink ring-line hover:bg-lavender'}`}>
+                <label key={item.id} className="chip">
                   <input type="radio" className="sr-only" name="topic" value={item.id} checked={topic === item.id} onChange={() => setTopic(item.id)} />{item.label}
                 </label>
               ))}
@@ -81,10 +83,10 @@ function Composer({ open, setOpen, nickname, onPosted }: { open: boolean; setOpe
           <label className="block"><span className="mb-1.5 flex justify-between text-[14px] font-semibold">Your post <span className="font-normal text-muted">{body.length}/2000</span></span>
             <textarea className="field min-h-[130px]" value={body} onChange={event => setBody(event.target.value)} required maxLength={2000} placeholder="Share what you’re going through, ask a question, or celebrate a small win." /></label>
           <p className="text-[13px] text-muted">Please be kind, keep personal details out, and share experiences rather than medicine doses.</p>
-          {error && <p role="alert" className="text-[14px] font-semibold text-[#8c2949]">{error}</p>}
+          {error && <p role="alert" className="text-[14px] font-semibold text-(--danger)">{error}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] rounded-full px-5 py-2.5 text-[15px] font-semibold text-muted hover:text-plum">Cancel</button>
-            <button type="submit" disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-plum px-6 py-2.5 text-[15px] font-bold text-paper hover:bg-plum-soft"><Icon name="send" size={16} /> {busy ? 'Sharing…' : 'Share'}</button>
+            <button type="button" onClick={() => setOpen(false)} className="button button-quiet">Cancel</button>
+            <button type="submit" disabled={busy} className="button button-primary"><Icon name="send" size={16} /> {busy ? 'Sharing…' : 'Share'}</button>
           </div>
         </form>
       )}
@@ -140,7 +142,7 @@ export function BloomCircle() {
 
   return (
     <div className="community">
-      <header className="page-heading"><h1>Bloom Circle</h1><p>You’re not alone. A safe, anonymous space to ask, share and support each other through PCOD, PCOS and PMOS.</p></header>
+      <PageHeader title="Bloom Circle" intro="You’re not alone. A safe, anonymous space to ask, share and support each other through PCOD, PCOS and PMOS." />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
@@ -151,37 +153,33 @@ export function BloomCircle() {
           }} />
           {notice && <HelpNotice message={notice.message} tone={notice.tone} />}
 
-          <div role="group" aria-label="Filter by topic" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [scrollbar-width:none]">
+          <div role="group" aria-label="Filter by topic" className="chip-row">
             {[{ id: '', label: 'All' }, ...TOPICS].map(item => (
-              <button key={item.id || 'all'} type="button" aria-pressed={topic === item.id} onClick={() => setTopic(item.id)}
-                className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ring-1 transition ${topic === item.id ? 'bg-[#d0607d] text-white ring-[#d0607d]' : 'bg-paper text-ink ring-line hover:bg-lavender'}`}>
+              <button key={item.id || 'all'} type="button" aria-pressed={topic === item.id} onClick={() => setTopic(item.id)} className="chip">
                 {item.label}
               </button>
             ))}
           </div>
 
-          {state === 'loading' && <p role="status" className="rounded-2xl bg-paper p-6 text-muted ring-1 ring-line">Loading conversations…</p>}
-          {state === 'error' && <p role="alert" className="rounded-2xl bg-paper p-6 text-[#8c2949] ring-1 ring-line">{error}</p>}
+          {state === 'loading' && <div className="glass"><LoadingState label="Loading conversations…" /></div>}
+          {state === 'error' && <div className="glass"><ErrorState message={error} onRetry={() => load(topic)} /></div>}
           {state === 'ready' && posts.length === 0 && (
-            <div className="rounded-[22px] bg-paper p-8 text-center ring-1 ring-line">
-              <p className="font-serif text-[28px] text-plum">No posts here yet</p>
-              <p className="mt-2 text-muted">Be the first to start a kind conversation.</p>
-            </div>
+            <div className="glass"><EmptyState icon="flower" title="No posts here yet" action="Write a post" onAction={openComposer}>Be the first to start a kind conversation.</EmptyState></div>
           )}
           <div className="space-y-5">
             {posts.map(post => <PostCard key={post.id} post={post} signedIn={signedIn} onUpdate={update} onNeedSignIn={needSignIn} />)}
           </div>
-          {nextBefore && <button type="button" onClick={() => load(topic, nextBefore)} className="mx-auto block min-h-[44px] rounded-full bg-paper px-6 py-3 font-semibold text-plum ring-1 ring-line hover:bg-lavender">Show older posts</button>}
+          {nextBefore && <button type="button" onClick={() => load(topic, nextBefore)} className="button button-outline mx-auto flex">Show older posts</button>}
         </div>
 
         <aside className="space-y-5" aria-label="About Bloom Circle">
-          <section className="rounded-[22px] bg-paper p-6 ring-1 ring-line">
+          <section className="glass p-6">
             <p className="eyebrow text-rose">Your nickname</p>
             <div className="mt-3 flex items-center gap-3"><Avatar nickname={nickname || 'You'} /><p className="text-[17px] font-bold text-ink">{nickname || '…'}</p></div>
             <p className="mt-3 text-[14px] text-muted">Others only ever see this name. Delete your posts any time, or delete your account in Data &amp; privacy.</p>
           </section>
-          <section className="rounded-[22px] bg-lavender/60 p-6" aria-labelledby="guidelines-title">
-            <h2 id="guidelines-title" className="font-serif text-[26px] text-plum">Circle guidelines</h2>
+          <section className="glass p-6" aria-labelledby="guidelines-title">
+            <h2 id="guidelines-title" className="section-title">Circle guidelines</h2>
             <ul className="mt-3 space-y-2.5 text-[14px] text-ink/85">
               <li className="flex gap-2"><span className="text-rose"><Icon name="heart" size={15} /></span>Be kind. Support, don’t judge.</li>
               <li className="flex gap-2"><span className="text-rose"><Icon name="lock" size={15} /></span>Keep names, phone numbers and addresses out.</li>
@@ -189,15 +187,15 @@ export function BloomCircle() {
               <li className="flex gap-2"><span className="text-rose"><Icon name="flag" size={15} /></span>Report anything unkind. Posts reported by three people are hidden.</li>
             </ul>
           </section>
-          <section className="rounded-[22px] bg-[#fbe9ee] p-6 ring-1 ring-[#efc2cf]">
-            <p className="font-bold text-[#8c2949]">Need help right now?</p>
+          <section className="glass tone-danger bloom-help p-6">
+            <p className="font-bold text-(--danger)">Need help right now?</p>
             <p className="mt-2 text-[14px] text-ink/85">Call <strong>112</strong> in an emergency. For mental health support, call Tele-MANAS on <strong>14416</strong>.</p>
           </section>
           <p className="px-1 text-[13px] text-muted">Peer support, not medical advice.</p>
         </aside>
       </div>
 
-      <button type="button" onClick={openComposer} className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-[#d0607d] px-5 py-3.5 text-[15px] font-bold text-white shadow-xl shadow-[#d0607d]/30 transition hover:-translate-y-0.5 hover:bg-[#bb4f6c]">
+      <button type="button" onClick={openComposer} className="button button-primary fixed bottom-6 right-6 z-4 shadow-xl">
         <Icon name="edit" size={17} /> New post
       </button>
     </div>

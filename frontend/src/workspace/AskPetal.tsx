@@ -6,6 +6,8 @@ import { LogoMark } from '../components/Logo';
 import * as api from '../lib/api';
 import { useSession } from '../lib/session';
 import { AccountAccess } from './AccountForm';
+import { PageHeader } from './ui/PageHeader';
+import { LoadingState } from './ui/States';
 import { useWorkspace } from './WorkspaceContext';
 
 const PROMPTS: Record<string, [IconName, string][]> = {
@@ -35,9 +37,9 @@ function Bubble({ role, message, outcome }: api.ChatMessage) {
 function SignedOut() {
   return (
     <>
-      <header className="page-heading"><h1>Ask Petal</h1><p>Questions about your last 7 days, food or movement, answered offline from fixed rules.</p></header>
-      <section className="surface chat-signin" aria-labelledby="chat-signin-title">
-        <span className="chat-empty-icon"><Icon name="chat" size={25} /></span>
+      <PageHeader title="Ask Petal" intro="Questions about your last 7 days, food or movement, answered offline from fixed rules." />
+      <section className="glass panel chat-signin" aria-labelledby="chat-signin-title">
+        <span className="icon-tile"><Icon name="chat" size={24} /></span>
         <h2 id="chat-signin-title">Sign in to chat with Petal</h2>
         <p>Petal reads the logs in your account to answer questions about your week, so it needs server sync. Your browser-only check-ins stay where they are.</p>
         <AccountAccess />
@@ -81,7 +83,7 @@ function ChatPanel() {
       .then(history => {
         if (!live) return;
         setMessages(history.map(item => ({ ...item, key: `h${item.id ?? counter.current++}` })));
-        scrollMode.current = 'bottom';
+        if (history.length) scrollMode.current = 'bottom';
       })
       .catch(problem => { if (live) handleError(problem); })
       .finally(() => { if (live) setLoading(false); });
@@ -144,19 +146,19 @@ function ChatPanel() {
   const prompts = PROMPTS[track] || PROMPTS.pmos;
   return (
     <div className="chat-app">
-      <header className="chat-top">
-        <div><h1>Ask Petal</h1><p>Works offline · answers from fixed rules</p></div>
+      <PageHeader title="Ask Petal" intro="Works offline · answers from fixed rules">
         <details className="chat-about">
-          <summary><Icon name="info" size={16} /> How Petal answers</summary>
+          <summary className="button button-outline"><Icon name="info" size={16} /> How Petal answers</summary>
           <div className="ws-popover">
             <p>It checks for urgent warning signs first, never diagnoses or advises on medicines, then answers from your last 7 days of logs or from its notes.</p>
-            <Link to="/dashboard/insights" className="text-link">View your insights <Icon name="arrow-right" size={14} /></Link>
+            <Link to="/dashboard/insights?view=insights" className="text-link">View your insights <Icon name="arrow-right" size={14} /></Link>
           </div>
         </details>
-      </header>
+      </PageHeader>
+      <section className="glass chat-panel" aria-label="Chat with Petal">
       <div className="chat-scroll" id="chat-scroll" tabIndex={0} role="region" aria-label="Conversation" ref={scroller}>
         <div className="chat-thread">
-          {loading && <p className="chat-status" role="status">Loading your conversation…</p>}
+          {loading && <LoadingState label="Loading your conversation…" />}
           <div className="chat-welcome" hidden={!empty}>
             <span className="chat-welcome-mark" aria-hidden="true"><LogoMark size={34} tone="light" /></span>
             <h2>Namaste! I’m Petal.</h2>
@@ -168,24 +170,25 @@ function ChatPanel() {
           <ol className="chat-log" role="log" aria-live="polite" aria-relevant="additions" ref={log}>
             {messages.map(({ key, ...item }) => <Bubble key={key} {...item} />)}
           </ol>
-          <div className="chat-typing" hidden={!sending}><span className="chat-avatar" aria-hidden="true"><LogoMark size={22} tone="light" /></span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span><span className="sr-only">Petal is replying</span></div>
+          <div className="chat-typing" hidden={!sending}><span className="chat-avatar" aria-hidden="true"><LogoMark size={22} tone="light" /></span><span className="state-dots" aria-hidden="true"><i /><i /><i /></span><span className="sr-only">Petal is replying</span></div>
         </div>
       </div>
       <div className="chat-dock">
         <p className="chat-error" role="alert" hidden={!error}>{error}</p>
         {!empty && !loading && (
-          <div className="chart-controls chat-prompts" role="group" aria-label="Quick questions">
-            {prompts.map(([, prompt]) => <button key={prompt} type="button" className="chart-chip" disabled={busy} onClick={() => ask(prompt)}>{prompt}</button>)}
+          <div className="chip-row" role="group" aria-label="Quick questions">
+            {prompts.map(([, prompt]) => <button key={prompt} type="button" className="chip" disabled={busy} onClick={() => ask(prompt)}>{prompt}</button>)}
           </div>
         )}
         <form className="chat-composer" onSubmit={submit}>
           <label htmlFor="chat-input" className="sr-only">Your question</label>
           <textarea ref={input} id="chat-input" name="message" rows={1} maxLength={500} autoComplete="off" placeholder="Ask Petal a question" required value={text} onChange={event => setText(event.target.value)} onKeyDown={onKeyDown} />
-          <button type="submit" className="chat-send" disabled={busy} aria-label="Send"><Icon name="send" size={18} /></button>
+          <button type="submit" className="button button-primary chat-send" disabled={busy} aria-label="Send"><Icon name="send" size={18} /></button>
         </form>
         <p className="chat-note"><Icon name="alert" size={14} /><span><strong>In an emergency</strong>, call 112 or go to the nearest hospital. If you are thinking of harming yourself, call Tele-MANAS on 14416.</span></p>
         <p className="chat-note"><Icon name="shield" size={14} /><span>General information and your own logs only, not medical advice. Petal matches keywords and can miss things, and its notes are drafts under review.</span></p>
       </div>
+      </section>
     </div>
   );
 }

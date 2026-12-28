@@ -2,6 +2,7 @@
 // women with and without PCOS/PMOS. Group totals only; nothing here is compared with the person's own logs.
 import { useEffect, useState } from 'react';
 import * as api from '../lib/api';
+import { ErrorState, LoadingState } from './ui/States';
 
 const TICKS = [0, 25, 50, 75, 100];
 
@@ -26,10 +27,11 @@ export function ClinicSample() {
   }, []);
 
   return (
-    <section className="aara-ins-card sample-card" aria-labelledby="sample-title">
+    <section className="glass aara-ins-card sample-card" aria-labelledby="sample-title">
       <h3 id="sample-title">What one clinic study recorded</h3>
       <p className="sample-intro">Share of women with each sign, by whether clinicians found PCOS/PMOS.</p>
-      {failed && <p className="sample-intro">The study numbers could not be loaded.</p>}
+      {failed && <ErrorState message="The study numbers could not be loaded." />}
+      {!failed && !sample && <LoadingState label="Loading the study numbers…" />}
       {sample && (
         <>
           <ul className="sample-legend">
