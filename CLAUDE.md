@@ -4,7 +4,7 @@ PMOS-first, wellness-for-all. Two tracks stored on the user: "pmos" and "general
 
 ## Stack
 - Backend: FastAPI + Pydantic. Frontend: React 19 + TypeScript + Vite + Tailwind CSS v4 in frontend/, built to frontend/dist and served by FastAPI. No CDN scripts, styles or fonts (decided 2026-12-17: the user asked to move from vanilla JS to React).
-- Database: SQLite through the stdlib sqlite3 module (backend/database.py). MySQL is a planned post-demo migration, so keep SQL out of route handlers.
+- Database: SQLite through the stdlib sqlite3 module (backend/database.py). Supabase PostgreSQL is a planned post-demo migration, so keep SQL out of route handlers.
 - Auth: Argon2 password hashes, HttpOnly session cookie, token hashes in SQLite. Do not weaken any of it.
 - Build: cd frontend && npm install && npm run build (again after any frontend change). Dev: npm run dev in frontend/ (http://127.0.0.1:5173, proxies /api to port 8000).
 - Run: python -m uvicorn backend.main:app --reload   (open http://127.0.0.1:8000)
