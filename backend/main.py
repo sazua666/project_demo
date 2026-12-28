@@ -245,6 +245,9 @@ def confirm_password(user_id: int, password: str):
 @app.put("/api/account", dependencies=[Depends(same_origin_json)])
 def update_account(data: AccountDetails, request: Request, user: Annotated[sqlite3.Row, Depends(require_user)]):
     """Change the signed-in account's name, phone and email, after checking the password again."""
+    # The demo account is recognised by its email, so a new one would also lift the block on changing its password.
+    if user["email"] == DEMO_EMAIL and data.email != DEMO_EMAIL:
+        raise HTTPException(403, "The demo account's email cannot be changed.")
     limit_auth(request, "update-account", 10)
     confirm_password(user["id"], data.password)
     try:

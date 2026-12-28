@@ -180,7 +180,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 
 - Setup questions can be skipped. Until they are answered, the energy split in Trends stays hidden. The older plan, food-log and cycle APIs still work and are tested, but no screen uses them.
 - The daily check-in asks for height, age and diet separately; it does not read or change the profile.
-- There is no password recovery or email verification. The demo account's password cannot be changed.
+- There is no password recovery or email verification. The demo account's email and password cannot be changed.
 - Browser-only check-ins are not encrypted and can be lost when site data is cleared.
 - Everything is stored unencrypted in one SQLite file.
 - Bloom Circle has no human moderators, no editing and no notifications.

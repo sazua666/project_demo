@@ -60,6 +60,17 @@ class AccountUpdateTests(ServerTestCase):
         self.assertEqual(self.session_user(owner)["full_name"], "Example User")
 
 
+    def test_demo_account_keeps_its_email_but_can_change_its_name(self):
+        demo, _ = self.register(DEMO_EMAIL, complete=False)
+        self.assertEqual(self.request(demo, "/api/account", "PUT", {**NEW, "password": PASSWORD})[0], 403)
+        self.assertEqual(self.session_user(demo)["email"], DEMO_EMAIL)
+        same = {**NEW, "email": DEMO_EMAIL.upper(), "password": PASSWORD}
+        self.assertEqual(self.request(demo, "/api/account", "PUT", same)[0], 200)
+        self.assertEqual(self.session_user(demo)["full_name"], "Asha Rao")
+        change = {"password": PASSWORD, "new_password": CHANGED}
+        self.assertEqual(self.request(demo, "/api/account/password", "PUT", change)[0], 403)
+
+
 class ProfileEditTests(ServerTestCase):
     def saved(self, client):
         return json.loads(self.request(client, "/api/me")[2])

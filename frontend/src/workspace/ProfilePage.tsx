@@ -111,7 +111,8 @@ function EditProfile({ user, me, explain, onSaved }: EditProps) {
           <div className="ci-fields">
             <TextField id="account-name" label="Full name" name="full_name" autoComplete="name" maxLength={100} defaultValue={user.full_name} />
             <TextField id="account-phone" label="Phone" name="phone" type="tel" autoComplete="tel" maxLength={25} defaultValue={user.phone} />
-            <TextField id="account-email" label="Email" name="email" type="email" autoComplete="email" maxLength={254} defaultValue={user.email} />
+            <TextField id="account-email" label="Email" name="email" type="email" autoComplete="email" maxLength={254} defaultValue={user.email}
+              readOnly={session.info?.demo} help={session.info?.demo ? 'The demo account’s email cannot be changed.' : undefined} />
             <TextField id="account-password" label="Current password, to confirm the change" name="password" type="password" autoComplete="current-password" maxLength={128} />
           </div>
         </EditCard>
