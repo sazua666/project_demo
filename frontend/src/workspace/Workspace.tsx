@@ -174,7 +174,7 @@ function Section({ section, postId }: { section: string; postId?: string }) {
   const { restoring, syncError, retrySync } = useWorkspace();
   // Wait for the account's own data, so a signed-in person never sees the logs kept in this browser.
   if (restoring) return <LoadingState label="Loading your dashboard…" />;
-  if (syncError) return <section className="glass"><ErrorState message={syncError} onRetry={retrySync} /></section>;
+  if (syncError) return <section className="glass status-panel"><ErrorState message={syncError} onRetry={retrySync} /></section>;
   const state = (location.state ?? {}) as { section?: string; date?: string; entryDate?: string };
   switch (section) {
     case 'bloom-circle':

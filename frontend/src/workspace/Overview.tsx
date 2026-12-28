@@ -128,7 +128,7 @@ function WeekCard() {
   );
 }
 
-const paused = 'Paused while your check-ins mention a possible pregnancy or an urgent symptom.';
+const paused = 'Paused because a check-in this cycle mentions a possible pregnancy or an urgent symptom.';
 
 function NextPeriod({ prediction }: { prediction: Prediction }) {
   if (prediction.status !== 'ready') {
@@ -138,10 +138,10 @@ function NextPeriod({ prediction }: { prediction: Prediction }) {
   const window = from === to ? readable(from) : `${readable(from)} – ${readable(to)}`;
   return to < today()
     ? <div><dt>Next period</dt><dd><small>The estimated window ({window}) has passed. Log a period start to update it.</small></dd></div>
-    : <div><dt>Next period, estimated</dt><dd>Around {readable(next)}<small>Likely to start {window}</small></dd></div>;
+    : <div><dt>Next period, estimated</dt><dd>{next < today() ? `By ${readable(to)}` : `Around ${readable(next)}`}<small>Likely to start {window}</small></dd></div>;
 }
 
-function CycleCard({ records, urgent }: { records: Entry[]; urgent: boolean }) {
+function CycleCard({ records }: { records: Entry[] }) {
   const entry = records.find(item => item.periodDate);
   const day = cycleDay(entry);
   const lengths = cycleLengths(records);
@@ -163,7 +163,7 @@ function CycleCard({ records, urgent }: { records: Entry[]; urgent: boolean }) {
         <dl className="ov-cycle-facts">
           <div><dt>Last recorded period</dt><dd>{periodRange(entry)}</dd></div>
           <div><dt>Last cycle length</dt><dd>{lengths ? `${lengths.last} days` : '—'}{lengths && lengths.count > 1 && <small>{lengths.low}–{lengths.high} days over {lengths.count} cycles</small>}</dd></div>
-          <NextPeriod prediction={predictPeriod(records, urgent)} />
+          <NextPeriod prediction={predictPeriod(records)} />
         </dl>
       </div>
       <p className="estimate-note"><Icon name="info" size={17} /> {day ? PREDICTION_NOTE : 'Add a period start in the cycle tracker to see your cycle day.'}</p>
@@ -201,7 +201,7 @@ export function Overview() {
       <div className="ov-stats">{buildStats(records, latest, movementUnit(latest)).map(stat => <StatCard key={stat.title} stat={stat} />)}</div>
       <div className="ov-grid">
         <WeekCard />
-        <CycleCard records={records} urgent={guidance.level === 'urgent'} />
+        <CycleCard records={records} />
       </div>
       {note.tone !== 'care' && <NoteCard note={note} />}
     </div>

@@ -51,7 +51,7 @@ Open <http://127.0.0.1:8000>. The database `data/pmos.sqlite3` is created on fir
 
 **My Dashboard** has a **Use demo account** button that fills in `demo.pmos@example.test` and its password.
 
-- **Its data never goes stale.** `backend/services/demo_data.py` builds it from a fixed seed with dates relative to today. When the dashboard opens and that data does not end today, it asks the server to rebuild it (`POST /api/demo/reset`, which refuses every other account). Changes made during a demo last until the next day.
+- **Its data never goes stale.** `backend/services/demo_data.py` builds it from a fixed seed with dates relative to today. When the dashboard opens, the server rebuilds it if it was written on another day (`POST /api/demo/reset`, which refuses every other account). Changes made during a demo last until the next day.
 - **Reset demo**, in the profile menu and on Data & privacy, rebuilds it at any time. It keeps the account and its Bloom Circle posts.
 
 - Each account gets app check-ins, daily metrics, meals chosen from `database/foods_demo.csv` (respecting diet and listed allergies), exercise and, on the PMOS track, periods and daily symptom scores.
@@ -89,7 +89,7 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 **Storage.** Without an account, check-ins stay in the browser (`localStorage`) and the dashboard starts empty. A signed-in browser opens straight into its account's database. The profile button at the foot of the sidebar shows who is signed in and has **Log out**. **Delete personal logs** removes every log in the account (check-ins, meals, exercise, periods, symptoms and chat) but keeps the account and its Bloom Circle posts. Deleting the account removes everything, Bloom Circle posts included.
 
-**Next-period estimate** (`frontend/src/lib/prediction.ts`): the last start plus the average of the last three cycle lengths, shown as a window from the shortest to the longest of them. It needs two complete cycles, and it is hidden while a possible pregnancy or an urgent symptom is logged. It is labelled an estimate and says nothing about ovulation or fertility.
+**Next-period estimate** (`frontend/src/lib/prediction.ts`): the last start plus the average of the last three cycle lengths, shown as a window from the shortest to the longest of them. It needs two complete cycles, and it is hidden for the rest of a cycle in which a possible pregnancy or an urgent symptom is logged. It is labelled an estimate and says nothing about ovulation or fertility.
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 

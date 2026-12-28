@@ -4,6 +4,7 @@ The same day and fixed seed always give the same data. Every value is synthetic.
 """
 
 from datetime import date, timedelta
+import json
 import random
 
 from ..models import DailyCheckIn, PMOSProfile, WellnessEntry
@@ -41,6 +42,11 @@ ENTRY_SYMPTOMS = {"acne": "acne", "hair-changes": "hair-fall", "cramps": "cramps
 
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+def ends_on(answers: str | None, today: date) -> bool:
+    """Whether the saved demo profile was written for this day. The app never edits that date."""
+    return bool(answers) and json.loads(answers).get("last_period") == (today - timedelta(days=PERIOD_STARTS[-1])).isoformat()
 
 
 def profile(today: date) -> PMOSProfile:

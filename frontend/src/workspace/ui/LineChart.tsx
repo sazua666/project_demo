@@ -102,9 +102,9 @@ export function LineChart({ name, tone, points, measure, axes, format, axis, gui
         )}
         {shown && <div className="chart-tip" ref={tip} aria-hidden="true"><strong>{format(shown.value)}</strong><span>{shown.title}</span></div>}
       </div>
-      <table className="sr-only"><caption>{name}</caption>
+      <div className="sr-only"><table><caption>{name}</caption>
         <tbody>{points.map(point => <tr key={point.key}><th scope="row">{point.title}</th><td>{point.value === null ? 'No entry' : format(point.value)}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

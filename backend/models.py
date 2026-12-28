@@ -171,6 +171,7 @@ class DemoReset(Payload):
     """The browser's current day, so the demo data ends on it."""
 
     today: date
+    only_if_old: bool = False  # keep data that already ends today, with any changes made to it
 
 
 class ChatMessage(Payload):

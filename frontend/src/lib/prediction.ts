@@ -1,6 +1,7 @@
 // An estimate of the next period start from the last few logged cycles. Never ovulation or fertility.
 import { mean } from './chart';
 import { daysBetween } from './dates';
+import { getGuidance } from './guidance';
 import { shiftDay } from './overview';
 import type { Entry } from './types';
 
@@ -28,11 +29,12 @@ function distinctStarts(records: Entry[]): string[] {
   return starts;
 }
 
-export function predictPeriod(records: Entry[], urgent = false): Prediction {
+export function predictPeriod(records: Entry[]): Prediction {
   const starts = distinctStarts(records);
   const last = starts.at(-1);
   if (!last) return { status: 'few' };
   const answered = records.filter(entry => entry.pregnancy).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const urgent = records.some(entry => entry.date >= last && getGuidance(entry).level === 'urgent');
   if (urgent || (answered && answered.pregnancy !== 'no' && answered.date >= last)) return { status: 'paused' };
   // A gap of more than 120 days is a missed log rather than one cycle.
   const lengths = starts.slice(1).map((start, index) => daysBetween(starts[index], start)).filter(days => days <= 120).slice(-3);

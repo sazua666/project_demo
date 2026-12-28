@@ -331,6 +331,7 @@ function downloadVisitSummary(entry: Entry | undefined, entries: Entry[], result
     item.previousPeriodDate && `Previous period start — ${dateLabel(item.previousPeriodDate)}`,
     item.cycleRegularity && `Cycle pattern — ${item.cycleRegularity}`,
     Number.isFinite(item.periodLength) && `Bleeding duration — ${item.periodLength} days`,
+    item.flow && `Flow — ${item.flow}`,
     item.symptoms?.length && `Symptoms — ${readableList(item.symptoms)}`,
     item.hairAreas?.length && `Hair growth areas — ${readableList(item.hairAreas)}`,
     item.redFlags?.length && `Symptoms relevant to urgency — ${readableList(item.redFlags)}`,

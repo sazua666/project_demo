@@ -27,12 +27,6 @@ function load(): Entry[] {
   return [];
 }
 
-// The demo account's logs run from 104 days ago to today. Yesterday's copy starts a day early.
-function demoIsStale(entries: Entry[]): boolean {
-  const first = today(-104);
-  return entries.length > 0 && !entries.some(entry => entry.date === first && entry.periodDate === first);
-}
-
 type Workspace = {
   records: Entry[]; // newest first
   syncActive: boolean;
@@ -86,12 +80,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // A signed-in account opens straight into its own database; everyone else uses browser storage.
-  // The demo account's data is brought up to today first, so it never looks old.
+  // The demo account's data is brought up to today first, so it never looks old. If that fails, what is saved still opens.
   const loadServerEntries = useCallback(async () => {
     setLoadingSync(true);
     try {
-      const entries = await api.readEntries();
-      setSyncEntries(session.info?.demo && demoIsStale(entries) ? await api.resetDemo(today()) : entries);
+      setSyncEntries(session.info?.demo ? await api.resetDemo(today(), true).catch(api.readEntries) : await api.readEntries());
       if (announce.current) showToast('Server sync is on.');
     } catch (error) {
       setSyncError((error as Error).message);
@@ -209,6 +202,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     body: 'This replaces every check-in, log and chat message in the demo account with the original data, ending today.',
     onConfirm: () => perform(async () => {
       setSyncEntries(await api.resetDemo(today()));
+      setSyncError('');
       go('overview', { notice: 'The demo is back to its original data.' });
     }),
   }), [perform, go]);

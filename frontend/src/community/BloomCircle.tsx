@@ -195,7 +195,7 @@ export function BloomCircle() {
         </aside>
       </div>
 
-      <button type="button" onClick={openComposer} className="button button-primary fixed bottom-6 right-6 z-4 shadow-xl">
+      <button type="button" onClick={openComposer} className="button button-primary fixed bottom-6 right-6 z-3 shadow-xl">
         <Icon name="edit" size={17} /> New post
       </button>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../components/Icon';
-import { getGuidance } from '../lib/guidance';
+import { daysBetween } from '../lib/dates';
 import { GLASS_LITRES, periodEnd, periodStart, sleepLabel } from '../lib/overview';
 import { PREDICTION_NOTE, predictPeriod } from '../lib/prediction';
 import { glassCount } from '../lib/takeaway';
@@ -55,6 +55,14 @@ function recordedPeriods(entries: Entry[], today: string): Map<string, number> {
       if (!periodDates.has(date) || offset === 0) periodDates.set(date, offset + 1);
     }
   }
+  // A day with a logged flow is a period day, whether or not the period's length is known yet.
+  const known = [...starts.keys()].sort();
+  for (const { date, flow } of entries) {
+    if (!flow || periodDates.has(date)) continue;
+    const start = known.findLast(day => day <= date);
+    const day = start ? daysBetween(start, date) + 1 : 0;
+    periodDates.set(date, day <= 15 ? day : 0); // 0: its start was not logged
+  }
   return periodDates;
 }
 
@@ -75,7 +83,7 @@ export function CycleTracker() {
   const records = useMemo(() => entries.filter(entry => parseDate(entry.date)).sort((a, b) => b.date.localeCompare(a.date)), [entries]);
   const entryByDate = useMemo(() => new Map(records.map(entry => [entry.date, entry])), [records]);
   const periods = useMemo(() => recordedPeriods(records, today), [records, today]);
-  const prediction = useMemo(() => predictPeriod(entries, getGuidance(entries[0] ?? {}, new Date(), entries).level === 'urgent'), [entries]);
+  const prediction = useMemo(() => predictPeriod(entries), [entries]);
   const [historyLength, setHistoryLength] = useState(HISTORY_PAGE);
   const [selected, setSelected] = useState(today);
   const [visible, setVisible] = useState(() => parseDate(today)!);
@@ -129,10 +137,10 @@ export function CycleTracker() {
 
   function estimateText(): string {
     if (prediction.status === 'few') return 'There isn’t enough data yet to estimate your next period. Log at least two complete cycles.';
-    if (prediction.status === 'paused') return 'The next-period estimate is paused while your check-ins mention a possible pregnancy or an urgent symptom.';
+    if (prediction.status === 'paused') return 'The next-period estimate is paused because a check-in this cycle mentions a possible pregnancy or an urgent symptom.';
     const [from, to] = [prediction.from, prediction.to].map(date => shortFormatter.format(parseDate(date)!));
     if (prediction.to < today) return `Your estimated window (${from} – ${to}) has passed. Log a period start to update it.`;
-    return `Your next period may start ${from === to ? `around ${from}` : `between ${from} and ${to}`}. ${PREDICTION_NOTE}`;
+    return `Your next period may start ${from === to ? `around ${from}` : prediction.from < today ? `by ${to}` : `between ${from} and ${to}`}. ${PREDICTION_NOTE}`;
   }
 
   return (
@@ -190,7 +198,7 @@ export function CycleTracker() {
           <span className="icon-tile"><Icon name="calendar-plain" size={22} /></span>
           <h2 id="cycle-selected-title">{selected === today ? 'Today' : shortFormatter.format(selectedDate)}</h2>
           <p className="cycle-selected-date">{dayFormatter.format(selectedDate)}</p>
-          {recordedDay && <div className="cycle-period-callout"><Icon name="drop" size={15} strokeWidth={1.7} /> {recordedDay === 1 ? 'Period start recorded' : `Recorded period · Day ${recordedDay}`}{entry?.flow && ` · ${entry.flow} flow`}</div>}
+          {recordedDay !== undefined && <div className="cycle-period-callout"><Icon name="drop" size={15} strokeWidth={1.7} /> {recordedDay === 1 ? 'Period start recorded' : recordedDay ? `Recorded period · Day ${recordedDay}` : 'Period day recorded'}{entry?.flow && ` · ${entry.flow} flow`}</div>}
           {estimated(selected) && <div className="cycle-period-callout is-estimate"><Icon name="drop" size={15} strokeWidth={1.7} /> Your next period may start around this day</div>}
           <div className="cycle-detail-body" aria-live="polite">
             {entry ? (

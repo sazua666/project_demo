@@ -48,7 +48,7 @@ export function InsightsHub() {
       <div className="hub-grid">
         <HubCard view="insights" icon="bulb" title="Insights" description="Guidance and next steps from your latest check-in.">
           {latest ? (
-            <><strong>{guidance.title}</strong><ul>{(guidance.flags.length ? guidance.flags : guidance.insights).slice(0, 3).map(item => <li key={item.title}><Icon name="check" size={16} /> {item.title}</li>)}</ul></>
+            <><strong>{guidance.title}</strong><ul>{(guidance.flags.length ? guidance.flags : guidance.insights).slice(0, 3).map(item => <li key={item.title}><Icon name={guidance.flags.length ? 'alert' : 'check'} size={16} /> {item.title}</li>)}</ul></>
           ) : empty}
         </HubCard>
         <HubCard view="trends" icon="chart" title="Trends" description="Charts of your sleep, water, stress, movement and more.">

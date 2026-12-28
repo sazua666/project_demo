@@ -32,10 +32,10 @@ const MACROS: [keyof api.AccountTrends['macro_split'], string][] = [['carbs', 'C
 
 function Table({ caption, headings, rows }: { caption: string; headings: string[]; rows: string[][] }) {
   return (
-    <table className="sr-only"><caption>{caption}</caption>
+    <div className="sr-only"><table><caption>{caption}</caption>
       <thead><tr>{headings.map(heading => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
       <tbody>{rows.map(([name, ...values]) => <tr key={name}><th scope="row">{name}</th>{values.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
-    </table>
+    </table></div>
   );
 }
 

@@ -79,8 +79,8 @@ class DemoDataTests(unittest.TestCase):
 
 
 class DemoResetTests(ServerTestCase):
-    def reset(self, client, day=None, status=200):
-        result = self.request(client, "/api/demo/reset", "POST", {"today": day or date.today().isoformat()})
+    def reset(self, client, day=None, status=200, **options):
+        result = self.request(client, "/api/demo/reset", "POST", {"today": day or date.today().isoformat(), **options})
         self.assertEqual(result[0], status, result[2])
         return json.loads(result[2])
 
@@ -100,6 +100,13 @@ class DemoResetTests(ServerTestCase):
         self.assertEqual((len(entries), entries[0]["date"]), (105, today))
         self.assertEqual(self.request(demo, f"/api/entries/{today}", "PUT", {"date": today, "sleep": 4})[0], 200)
         self.assertEqual(self.reset(demo)["entries"], entries)
+
+        # Opening the dashboard keeps today's changes, even cleared logs, and refreshes only data written on another day.
+        self.assertEqual(self.request(demo, "/api/entries", "DELETE", {})[0], 204)
+        self.assertEqual(self.reset(demo, only_if_old=True)["entries"], [])
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        self.assertEqual(self.reset(demo, yesterday, only_if_old=True)["entries"][0]["date"], yesterday)
+        self.assertEqual(self.reset(demo, only_if_old=True)["entries"], entries)
 
         own = "SELECT COUNT(*) FROM {} WHERE user_id = (SELECT id FROM users WHERE email = ?)"
         for table, count in (("cycle_logs", 4), ("daily_checkins", 105), ("symptom_logs", 630), ("wellness_entries", 105)):

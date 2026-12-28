@@ -40,7 +40,10 @@ describe('period estimate', () => {
     expect(predictPeriod(answer('yes'))).toEqual({ status: 'paused' });
     expect(predictPeriod(answer('unsure'))).toEqual({ status: 'paused' });
     expect(predictPeriod(answer('no')).status).toBe('ready');
-    expect(predictPeriod(records, true)).toEqual({ status: 'paused' });
+    // An urgent sign pauses it until the next period, even when later check-ins are fine.
+    const urgent = { date: '2026-12-05', redFlags: ['severe-pelvic-pain'] };
+    expect(predictPeriod([...records, urgent, { date: '2026-12-06', water: 2 }])).toEqual({ status: 'paused' });
+    expect(predictPeriod([...records, { ...urgent, date: '2026-11-20' }]).status).toBe('ready');
     // A period logged after the answer settles it.
     expect(predictPeriod([...records, { date: '2026-11-10', pregnancy: 'unsure' }]).status).toBe('ready');
   });

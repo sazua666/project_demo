@@ -52,7 +52,7 @@
 
 /* Top bar and page. On wide screens the bar's controls float beside the page heading. */
 .shell { position: relative; display: flex; flex-direction: column; min-height: 100vh; margin-left: var(--sidebar-width); }
-.topbar { position: absolute; z-index: 5; top: 1.7rem; right: 0; left: 0; width: 100%; max-width: 104rem; margin-inline: auto; padding-inline: var(--gutter); pointer-events: none; }
+.topbar { position: absolute; z-index: 4; top: 1.7rem; right: 0; left: 0; width: 100%; max-width: 104rem; margin-inline: auto; padding-inline: var(--gutter); pointer-events: none; }
 .topbar-left { display: none; }
 .topbar-actions { display: flex; align-items: center; gap: .8rem; width: fit-content; margin-left: auto; pointer-events: auto; }
 .top-date { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-right: .2rem; padding: 0 1.1rem; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--soft); font-weight: 550; white-space: nowrap; }
@@ -63,6 +63,8 @@
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; width: 100%; max-width: 104rem; margin-inline: auto; padding: 0 var(--gutter) 1.2rem; color: var(--muted); font-size: .92rem; }
 .site-footer a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
 .site-footer a:hover { color: var(--plum); text-decoration: underline; }
+/* With no page heading, leave room for the top bar. */
+.status-panel { margin-top: 4.6rem; }
 .mobile-scrim { display: none; }
 
 /* Data & privacy, and the sign-in form it shares with Ask Petal */
