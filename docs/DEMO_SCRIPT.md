@@ -1,6 +1,6 @@
 # Demo script
 
-About 10 minutes. All data is synthetic, including the Bloom Circle posts.
+About 11 minutes. All data is synthetic, including the Bloom Circle posts.
 
 ## Before the demo (on the same day)
 
@@ -45,16 +45,18 @@ To show browser-only use instead, sign out and click **Continue without an accou
 
 ## 3. Overview and check-in (2 minutes)
 
-1. Click **Overview**. Point out the check-in banner, then the four cards (sleep, water, movement, mood), **Your week at a glance** (switch **Sleep**, **Water**, **Stress**, **Movement** and **7 days**, **4 weeks**, **3 months**, and point at a day), the **Cycle snapshot** with its estimate of the next period, and the note at the bottom. The bell at the top lists reminders.
-2. Click **Edit today's check-in**. Change sleep to `6.5`, pick a stress level, then click **Continue**.
+1. Click **Overview**. Point out the check-in banner, then the four cards (sleep, water, movement, mood), **Today's plan** (food and movement in short), **Your week at a glance** (switch **Sleep**, **Water**, **Stress**, **Movement** and **7 days**, **4 weeks**, **3 months**, and point at a day), the **Cycle snapshot** with its estimate of the next period, and the note at the bottom. The bell at the top lists reminders.
+2. Click **Edit today's check-in**. Change sleep to `5`, pick stress **4**, then click **Continue**.
 3. On **Cycle & symptoms**, tick **Cramps**. Open **Check for symptoms that need medical care** and show the list without ticking anything.
 4. Click **Save & view guidance**. The toast says **Check-in saved to your database**.
 
-## 4. Insights, cautions and food (1.5 minutes)
+## 4. Insights, today's plan and food (2 minutes)
 
-1. Saving opens **Insights** with one message, **Your check-in guidance**, then **Your cycle so far**, a timeline of period starts with the days between them. Under **Everyday next steps**, switch topics one at a time. Click a source number to jump to the **Evidence library**. To show **Book a clinician visit** with **What prompted this guidance**, use `diya.nair@example.test`.
-2. Tick two **Questions for your doctor**, then click **Download visit summary**: the summary ends with the ticked questions.
-3. Click **Food guide**. The meal ideas follow the vegetarian diet and food preferences. Click **View recipe** on a meal, close it, then click **View recipes**: the list opens on **Vegetarian**. Click **Meat or fish** to show the egg, chicken and fish recipes too, then switch **Breakfast**, **Lunch** and **Dinner**.
+1. Saving opens **Your insights** on **Your plan for today**. The meals are quick ones and the movement is gentler, and each says why: a short night, a stressful day and cramps. Click a meal to open its recipe.
+2. Scroll to **Your week**: pick a day, click **Show other meals**, and open **Why this plan** to show how the calorie aim was worked out.
+3. Go on to **Your last 7 days**, **Your cycle so far** and **Body and symptoms**. Under **Everyday next steps**, switch topics one at a time. Click a source number to jump to the **Evidence library**. To show **Book a clinician visit** with **What prompted this guidance**, use `diya.nair@example.test`.
+4. Tick two **Questions for your doctor**, then click **Download visit summary**: the summary ends with the ticked questions.
+5. Click **Food guide**. Today's three ideas follow the vegetarian diet, and every card shows protein, carbs, fat and the GI level. The collection opens on **Veg**. Switch to **Egg**, **Non-veg** and **All**: the tabs never overlap, and All is the three together.
 
 ## 5. Cycle tracker (30 seconds)
 
@@ -62,7 +64,7 @@ Click **Cycle tracker**. Show the period days on the calendar and the **Period s
 
 ## 6. Trends (1 minute)
 
-Click **Your insights** in the sidebar, then the **Trends** card. Show the sleep, water, stress and weight lines (gaps are days with nothing logged), weekly exercise against the 150-minute line, the **Symptoms you logged** donut and **Where your energy came from** (from the account's meal logs). Change the range to **90 days**. Point at a day, or use the arrow keys, to see its value.
+Click **Your insights** in the sidebar, then the **Trends** tab. Show the sleep, water, stress and weight lines (gaps are days with nothing logged), weekly exercise against the 150-minute line, the **Symptoms you logged** donut and **Where your energy came from** (from the account's meal logs). Change the range to **90 days**. Point at a day, or use the arrow keys, to see its value.
 
 ## 7. Ask Petal (1.5 minutes)
 
@@ -96,7 +98,7 @@ Say that it matches keywords from fixed rules, uses no AI model, and can miss me
 ## If you are asked
 
 - **Is the data real?** No. All accounts and logs are synthetic, from `scripts/seed_demo.py` and `database/pmos_users_synthetic.csv`.
-- **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data.
+- **Are the food values real?** No. They are project demo estimates per 100 g, not IFCT or INDB data. The recipes' macros and GI levels are estimates too, worked out in `docs/recipe_nutrition.md`.
 - **Is Bloom Circle moderated by people?** No. Keyword rules hold unsafe posts and refuse unkind words, and three reports hide a post. A real launch would need human moderators.
 - **Why React?** One component per screen, typed with TypeScript, styled with Tailwind, and built by Vite into plain files that FastAPI serves. Nothing loads from outside hosts.
 - **Where does the guidance come from?** The **Evidence library** lists the PCOS/PMOS guidelines and research and how it is diagnosed. General safety and healthy-living tips are not cited there.

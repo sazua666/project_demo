@@ -78,11 +78,11 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 | Section | What it does |
 | --- | --- |
-| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); a chart of sleep, water, stress or movement over 7 days, 4 weeks or 3 months; a cycle snapshot (cycle day, last recorded period, last cycle length, the range of logged cycles and an estimate of the next period); and a note for the day |
+| Overview (`overview`) | A greeting, then what to do today: the check-in banner with the date of the last check-in, and the care flag right under it when there is one. Then four cards for the latest day: sleep, water (250 ml glasses against a guide of 8), movement (exercise minutes, or steps) and mood (a word for the logged stress level); **Today's plan** in short; a chart of sleep, water, stress or movement over 7 days, 4 weeks or 3 months; a cycle snapshot (cycle day, last recorded period, last cycle length, the range of logged cycles and an estimate of the next period); and a note for the day |
 | Cycle tracker (`cycle`) | Month calendar of recorded periods and check-ins, day details and the check-in history. **Period started** and **Period ended** record the selected day with one tap, as an ordinary check-in (Period ended is offered up to 14 days after a start). Tap a day to see or add its check-in. Small drops show the logged flow, and dashed days show when the next period may start |
 | Daily check-in (`check-in`) | Three optional steps with a progress bar: daily wellbeing, cycle and symptoms, movement and food. Age, height, weight and food preferences carry over from the last check-in, and it can be saved from any step. A panel for symptoms that need medical care is always available |
-| Your insights (`insights`) | Opens with two cards, **Insights** and **Trends**. **Insights** (`?view=insights`): one main message first (emergency, same day, book a clinician visit, or routine guidance), what prompted it, a timeline of logged period starts with the days between them, BMI, everyday next steps one topic at a time, and questions for a doctor to tick; the ticked ones go into the downloadable visit summary. **Trends** (`?view=trends`; the old `/dashboard/trends` address goes there): 14, 28 or 90 days of sleep, water, stress, weekly exercise and weight lines, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
-| Food guide (`food`) | Indian meal ideas with photos that follow the diet and food preferences in the check-in. Each has a home-style recipe (**View recipe**); **View recipes** opens the whole collection on the logged food preference (vegetarian when none is logged). **Vegetarian**, **Vegan**, **With eggs** and **Meat or fish** switch it like that preference: With eggs adds the egg dishes and Meat or fish shows all 17. Egg dishes are marked "Contains egg" and meat and fish "Non-vegetarian" |
+| Your insights (`insights`) | Two tabs, **Insights** and **Trends**; saving a check-in opens Insights. **Insights**: anything that needs care first (emergency, same day, or book a clinician visit) with what prompted it; **Your plan for today**, a breakfast, lunch and dinner with macros and recipes, and two or three activities; **Your week**, seven days of meals and exercise with a daily calorie aim (signed-in accounts with a profile and a weight); the last 7 days of sleep, water, movement and stress compared with the 7 before; cycle facts and a timeline of period starts; weight, BMI and the most frequent symptoms; everyday next steps one topic at a time; and questions for a doctor to tick, which go into the downloadable visit summary. **Trends** (`?view=trends`; the old `/dashboard/trends` address goes there): 14, 28 or 90 days of sleep, water, stress, weekly exercise and weight lines, a symptom donut and, for signed-in accounts with meal logs, the carbs, protein and fat split. Missing days stay as gaps |
+| Food guide (`food`) | Today's three meal ideas, then all 17 home-style recipes under **All**, **Veg**, **Egg** and **Non-veg** tabs that never overlap, grouped into breakfast, lunch and dinner. It opens on Veg for vegetarians and vegans and on All for everyone else; vegan dishes sit under Veg with a Vegan label. Each card shows protein, carbs, fat, calories and the glycemic index (GI) level, and opens the recipe |
 | Ask Petal (`chat`) | The offline chatbot. Needs a signed-in account; you can sign in on the page |
 | Bloom Circle (`bloom-circle`) | The community. Needs a signed-in account: signed-out visitors are sent to sign in and then brought back. The home page only shows two made-up example posts |
 | Evidence library (`evidence`) | PCOS/PMOS guidelines and research, and how PCOS/PMOS is diagnosed. Source numbers on Your insights open the matching source here |
@@ -96,6 +96,8 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 **Guidance and cautions** come from fixed rules in `frontend/src/lib/guidance.ts`: urgent signs first (emergency or same-day care), then reasons to book a clinician visit (for example more than 90 days since a period, an irregular pattern, bleeding over 7 days, pain that disrupts daily life), then everyday suggestions. The rules have not been clinically validated.
 
+**Today's plan** (`frontend/src/lib/plan.ts`) picks recipes and movement with fixed rules, so it also works without an account. It leaves out dishes that do not fit the diet, the profile's allergies or a dairy-free or gluten-free preference, and turns gentle after a short night, high stress, heavy flow, cramps or fatigue. An urgent sign pauses it, a possible pregnancy pauses exercise and the weekly plan, and anyone under 18 gets no minutes or calorie aims. **Your week** comes from the server's plan engine. Both sets of rules are in [docs/plan_rules.md](docs/plan_rules.md).
+
 **Ask Petal** checks for urgent warning signs first, then refuses diagnosis, medicine and extreme-diet questions, then answers from your last 7 days of logs or from the draft notes in [knowledge_base/](knowledge_base/). App check-ins count toward the last 7 days; their exercise minutes are counted as moderate activity. Accounts created in the app chat on the PMOS track.
 
 **Bloom Circle** needs a signed-in account to read or post, and shows only a random nickname (for example "Calm Lotus 27"), never a name or email. Posts and replies are checked before they are saved:
@@ -108,7 +110,7 @@ Old addresses such as `/dashboard.html` or `/chat.html` redirect to their screen
 
 The checks use the chatbot's keyword rules, so they can miss messages worded unexpectedly. There is no human moderator.
 
-The rules behind the older API features: [plans](docs/plan_rules.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
+The rules in detail: [plans](docs/plan_rules.md), [recipe nutrition](docs/recipe_nutrition.md), [cycle](docs/cycle_rules.md), [food data and tags](docs/food_tagging.md). The database is drawn in [docs/ER.md](docs/ER.md).
 
 ## Checks
 
@@ -119,7 +121,7 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
 | `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
-| `npm test` (in `frontend/`) | Unit tests for the guidance rules, log import, the Overview helpers, charts, the period estimate, profile answers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
+| `npm test` (in `frontend/`) | Unit tests for the guidance rules, today's plan, log import, the Overview helpers, charts, the period estimate, profile answers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
 
 ## Project structure
@@ -140,7 +142,7 @@ frontend/
   src/site/          landing page, lifestyle guide, My Dashboard sign-in, header and footer
   src/community/     Bloom Circle
   src/workspace/     the dashboard sections, one component per section, shared parts (ui/) and stylesheets (styles/theme.css holds the design tokens, styles/dark.css their dark mode values)
-  src/lib/           API client, guidance rules, Overview helpers, chart geometry, period estimate, profile answers, recipes, photo credits, log import, dates, session, light and dark theme
+  src/lib/           API client, guidance rules, today's plan, Overview and insight helpers, chart geometry, period estimate, profile answers, recipes, photo credits, log import, dates, session, light and dark theme
   src/components/    logo, icons, intro animation, scroll reveal
   public/assets/     theme.js (sets the theme before the first paint), fonts, favicon, illustrations (art/) and photos (photos/)
   dist/              the build (not committed)
@@ -168,10 +170,11 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 **Health content**
 
 - Food values are **project demo estimates per 100 g**, not IFCT or INDB data. The app's pages do not say so.
-- Only six allergens are checked: peanut, milk, wheat, soy, egg and fish. The app's pages do not say this either.
+- Only seven allergens are recognised: peanut, milk, wheat, soy, egg, fish and coconut. The app asks anyone who listed an allergy to check the ingredients, but does not say which ones it recognises.
 - The PCOS/PMOS food tags are a simple rule of this project, not a clinical classification.
 - The next-period estimate is simple arithmetic on past cycles. PCOS/PMOS cycles can be irregular, so it can be wrong by weeks.
-- The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian and carry no nutrition values.
+- The recipes in the Food guide are home-style suggestions written for this project. They have not been reviewed by a dietitian. Their calories, macros and GI levels are estimates worked out from the ingredients, not measured; the amounts, sources and assumptions are in [docs/recipe_nutrition.md](docs/recipe_nutrition.md).
+- The exercise ideas are general suggestions for healthy adults and have not been reviewed by a clinician or a trainer.
 - The helpline numbers in the chat, Bloom Circle and footer (112 and Tele-MANAS 14416) **have not been verified**.
 - The notes in `knowledge_base/` and the Lifestyle guide have not been medically reviewed.
 - The chat and Bloom Circle checks match keywords. They can miss urgent messages that are worded unexpectedly, misspelt or in Hindi or Hinglish.

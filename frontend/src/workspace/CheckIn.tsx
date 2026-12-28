@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import { calculateBmi, getGuidance } from '../lib/guidance';
 import { today as todayKey } from '../lib/dates';
+import { SYMPTOMS } from '../lib/overview';
 import type { Entry } from '../lib/types';
 import { PageHeader } from './ui/PageHeader';
 import { useWorkspace } from './WorkspaceContext';
@@ -23,13 +24,6 @@ const blank: Data = {
 };
 
 type Option = [string, string, string?];
-const symptomOptions: Option[] = [
-  ['spotting', 'Spotting between periods'], ['cramps', 'Cramps'], ['painful-periods', 'Pain that disrupts my day'],
-  ['breast-tenderness', 'Breast tenderness'], ['acne', 'Acne'], ['bloating', 'Bloating'], ['headache', 'Headache'],
-  ['fatigue', 'Fatigue'], ['mood-changes', 'Mood changes'], ['oily-skin', 'Oily skin'], ['dry-skin', 'Dry skin'],
-  ['oily-hair', 'Oily hair'], ['dry-hair', 'Dry hair'], ['hair-fall', 'Hair fall'], ['hirsutism', 'Coarse or excess hair'],
-];
-
 const flags = [
   { id: 'heavy-bleeding', title: 'Very heavy vaginal bleeding', detail: 'Soaking a pad or tampon about every hour for two hours or more.' },
   { id: 'heavy-bleeding-with-symptoms', title: 'Heavy bleeding with dizziness, chest pain or breathlessness', detail: 'Soaking a pad or tampon about every hour for two hours or more, with dizziness, lightheadedness, chest pain or shortness of breath.' },
@@ -309,7 +303,7 @@ export function CheckIn({ section = 'daily', date }: { section?: string; date?: 
                 <Choices {...props} name="pregnancy" title="Is there a chance you’re pregnant?" options={[['no', 'No'], ['yes', 'Yes or positive test'], ['unsure', 'Unsure']]} />
               </Panel>
               <Panel eyebrow="Symptoms" heading="Changes you’ve noticed" icon="sun">
-                <Choices {...props} name="symptoms" title="Symptoms to log" options={symptomOptions} multi className="ci-symptoms" />
+                <Choices {...props} name="symptoms" title="Symptoms to log" options={SYMPTOMS} multi className="ci-symptoms" />
                 <div id="ci-hair-areas" hidden={!data.symptoms.includes('hirsutism')}>
                   <Choices {...props} name="hairAreas" title="Where have you noticed coarse or excess hair?" multi
                     help="These areas can help you describe possible hirsutism to a clinician."

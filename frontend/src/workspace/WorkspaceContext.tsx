@@ -153,7 +153,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         await api.putEntry(nextEntry);
         setSyncEntries(current => [...(current ?? []).filter(record => record.date !== validDate), nextEntry]);
         if (notice) showToast(notice);
-        else go('insights?view=insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
+        else go('insights', { entryDate: validDate, notice: 'Check-in saved to your database.' });
       } catch (error) {
         if ((error as api.ApiError).status === 401) signedOut();
         showToast((error as Error).message);
@@ -165,7 +165,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const persisted = save([...local.filter(record => record.date !== validDate), nextEntry]);
     const message = persisted ? notice ?? 'Check-in saved on this device.' : 'Browser storage is unavailable. This check-in will last for this visit only.';
     if (notice) showToast(message);
-    else go('insights?view=insights', { entryDate: validDate, notice: message });
+    else go('insights', { entryDate: validDate, notice: message });
   }, [restoring, syncActive, go, signedOut, showToast, save, local]);
 
   const importRecords = useCallback(async (incoming: Entry[]) => perform(async () => {

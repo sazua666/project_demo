@@ -13,9 +13,8 @@ import { usePopover } from './usePopover';
 import { Overview } from './Overview';
 import { CycleTracker } from './CycleTracker';
 import { CheckIn } from './CheckIn';
-import { Insights } from './Insights';
-import { InsightsHub } from './InsightsHub';
-import { Trends } from './Trends';
+import { EvidenceLibrary, Insights } from './Insights';
+import { FoodGuide } from './FoodGuide';
 import { AskPetal } from './AskPetal';
 import { DataPrivacy } from './DataPrivacy';
 import { Onboarding } from './Onboarding';
@@ -191,12 +190,9 @@ function Section({ section, postId }: { section: string; postId?: string }) {
       return section === 'profile' ? <ProfilePage /> : <Onboarding />;
     case 'cycle': return <CycleTracker />;
     case 'check-in': return <CheckIn key={`${state.date || today()}-${location.key}`} section={state.section} date={state.date} />;
-    case 'insights': {
-      const view = new URLSearchParams(location.search).get('view');
-      if (view === 'trends') return <Trends />;
-      return view === 'insights' ? <Insights page="insights" entryDate={state.entryDate} /> : <InsightsHub />;
-    }
-    case 'food': case 'evidence': return <Insights page={section} />;
+    case 'insights': return <Insights view={new URLSearchParams(location.search).get('view') === 'trends' ? 'trends' : 'insights'} entryDate={state.entryDate} />;
+    case 'food': return <FoodGuide />;
+    case 'evidence': return <EvidenceLibrary />;
     case 'chat': return <AskPetal />;
     case 'privacy': return <DataPrivacy />;
     default: return <Overview />;
@@ -285,7 +281,7 @@ function Reminders() {
     items.push({ id: 'check-in', icon: 'clipboard', text: 'Today’s check-in is waiting.', label: 'Start check-in', action: () => openCheckin('daily') });
   }
   if (guidance && (guidance.level === 'urgent' || guidance.level === 'soon')) {
-    items.push({ id: 'care', icon: 'alert', text: guidance.title, label: 'View insights', action: () => go('insights?view=insights') });
+    items.push({ id: 'care', icon: 'alert', text: guidance.title, label: 'View insights', action: () => go('insights') });
   }
   return (
     <div className="ws-bell-wrap">

@@ -3,9 +3,9 @@ import { photo, photoCredits } from './credits';
 import { getGuidance } from './guidance';
 import {
   axesFor, cycleDay, dayWindow, deltaVsDaysAgo, firstName, greeting, moodWord, noteFor, periodRange,
-  cycleLengths, periodEnd, periodStart, seriesFor, shiftDay, sleepLabel, valueOf,
+  bleedingDays, cycleLengths, habitSummary, periodEnd, periodStart, seriesFor, shiftDay, sleepLabel, symptomDays, valueOf, weightChange,
 } from './overview';
-import { recipeById, recipes, recipesFor } from './recipes';
+import { foodType, recipes } from './recipes';
 import type { Entry } from './types';
 
 const day = (date: string, extra: Partial<Entry> = {}): Entry => ({ date, ...extra });
@@ -61,8 +61,8 @@ describe('overview helpers', () => {
     ];
     expect(cycleDay(records[0], '2026-12-17')).toBe(12);
     expect(periodRange(records[0])).toBe('6 Dec – 10 Dec');
-    expect(cycleLengths(records)).toEqual({ last: 29, low: 29, high: 30, count: 2 });
-    expect(cycleLengths([records[0]])).toEqual({ last: 29, low: 29, high: 29, count: 1 });
+    expect(cycleLengths(records)).toEqual({ last: 29, average: 30, low: 29, high: 30, count: 2 });
+    expect(cycleLengths([records[0]])).toEqual({ last: 29, average: 29, low: 29, high: 29, count: 1 });
     expect(cycleLengths([day('2026-12-17')])).toBeNull();
   });
 
@@ -90,32 +90,54 @@ describe('overview helpers', () => {
   });
 });
 
-describe('recipes and photos', () => {
-  const meals = (entry: Partial<Entry>) => getGuidance({ date: '2026-12-17', sleep: 8, ...entry }, new Date('2026-12-17T10:00:00')).meals;
+describe('insight details', () => {
+  const records = [
+    day('2026-12-29', { sleep: 8, water: 2, stress: 2, exerciseMinutes: 40, weight: 69, symptoms: ['acne'], periodDate: '2026-12-14', periodLength: 5 }),
+    day('2026-12-27', { sleep: 6, stress: 4, symptoms: ['acne', 'cramps'], weight: 69.4 }),
+    day('2026-12-21', { sleep: 6, weight: 70, periodDate: '2026-12-14', periodLength: 4 }),
+    day('2026-11-16', { weight: 75, symptoms: ['bloating'], periodDate: '2026-11-15', periodLength: 6 }),
+  ];
+  const days = dayWindow(records, 7, '2026-12-29');
 
-  it('has a recipe for every meal idea the food guide can suggest', () => {
-    const diets = ['vegan', 'vegetarian', 'eggetarian', 'non-vegetarian'];
-    const preferences = [[], ['quick-meals'], ['south-indian'], ['north-indian'], ['high-protein'], ['high-protein', 'budget-friendly'], ['high-protein', 'dairy-free'], ['gluten-free']];
-    for (const diet of diets) {
-      for (const foodPreferences of preferences) {
-        for (const meal of meals({ diet, foodPreferences })) {
-          expect(recipeById(meal.recipeId), `${diet} ${foodPreferences.join(',')} ${meal.title}`).toBeDefined();
-          expect(recipeById(meal.recipeId)!.title.toLowerCase()).toBe(meal.title.toLowerCase().replace(', and', ' and'));
-        }
-      }
-    }
+  it('sums up a week and compares it with the one before', () => {
+    expect(habitSummary(records, days, 'sleep')).toEqual({
+      average: 7, change: 1, logged: 2, onGoal: 1, high: { day: '2026-12-29', value: 8 }, low: { day: '2026-12-27', value: 6 },
+    });
+    expect(habitSummary(records, days, 'stress')).toMatchObject({ average: 3, change: null, onGoal: 1 });
+    expect(habitSummary(records, days, 'water')).toMatchObject({ average: 8, onGoal: 1, logged: 1 });
+    expect(habitSummary(records, days, 'movement', 'steps')).toBeNull();
+    expect(habitSummary([day('2026-12-29', { steps: 9000 })], days, 'movement', 'steps')?.onGoal).toBeNull();
   });
 
-  it('only lists recipes that fit the logged diet', () => {
-    expect(recipesFor({ diet: 'vegetarian' }).map(recipe => recipe.diet)).not.toContain('non-vegetarian');
-    expect(recipesFor({ diet: 'vegetarian' }).map(recipe => recipe.diet)).not.toContain('eggetarian');
-    expect(recipesFor({ diet: 'vegan' }).every(recipe => recipe.diet === 'vegan' && !recipe.contains.includes('Dairy'))).toBe(true);
-    expect(recipesFor({ diet: 'non-vegetarian', foodPreferences: ['dairy-free'] }).some(recipe => recipe.contains.includes('Dairy'))).toBe(false);
-    const diets = (diet?: string) => new Set(recipesFor(diet ? { diet } : undefined).map(recipe => recipe.diet));
-    expect([...diets('eggetarian')].sort()).toEqual(['eggetarian', 'vegan', 'vegetarian']);
-    expect(diets('non-vegetarian').size).toBe(4);
-    expect([...diets()].sort()).toEqual(['vegan', 'vegetarian']);
-    expect(recipes.filter(recipe => recipe.diet === 'eggetarian' || recipe.diet === 'non-vegetarian')).toHaveLength(8);
+  it('takes weight and symptoms from the last 28 days only', () => {
+    expect(weightChange(records, '2026-12-29')).toEqual({ latest: 69, day: '2026-12-29', change: -1, since: '2026-12-21' });
+    expect(weightChange([records[0]], '2026-12-29')?.change).toBeNull();
+    expect(weightChange(records, '2027-03-01')).toBeNull();
+    expect(symptomDays(records, '2026-12-29')).toEqual([{ symptom: 'acne', days: 2 }, { symptom: 'cramps', days: 1 }]);
+  });
+
+  it('counts each period once, with its newest length', () => {
+    expect(bleedingDays(records)).toEqual({ average: 6, count: 2 }); // 5 and 6 days
+    expect(bleedingDays([day('2026-12-29')])).toBeNull();
+  });
+});
+
+describe('recipes and photos', () => {
+  const ofType = (type: string) => recipes.filter(recipe => foodType(recipe) === type);
+
+  it('puts every recipe in exactly one of the Veg, Egg and Non-veg tabs', () => {
+    expect(new Set(ofType('Veg').map(recipe => recipe.diet))).toEqual(new Set(['vegan', 'vegetarian']));
+    expect(ofType('Egg').every(recipe => recipe.contains.includes('Egg'))).toBe(true);
+    expect([...ofType('Veg'), ...ofType('Non-veg')].some(recipe => recipe.contains.includes('Egg'))).toBe(false);
+    expect([ofType('Veg').length, ofType('Egg').length, ofType('Non-veg').length]).toEqual([9, 3, 5]);
+    expect(recipes).toHaveLength(17);
+  });
+
+  it('gives every recipe nutrition that adds up', () => {
+    for (const { id, nutrition: { kcal, protein, carbs, fat }, tags } of recipes) {
+      expect(Math.abs(kcal - (4 * protein + 4 * carbs + 9 * fat)), id).toBeLessThanOrEqual(10);
+      expect(tags.includes('high-protein'), id).toBe(protein >= 18);
+    }
   });
 
   it('keeps recipes free of health claims', () => {

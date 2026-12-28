@@ -1,20 +1,6 @@
-/* Your insights: the two cards it opens with, and the Trends page. The line charts are in ui.css. */
-.hub-grid, .tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: var(--gap); }
-.hub-card { grid-template-rows: auto auto auto 1fr; gap: .5rem; padding: 2rem; transition: transform .2s ease, box-shadow .2s ease; }
-.hub-card:hover { box-shadow: 0 16px 40px rgb(var(--shade) / .2); transform: translateY(-3px); }
-.hub-card h2 { margin-top: .6rem; font-size: 2.6rem; }
-.hub-head { display: flex; align-items: center; justify-content: space-between; color: var(--plum); }
-.hub-head .icon-tile { width: 4rem; height: 4rem; }
-.hub-preview { display: grid; align-content: center; gap: .3rem; margin-top: 1rem; padding: 1.1rem 1.3rem; border-radius: 18px; background: var(--soft); }
-.hub-preview ul { display: grid; gap: .6rem; margin: .5rem 0 0; padding: 0; list-style: none; }
-.hub-preview li { display: flex; gap: .6rem; }
-.hub-preview li svg { flex: none; margin-top: .15rem; color: var(--accent); }
-.hub-row { display: grid; grid-template-columns: auto 5.6rem minmax(4rem, 1fr) 5.4rem; align-items: center; gap: .8rem; min-height: 2.7rem; }
-.hub-row > svg:first-child { color: var(--tone); }
-.hub-row strong { text-align: right; }
-.hub-spark { width: 100%; height: 2.2rem; }
-.hub-spark path { fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linecap: round; }
-.hub-empty { color: var(--muted); }
+/* The Trends tab of Your insights. The line charts are in ui.css. */
+.tr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: var(--gap); }
+.tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: var(--gap); }
 
 .tr-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tr-note { padding-top: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
@@ -34,8 +20,6 @@
 .tr-legend small { display: block; color: var(--muted); font-size: .88rem; }
 
 @media (max-width: 460px) {
-  .hub-card { padding: 1.3rem; }
-  .hub-row { grid-template-columns: auto 5.2rem minmax(3rem, 1fr) auto; gap: .6rem; }
   .tr-donut-wrap { grid-template-columns: minmax(0, 1fr); }
   .tr-donut { width: 12rem; margin-inline: auto; }
 }

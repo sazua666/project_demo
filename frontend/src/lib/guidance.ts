@@ -5,11 +5,10 @@ const DAY_MS = 86_400_000;
 export type Source = { id: string; title: string; authors: string; year: number; journal: string; url: string; summary: string };
 export type Card = { title: string; body: string; sourceIds: string[] };
 export type Insight = Card & { kind: string };
-export type Meal = Card & { label: string; recipeId: string };
 export type Level = 'urgent' | 'soon' | 'routine' | 'insufficient';
 export type Guidance = {
   level: Level; urgency: string | null; title: string; description: string;
-  bmi: number | null; cycleDays: number | null; flags: Card[]; insights: Insight[]; meals: Meal[];
+  bmi: number | null; cycleDays: number | null; flags: Card[]; insights: Insight[];
 };
 type CycleFacts = { interval: number | null; daysSince: number | null; recentIrregular: boolean };
 
@@ -297,80 +296,6 @@ function buildInsights(entry: Entry, symptoms: Set<string>, hair: boolean, cycle
   return insights;
 }
 
-function buildMeals(entry: Entry): Meal[] {
-  const preferences = new Set(entry.foodPreferences ?? []);
-  const dairyFree = entry.diet === 'vegan' || preferences.has('dairy-free');
-  const glutenFree = preferences.has('gluten-free');
-  const protein = preferences.has('high-protein');
-  const budget = preferences.has('budget-friendly');
-  const sleep = finiteInput(entry.sleep);
-  const lowSleep = sleep !== null && sleep < 7;
-  const quick = preferences.has('quick-meals') || (finiteInput(entry.stress) ?? 0) >= 4 || lowSleep;
-  const southIndian = preferences.has('south-indian');
-  const northIndian = preferences.has('north-indian');
-  const hasEggs = entry.diet === 'eggetarian' || entry.diet === 'non-vegetarian';
-  const hasMeat = entry.diet === 'non-vegetarian';
-  const curd = dairyFree ? 'unsweetened fortified soy yogurt' : 'plain dahi';
-  const millet = glutenFree ? 'jowar roti' : 'whole-wheat roti';
-
-  const breakfast = quick
-    ? {
-        recipeId: 'poha-chana',
-        title: 'Vegetable poha with roasted chana',
-        body: 'Cook poha with peas and vegetables. Add roasted chana for a quick, fibre-rich side.',
-      }
-    : southIndian && !northIndian
-      ? {
-          recipeId: 'idli-sambar',
-          title: 'Idli with vegetable sambar',
-          body: 'Pair steamed rice-and-urad idli with a generous bowl of toor-dal sambar and vegetables.',
-        }
-      : {
-          recipeId: hasEggs ? 'besan-chilla-bhurji' : 'moong-chilla',
-          title: hasEggs ? 'Besan chilla with egg bhurji' : 'Moong dal chilla',
-          body: hasEggs
-            ? 'Fill besan chilla with cooked egg bhurji, tomato, and spinach for a savoury breakfast.'
-            : `Fold cooked vegetables into moong dal chilla and serve with ${curd} or coriander chutney.`,
-        };
-
-  const lunch = hasMeat && !budget
-    ? {
-        recipeId: southIndian ? 'fish-curry-poriyal' : 'chicken-tikka-bowl',
-        title: southIndian ? 'Fish curry with beans poriyal' : 'Chicken tikka bowl',
-        body: southIndian
-          ? 'Serve cooked fish curry with brown rice and beans poriyal. Add lemon or fresh herbs to taste.'
-          : 'Combine cooked chicken, brown rice, kachumber, and sautéed greens in a bowl.',
-      }
-    : {
-        recipeId: southIndian ? 'poriyal-dal-rice' : 'dal-sabzi-roti',
-        title: southIndian ? 'Beans poriyal and dal rice' : 'Dal, seasonal sabzi, and roti',
-        body: southIndian
-          ? 'Serve beans and carrot poriyal alongside moong dal and brown rice. Use frozen vegetables when convenient.'
-          : `Pair masoor dal and seasonal sabzi with ${millet}. Add cucumber or a squeeze of lemon.`,
-      };
-
-  let dinner = {
-    recipeId: 'moong-khichdi',
-    title: 'Moong dal and vegetable khichdi',
-    body: `Simmer moong dal, rice, and vegetables in one pot. Add ${curd} or a side of cooked greens.`,
-  };
-  if (protein) {
-    const filling = budget ? 'chana' : hasMeat ? 'chicken' : hasEggs ? 'egg' : dairyFree ? 'tofu' : 'paneer';
-    dinner = {
-      recipeId: `${filling}-curry-bowl`,
-      title: `Vegetable and ${filling} curry bowl`,
-      body: `Cook ${filling} with a tomato-based gravy and vegetables. Serve with brown rice or ${millet}.`,
-    };
-  }
-
-  const plates: [string, { recipeId: string; title: string; body: string }][] = [['Breakfast', breakfast], ['Lunch', lunch], ['Dinner', dinner]];
-  return plates.map(([label, meal]) => ({
-    label,
-    ...meal,
-    sourceIds: [],
-  }));
-}
-
 export function getGuidance(input: Partial<Entry> | null | undefined = {}, now = new Date(), history: Entry[] = []): Guidance {
   const entry = (input ?? {}) as Entry;
   const redFlags = Array.isArray(entry.redFlags) ? entry.redFlags : [];
@@ -386,16 +311,13 @@ export function getGuidance(input: Partial<Entry> | null | undefined = {}, now =
   if (urgent.length) {
     const emergency = urgent.some((sign) => sign.emergency);
     const flags = urgent.map(({ title, body, sourceIds }) => ({ title, body, sourceIds }));
-    return { ...guidanceByLevel[emergency ? 'emergency' : 'same-day'], ...metrics, flags, insights: [], meals: [] };
+    return { ...guidanceByLevel[emergency ? 'emergency' : 'same-day'], ...metrics, flags, insights: [] };
   }
 
   const flags = appointmentFlags({ ...entry, redFlags }, symptoms, hair, cycle);
   const insights = buildInsights(entry, symptoms, hair, cycle);
   const hasDetails = Boolean(insights.length || symptoms.size || metrics.bmi !== null || finiteInput(entry.periodLength) !== null);
   const level = flags.length ? 'soon' : hasDetails ? 'routine' : 'insufficient';
-  const meals = hasDetails || flags.length || entry.diet || entry.foodPreferences?.length
-    ? buildMeals(entry)
-    : [];
 
-  return { ...guidanceByLevel[level], ...metrics, flags, insights, meals };
+  return { ...guidanceByLevel[level], ...metrics, flags, insights };
 }

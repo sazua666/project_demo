@@ -10,7 +10,6 @@ describe('guidance', () => {
     expect(result.level).toBe('urgent');
     expect(result.urgency).toBe('emergency');
     expect(result.insights).toEqual([]);
-    expect(result.meals).toEqual([]);
   });
 
   it('suggests a clinician visit for irregular cycles in adults', () => {

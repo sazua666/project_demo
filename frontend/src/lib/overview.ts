@@ -1,4 +1,5 @@
 // Pure helpers behind the dashboard Overview: greeting, the week window, comparisons and cycle facts.
+import { mean } from './chart';
 import { daysBetween, readable, today } from './dates';
 import type { Guidance } from './guidance';
 import type { Entry } from './types';
@@ -6,6 +7,14 @@ import type { Entry } from './types';
 export const GLASS_LITRES = 0.25;
 export const GLASS_GUIDE = 8;
 export const SLEEP_GUIDE = 7; // hours
+const ACTIVE_MINUTES = 30; // a day
+
+export const SYMPTOMS: [string, string][] = [
+  ['spotting', 'Spotting between periods'], ['cramps', 'Cramps'], ['painful-periods', 'Pain that disrupts my day'],
+  ['breast-tenderness', 'Breast tenderness'], ['acne', 'Acne'], ['bloating', 'Bloating'], ['headache', 'Headache'],
+  ['fatigue', 'Fatigue'], ['mood-changes', 'Mood changes'], ['oily-skin', 'Oily skin'], ['dry-skin', 'Dry skin'],
+  ['oily-hair', 'Oily hair'], ['dry-hair', 'Dry hair'], ['hair-fall', 'Hair fall'], ['hirsutism', 'Coarse or excess hair'],
+];
 
 export function greeting(now: Date = new Date()): string {
   const hour = now.getHours();
@@ -74,6 +83,51 @@ export function axesFor(metric: Metric, unit: MovementUnit, values: (number | nu
   return Array.from({ length: 4 }, (_, index) => index * step);
 }
 
+export type HabitSummary = {
+  average: number; change: number | null; logged: number; onGoal: number | null;
+  high: { day: string; value: number }; low: { day: string; value: number };
+};
+
+const reachedGoal = (metric: Metric, value: number) =>
+  ({ sleep: value >= SLEEP_GUIDE, water: value >= GLASS_GUIDE, movement: value >= ACTIVE_MINUTES, stress: value <= 3 })[metric];
+
+// One metric over some days: the average, the change from the same number of days before, and the days that stand out.
+// Steps have no goal, so onGoal is null for them. Null when nothing was logged.
+export function habitSummary(records: Entry[], days: string[], metric: Metric, unit: MovementUnit = 'minutes'): HabitSummary | null {
+  const known = (span: string[]) => seriesFor(records, span, metric, unit).flatMap((value, index) => (value === null ? [] : [{ day: span[index], value }]));
+  const logged = known(days);
+  if (!logged.length) return null;
+  const before = known(days.map(day => shiftDay(day, -days.length)));
+  const average = mean(logged.map(item => item.value));
+  return {
+    average, logged: logged.length,
+    change: before.length ? average - mean(before.map(item => item.value)) : null,
+    onGoal: metric === 'movement' && unit === 'steps' ? null : logged.filter(item => reachedGoal(metric, item.value)).length,
+    high: logged.reduce((best, item) => (item.value > best.value ? item : best)),
+    low: logged.reduce((best, item) => (item.value < best.value ? item : best)),
+  };
+}
+
+// The newest weight in the last 28 days and the change since the first one in that time.
+export function weightChange(records: Entry[], end: string = today()): { latest: number; day: string; change: number | null; since: string } | null {
+  const from = shiftDay(end, -27);
+  const logged = records.filter(entry => entry.weight && entry.date >= from && entry.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+  const [first, last] = [logged[0], logged.at(-1)];
+  if (!first || !last) return null;
+  return { latest: last.weight!, day: last.date, change: logged.length > 1 ? last.weight! - first.weight! : null, since: first.date };
+}
+
+// How many of the last 28 days each symptom was logged on, most frequent first.
+export function symptomDays(records: Entry[], end: string = today()): { symptom: string; days: number }[] {
+  const from = shiftDay(end, -27);
+  const counts = new Map<string, number>();
+  for (const entry of records) {
+    if (entry.date < from || entry.date > end) continue;
+    for (const symptom of entry.symptoms ?? []) counts.set(symptom, (counts.get(symptom) ?? 0) + 1);
+  }
+  return [...counts].map(([symptom, days]) => ({ symptom, days })).sort((a, b) => b.days - a.days);
+}
+
 // The latest value minus the one logged a number of days before it; null when either is missing.
 export function deltaVsDaysAgo(records: Entry[], entry: Entry | undefined, days: number, metric: Metric, unit: MovementUnit = 'minutes'): number | null {
   const current = valueOf(entry, metric, unit);
@@ -90,6 +144,7 @@ export function moodWord(stress: number | null | undefined): string {
 export function sleepLabel(hours: number): string {
   const minutes = Math.round(hours * 60);
   const rest = minutes % 60;
+  if (minutes < 60 && rest) return `${rest}m`;
   return rest ? `${Math.floor(minutes / 60)}h ${rest}m` : `${Math.floor(minutes / 60)}h`;
 }
 
@@ -111,17 +166,35 @@ export function periodStarts(records: Entry[]): string[] {
   return [...starts].sort();
 }
 
+// The newest answer about pregnancy is yes or unsure, and no period has started since.
+export function maybePregnant(records: Entry[]): boolean {
+  const answered = records.filter(entry => entry.pregnancy).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return Boolean(answered) && answered.pregnancy !== 'no' && answered.date >= (periodStarts(records).at(-1) ?? '');
+}
+
 // Days between logged period starts, oldest first.
 export function cycleIntervals(records: Entry[]): number[] {
   const sorted = periodStarts(records);
   return sorted.slice(1).map((day, index) => daysBetween(sorted[index], day)).filter(days => days >= 10 && days <= 120);
 }
 
-// The latest cycle (the same number Insights shows) and the range of all logged cycles.
-export function cycleLengths(records: Entry[]): { last: number; low: number; high: number; count: number } | null {
+// The latest cycle, the average of the last three (as the period estimate uses) and the range of all logged cycles.
+export function cycleLengths(records: Entry[]): { last: number; average: number; low: number; high: number; count: number } | null {
   const intervals = cycleIntervals(records);
   if (!intervals.length) return null;
-  return { last: intervals.at(-1)!, low: Math.min(...intervals), high: Math.max(...intervals), count: intervals.length };
+  return {
+    last: intervals.at(-1)!, average: Math.round(mean(intervals.slice(-3))),
+    low: Math.min(...intervals), high: Math.max(...intervals), count: intervals.length,
+  };
+}
+
+// The average number of bleeding days, counting each logged period once with its newest answer.
+export function bleedingDays(records: Entry[]): { average: number; count: number } | null {
+  const lengths = new Map<string, number>();
+  for (const entry of [...records].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (entry.periodDate && entry.periodLength) lengths.set(entry.periodDate, entry.periodLength);
+  }
+  return lengths.size ? { average: Math.round(mean([...lengths.values()])), count: lengths.size } : null;
 }
 
 // The check-in a one-tap "Period started" or "Period ended" saves for a day: that day's check-in, or a new

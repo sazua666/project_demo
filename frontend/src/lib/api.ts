@@ -59,8 +59,24 @@ export type AccountDetails = { full_name: string; phone: string; email: string }
 // The current password confirms the change.
 export const updateAccount = (details: AccountDetails & { password: string }) => api<AccountDetails>('account', { method: 'PUT', body: details });
 // The onboarding answers. profile is null until they are saved for the first time; saving again replaces them.
-export type Me = { full_name: string; email: string; track: string | null; profile: Profile | null };
+export type Me = { full_name: string; email: string; track: string | null; profile: Profile | null; allergens: string[] };
 export const getMe = () => api<Me>('me');
+// The weekly plan (backend/services/plan_engine.py). Targets, meals and exercise come only with status "ok".
+export type PlannedSession = { kind: 'aerobic' | 'strength'; activity: string; minutes: number; intensity: 'moderate' | 'vigorous' };
+export type PlannedItem = { food_id: number; name: string; grams: number; kcal: number };
+export type PlannedDay = {
+  date: string; weekday: string; meals: Record<'breakfast' | 'lunch' | 'dinner' | 'snack', PlannedItem[]>;
+  totals: { kcal: number; carbs_g: number; protein_g: number; fat_g: number; fibre_g: number };
+};
+export type WeekPlan = { week_start: string; variant: number } & (
+  | { status: 'adults_only'; message: string }
+  | { status: 'needs_weight' }
+  | {
+    status: 'ok'; targets: { kcal: number }; meals: PlannedDay[]; why: string[]; warnings: string[];
+    exercise: { target_minutes: number; days: { date: string; weekday: string; sessions: PlannedSession[] }[]; safety: string };
+  }
+);
+export const getWeekPlan = (weekStart: string, variant: number) => api<WeekPlan>(`plan?week_start=${weekStart}&variant=${variant}`);
 export const saveProfile = (profile: Profile) => api<{ next: string }>('profile', { method: 'PUT', body: profile });
 export const changePassword = (password: string, newPassword: string) => api<null>('account/password', { method: 'PUT', body: { password, new_password: newPassword } });
 export const readEntries = async () => (await api<{ entries: Entry[] }>('entries')).entries;

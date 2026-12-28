@@ -151,7 +151,7 @@ function ChatPanel() {
           <summary className="button button-outline"><Icon name="info" size={16} /> How Petal answers</summary>
           <div className="ws-popover">
             <p>It checks for urgent warning signs first, never diagnoses or advises on medicines, then answers from your last 7 days of logs or from its notes.</p>
-            <Link to="/dashboard/insights?view=insights" className="text-link">View your insights <Icon name="arrow-right" size={14} /></Link>
+            <Link to="/dashboard/insights" className="text-link">View your insights <Icon name="arrow-right" size={14} /></Link>
           </div>
         </details>
       </PageHeader>
