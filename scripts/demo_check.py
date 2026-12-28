@@ -199,6 +199,7 @@ def pmos_user(check: Checker):
     check.check(who, client, "GET", f"/api/symptoms?start={today}&end={today}", contains="cramps")
     check.check(who, client, "GET", "/api/cycle-insights", contains="cycles")
     community(check, who, client)
+    check.check(who, client, "POST", "/api/demo/reset", data={"today": today}, contains=f'"date":"{today}"')
     check.check(who, client, "POST", "/api/exercise", expect=403, origin="http://example.invalid")
     check.check(who, client, "POST", "/api/auth/logout", expect=204)
     check.check(who, client, "GET", "/api/me", expect=401)
@@ -212,6 +213,7 @@ def general_user(check: Checker, spec: dict):
     target = next((post for post in (mine or {}).get("posts", []) if post["title"] == COMMUNITY_POST["title"]), None)
     if target:
         check.check(who, client, "POST", "/api/community/reports", data={"post_id": target["id"], "reason": "other"})
+    check.check(who, client, "POST", "/api/demo/reset", expect=403, data={"today": today})
     for path, operations in spec["paths"].items():
         if path.startswith(PMOS_ONLY):
             for method in (name.upper() for name in operations):

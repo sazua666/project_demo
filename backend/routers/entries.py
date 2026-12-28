@@ -10,6 +10,7 @@ from ..database import connection
 from ..deps import current_user, require_user, same_origin_json
 from ..models import EntryImport, WellnessEntry
 from ..repos import entries
+from ..services.demo_data import EMAIL as DEMO_EMAIL
 
 router = APIRouter(prefix="/api")
 User = Annotated[sqlite3.Row, Depends(require_user)]
@@ -23,6 +24,7 @@ def session(user: Annotated[sqlite3.Row | None, Depends(current_user)]):
     return {
         "enabled": True, "authenticated": True,
         "user": {"full_name": user["full_name"], "email": user["email"], "phone": user["phone"], "track": user["track"] or "pmos"},
+        **({"demo": True} if user["email"] == DEMO_EMAIL else {}),
     }
 
 

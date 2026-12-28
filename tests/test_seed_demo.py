@@ -99,7 +99,7 @@ class SeedScriptTests(unittest.TestCase):
                JOIN users ON users.id = c.user_id
                LEFT JOIN wellness_entries w ON w.user_id = c.user_id AND w.day = c.day""",
         )
-        self.assertEqual(len(rows), 32 * 26)
+        self.assertEqual(len(rows), 31 * 26 + 105)
         for email, day, answers, payload in rows:
             self.assertIsNotNone(payload, (email, day))
             checkin, entry = json.loads(answers), json.loads(payload)
@@ -111,14 +111,14 @@ class SeedScriptTests(unittest.TestCase):
                                 WHERE email = ? LIMIT 1""", GENERAL)[0][0]
         self.assertIsNone(json.loads(general).get("periodDate"))
 
-    def test_thirty_days_with_four_gaps(self):
-        for email in DEMO_EMAILS:
+    def test_the_demo_account_has_every_day_and_the_others_thirty_with_four_gaps(self):
+        for email, count, span in ((PMOS, 105, 104), (GENERAL, 26, 29)):
             days = {row[0] for row in self.query(
                 "SELECT day FROM daily_checkins JOIN users ON users.id = user_id WHERE email = ?", email,
             )}
-            self.assertEqual(len(days), 26)
+            self.assertEqual(len(days), count)
             self.assertEqual(max(days), date.today().isoformat())
-            self.assertEqual(min(days), (date.today() - timedelta(days=29)).isoformat())
+            self.assertEqual(min(days), (date.today() - timedelta(days=span)).isoformat())
             for table in ("meal_logs", "exercise_logs"):
                 logged = {row[0] for row in self.query(
                     f"SELECT day FROM {table} JOIN users ON users.id = user_id WHERE email = ?", email,
@@ -131,15 +131,15 @@ class SeedScriptTests(unittest.TestCase):
                      AND json_extract(answers, '$.sleep_hours')"""
         self.assertGreater(self.query(f"{average} < 6")[0][0], self.query(f"{average} >= 7")[0][0] + 1)
 
-    def test_irregular_cycles_and_symptoms_for_pmos_accounts_only(self):
+    def test_cycles_and_symptoms_for_pmos_accounts_only(self):
         starts = [date.fromisoformat(row[0]) for row in self.query(
             "SELECT start_date FROM cycle_logs JOIN users ON users.id = user_id WHERE email = ? ORDER BY start_date", PMOS,
         )]
-        self.assertEqual([(second - first).days for first, second in zip(starts, starts[1:])], [28, 41, 35, 52, 33])
-        self.assertEqual(starts[-1], date.today() - timedelta(days=24))
+        self.assertEqual([(second - first).days for first, second in zip(starts, starts[1:])], [29, 31, 29])
+        self.assertEqual(starts[-1], date.today() - timedelta(days=15))
         logged = self.query("""SELECT COUNT(DISTINCT day), COUNT(*), MIN(day), MAX(day) FROM symptom_logs
                                JOIN users ON users.id = user_id WHERE email = ?""", PMOS)[0]
-        self.assertEqual(logged, (28, 28 * 6, (date.today() - timedelta(days=27)).isoformat(), date.today().isoformat()))
+        self.assertEqual(logged, (105, 105 * 6, (date.today() - timedelta(days=104)).isoformat(), date.today().isoformat()))
         for table in ("cycle_logs", "symptom_logs"):
             owners = {row[0] for row in self.query(f"SELECT DISTINCT email FROM {table} JOIN users ON users.id = user_id")}
             self.assertIn(PMOS, owners, table)

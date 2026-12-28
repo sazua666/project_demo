@@ -167,6 +167,12 @@ class SymptomDay(Payload):
     symptoms: dict[Symptom, Severity]
 
 
+class DemoReset(Payload):
+    """The browser's current day, so the demo data ends on it."""
+
+    today: date
+
+
 class ChatMessage(Payload):
     message: str = Field(max_length=MAX_MESSAGE)
 
@@ -218,6 +224,7 @@ class WellnessEntry(Payload):
     periodDate: date | None = None
     previousPeriodDate: date | None = None
     periodLength: int | None = Field(default=None, ge=1, le=90, strict=True)
+    flow: Flow | None = None
     symptoms: list[EntrySymptom] = Field(default_factory=list, max_length=15)
     hairAreas: list[HairArea] = Field(default_factory=list, max_length=6)
     redFlags: list[RedFlag] = Field(default_factory=list, max_length=7)

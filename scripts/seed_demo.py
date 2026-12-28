@@ -1,9 +1,10 @@
-"""Create the synthetic accounts for PMOSathi, with 30 days of data ending today.
+"""Create the synthetic accounts for PMOSathi, with data ending today.
 
 Two demo accounts (one PMOS, one General wellness) plus one account for each of the 30 people in
 database/pmos_users_synthetic.csv. Every account gets daily check-ins, meals from database/foods_demo.csv,
 exercise and, on the PMOS track, periods and daily symptom scores. Some of them also write the
-synthetic Bloom Circle posts, replies and hearts.
+synthetic Bloom Circle posts, replies and hearts. The PMOS demo account has 105 days, from
+backend/services/demo_data.py; the others have 30.
 
     .venv/bin/python scripts/seed_demo.py            # create any seeded account that is missing
     .venv/bin/python scripts/seed_demo.py --reset    # delete the seeded accounts and recreate them
@@ -30,16 +31,14 @@ from backend.models import (  # noqa: E402
     SymptomDay, WellnessEntry,
 )
 from backend.services.community import nickname  # noqa: E402
-from backend.repos import checkins, community, cycles, entries, exercise, foods, meals  # noqa: E402
-from backend.services.food_filters import allowed_diet_types, listed_allergens  # noqa: E402
+from backend.repos import checkins, community, cycles, demo, entries, exercise, meals  # noqa: E402
+from backend.services import demo_data  # noqa: E402
+from backend.services.food_filters import listed_allergens  # noqa: E402
 
 PASSWORD = "Demo-pass-123!"
 SEED = 2026
 DAYS = 30
 MISSING_DAYS = 4
-LAST_PERIOD_DAYS_AGO = 24
-CYCLE_LENGTHS = (28, 41, 35, 52, 33)  # six period starts, oldest cycle first
-FLOWS = ("medium", "medium", "heavy", "light", "medium", "medium")
 SYMPTOM_DAYS = 28
 
 DATASET = ROOT / "database" / "pmos_users_synthetic.csv"
@@ -49,24 +48,10 @@ DATASET_TAKEN = date(2026, 12, 10)
 EXERCISE_CHANCE = {"mostly-seated": 0.3, "light": 0.45, "moderate": 0.6, "very-active": 0.8}
 STEP_RANGE = {"mostly-seated": (2500, 5000), "light": (4000, 7000), "moderate": (6000, 9500), "very-active": (8000, 12500)}
 
-# What each meal is made of, by food category.
-PLATES = {
-    "breakfast": ("breakfast",),
-    "lunch": ("grain", "protein", "vegetable"),
-    "dinner": ("grain", "protein", "vegetable"),
-    "snack": ("snack",),
-}
-
 ACCOUNTS = (
     {
-        "email": "demo.pmos@example.test", "full_name": "Aanya Sharma", "phone": "9000000001",
-        "weight_kg": 68.4, "weight_change": 0.0, "portion": 1.1,
-        "profile": {
-            "track": "pmos", "date_of_birth": "1999-04-12", "height_cm": 162, "gender": "female", "diet": "veg",
-            "allergies": "Peanuts", "food_preferences": ["vegetables", "pulses", "grains", "dairy"],
-            "activity": "light", "diagnosis": "diagnosed", "cycle_pattern": "irregular",
-            "symptoms": ["fatigue", "acne"],
-        },
+        "email": demo_data.EMAIL, "full_name": "Aanya Sharma", "phone": "9000000001",
+        "profile": demo_data.PROFILE,
     },
     {
         "email": "demo.general@example.test", "full_name": "Riya Mehta", "phone": "9000000002",
@@ -148,27 +133,8 @@ def refusal(path: Path, chosen_path: str | None, force: bool) -> bool:
     return not chosen_path and not force and has_other_users(path)
 
 
-def food_choices(db, profile) -> dict[str, list]:
-    """Foods this profile can eat, by category, leaving out anything they are allergic to."""
-    diet_types = allowed_diet_types(profile.diet)
-    avoid = listed_allergens(profile.allergies)
-    choices = {}
-    for category in {category for plate in PLATES.values() for category in plate}:
-        rows = foods.search(db, diet_types, "", category, 100)
-        allergens = foods.allergens(db, [row["id"] for row in rows])
-        choices[category] = [row for row in rows if not avoid & set(allergens[row["id"]])]
-    return choices
-
-
-def period_starts(account: dict, today: date, rng: random.Random) -> list[date]:
+def period_starts(account: dict, rng: random.Random) -> list[date]:
     """Period start dates, oldest first."""
-    if "last_period" not in account:  # the demo PMOS account: six starts with known irregular gaps
-        start = today - timedelta(days=LAST_PERIOD_DAYS_AGO + sum(CYCLE_LENGTHS))
-        starts = [start]
-        for length in CYCLE_LENGTHS:
-            start += timedelta(days=length)
-            starts.append(start)
-        return starts
     last, length = account["last_period"], account["cycle_length"]
     if last is None:
         return []
@@ -190,10 +156,10 @@ def seed_cycles(db, user_id: int, account: dict, today: date, fatigue: dict[date
     rng = random.Random(f"{SEED}:cycles:{account['email']}")
     listed = set(account["profile"].get("symptoms", ()))
     bleeding_days, periods = set(), []
-    for index, start in enumerate(period_starts(account, today, rng)):
+    for start in period_starts(account, rng):
         length = rng.randint(4, 6)
         end = min(start + timedelta(days=length - 1), today)
-        flow = FLOWS[index] if "last_period" not in account else rng.choice(("light", "medium", "medium", "heavy"))
+        flow = rng.choice(("light", "medium", "medium", "heavy"))
         period = PeriodEntry(start_date=start, end_date=end, flow=flow)
         cycles.save_period(db, user_id, start.isoformat(), period.end_date.isoformat(), period.flow)
         bleeding_days.update(start + timedelta(days=offset) for offset in range((end - start).days + 1))
@@ -283,9 +249,8 @@ def seed_user(db, account: dict, today: date, password_hash: str):
     )
     answers = dict(account["profile"])
     if answers["track"] == "pmos":
-        last = account.get("last_period", today - timedelta(days=LAST_PERIOD_DAYS_AGO))
-        if last is not None:
-            answers["last_period"] = last.isoformat()
+        if account.get("last_period"):
+            answers["last_period"] = account["last_period"].isoformat()
         profile = PMOSProfile(**answers)
     else:
         profile = GeneralProfile(**answers)
@@ -299,7 +264,10 @@ def seed_user(db, account: dict, today: date, password_hash: str):
         (user_id, json.dumps(profile.model_dump(mode="json"), sort_keys=True)),
     )
 
-    choices = food_choices(db, profile)
+    if account["email"] == demo_data.EMAIL:
+        return demo.rewrite(db, user_id, today)
+
+    choices = demo.food_choices(db, profile)
     # Gaps fall between the first two days and today, so they show on the 28-day Trends page.
     missing = set(rng.sample(range(2, DAYS - 1), MISSING_DAYS))
     weight = account["weight_kg"]
@@ -326,7 +294,7 @@ def seed_user(db, account: dict, today: date, password_hash: str):
         )
         checkins.save(db, user_id, day.isoformat(), checkin.stored())
 
-        for meal_type, plate in PLATES.items():
+        for meal_type, plate in demo_data.PLATES.items():
             if meal_type == "snack" and rng.random() < 0.3:
                 continue
             for category in plate:
