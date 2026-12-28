@@ -1,7 +1,7 @@
 /* Your insights: the two cards it opens with, and the Trends page. The line charts are in ui.css. */
 .hub-grid, .tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: var(--gap); }
 .hub-card { grid-template-rows: auto auto auto 1fr; gap: .5rem; padding: 2rem; transition: transform .2s ease, box-shadow .2s ease; }
-.hub-card:hover { box-shadow: 0 16px 40px rgb(90 26 95 / .2); transform: translateY(-3px); }
+.hub-card:hover { box-shadow: 0 16px 40px rgb(var(--shade) / .2); transform: translateY(-3px); }
 .hub-card h2 { margin-top: .6rem; font-size: 2.6rem; }
 .hub-head { display: flex; align-items: center; justify-content: space-between; color: var(--plum); }
 .hub-head .icon-tile { width: 4rem; height: 4rem; }
@@ -22,7 +22,7 @@
 .tr-donut { position: relative; }
 .tr-donut svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tr-donut circle { fill: none; stroke-width: 18; }
-.tr-donut-track { stroke: rgb(90 26 95 / .08); }
+.tr-donut-track { stroke: rgb(var(--shade) / .08); }
 .tr-slice { transition: stroke-width .18s ease; }
 .tr-donut .tr-slice:hover { stroke-width: 21; }
 .tr-donut-centre { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; pointer-events: none; }

@@ -14,7 +14,7 @@
 /* Stat cards */
 .ov-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
 .ov-stat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .9rem .85rem; padding: 1.5rem 1.2rem 1.1rem; color: var(--ink); text-align: left; transition: transform .2s ease, box-shadow .2s ease; }
-.ov-stat:hover { box-shadow: 0 14px 34px rgb(90 26 95 / .18); transform: translateY(-2px); }
+.ov-stat:hover { box-shadow: 0 14px 34px rgb(var(--shade) / .18); transform: translateY(-2px); }
 .ov-stat .icon-tile { width: 3.9rem; height: 3.9rem; }
 .ov-stat-main { display: grid; gap: .25rem; min-width: 0; }
 .ov-stat-title { color: var(--heading); font-size: 1.14rem; font-weight: 600; }
@@ -41,8 +41,8 @@
 .ov-ring { position: relative; }
 .ov-ring svg { display: block; width: 100%; height: auto; }
 .ov-ring circle { fill: none; stroke-width: 11; }
-.ov-ring-track { stroke: #fbd9e8; }
-.ov-ring-fill { stroke: #ee6fa8; stroke-linecap: round; }
+.ov-ring-track { stroke: var(--ring-track); }
+.ov-ring-fill { stroke: var(--ring-fill); stroke-linecap: round; }
 .ov-ring-text { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; color: var(--heading); font-family: var(--serif); }
 .ov-ring-text span { font-size: 1.5rem; line-height: 1; }
 .ov-ring-text strong { font-size: 3.7rem; font-weight: 400; line-height: 1; }
@@ -56,7 +56,7 @@
 .ov-note > div { flex: 1 1 16rem; }
 .ov-note h2 { font: 400 1.7rem/1.15 var(--serif); }
 .ov-note p { margin-top: .3rem; font-size: 1.05rem; line-height: 1.5; }
-.ov-note.tone-danger { border-color: #f3bfd0; background: rgb(253 232 239 / .8); }
+.ov-note.tone-danger { border-color: var(--danger-line); background: rgb(253 232 239 / .8); }
 .ov-note-script { color: var(--accent); font: italic 400 2.1rem/1 var(--serif); white-space: nowrap; }
 
 @container (max-width: 1080px) {

@@ -5,17 +5,17 @@
 .cycle-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
 .cycle-weekday { padding-bottom: .3rem; color: var(--muted); font-size: .92rem; font-weight: 650; text-align: center; }
 
-.cycle-day { position: relative; display: grid; place-items: center; min-height: 3.7rem; padding: 0; border: 1px solid transparent; border-radius: 14px; background: rgb(255 255 255 / .42); color: var(--ink); font-size: 1.05rem; font-weight: 550; transition: background-color .15s ease; }
+.cycle-day { position: relative; display: grid; place-items: center; min-height: 3.7rem; padding: 0; border: 1px solid transparent; border-radius: 14px; background: var(--day); color: var(--ink); font-size: 1.05rem; font-weight: 550; transition: background-color .15s ease; }
 .cycle-day:hover { background: var(--soft-hover); }
-.cycle-day--period, .cycle-legend-period { background: #fbc6da; color: #7c1444; }
-.cycle-day--period:hover { background: #f9b3cd; }
-.cycle-day--estimate, .cycle-legend-estimate { border: 2px dashed #d0458a; background: rgb(255 235 244 / .7); }
+.cycle-day--period, .cycle-legend-period { background: var(--period); color: var(--period-ink); }
+.cycle-day--period:hover { background: var(--period-hover); }
+.cycle-day--estimate, .cycle-legend-estimate { border: 2px dashed var(--estimate-line); background: var(--estimate); }
 .cycle-day--today { border: 2px solid var(--plum-hover); font-weight: 750; }
 .cycle-day[aria-pressed="true"] { background: var(--primary); box-shadow: var(--primary-shadow); color: #fff; }
 .cycle-day-dot { display: none; position: absolute; bottom: .45rem; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .65; }
 .cycle-day--logged .cycle-day-dot { display: block; }
 .cycle-flow { display: inline-flex; gap: 2px; }
-.cycle-flow i { width: 5px; height: 7px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #c22463; }
+.cycle-flow i { width: 5px; height: 7px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: var(--period-flow); }
 .cycle-day .cycle-flow { position: absolute; top: .4rem; }
 .cycle-day[aria-pressed="true"] .cycle-flow i { background: #ffc2dc; }
 
@@ -27,9 +27,9 @@
 
 .cycle-muted { color: var(--muted); }
 .cycle-selected-date { margin-top: -.7rem; color: var(--muted); }
-.cycle-period-callout { display: flex; align-items: center; gap: .6rem; padding: .75rem .95rem; border-radius: 14px; background: #fbd3e2; color: #7c1444; font-weight: 650; line-height: 1.4; }
+.cycle-period-callout { display: flex; align-items: center; gap: .6rem; padding: .75rem .95rem; border-radius: 14px; background: var(--period-soft); color: var(--period-ink); font-weight: 650; line-height: 1.4; }
 .cycle-period-callout svg { flex: none; }
-.cycle-period-callout.is-estimate { border: 2px dashed #d0458a; background: rgb(255 235 244 / .7); }
+.cycle-period-callout.is-estimate { border: 2px dashed var(--estimate-line); background: var(--estimate); }
 .cycle-detail-body { display: grid; gap: .8rem; }
 .cycle-detail-body .button { justify-self: start; }
 .cycle-tags { display: flex; flex-wrap: wrap; gap: .4rem; }

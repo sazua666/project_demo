@@ -45,7 +45,7 @@
 .ci-bmi { padding: .8rem 1rem; border-radius: 14px; background: var(--soft); }
 
 /* Symptoms that need medical care */
-.ci-urgency { border: 1px solid #f3bfd0; border-radius: 20px; background: rgb(253 232 239 / .85); color: #6f1637; }
+.ci-urgency { border: 1px solid var(--danger-line); border-radius: 20px; background: var(--danger-soft); color: var(--danger-ink); }
 .ci-urgency summary { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.1rem; cursor: pointer; list-style: none; }
 .ci-urgency summary::-webkit-details-marker { display: none; }
 .ci-urgency summary > span:nth-child(2) { flex: 1; line-height: 1.4; }
@@ -56,7 +56,7 @@
 .ci-flag { display: flex; align-items: flex-start; gap: .8rem; min-height: 44px; padding: .75rem .2rem; border-top: 1px solid #f3cbd8; cursor: pointer; }
 .ci-flag input { flex: none; width: 1.3rem; height: 1.3rem; margin: .1rem 0 0; }
 .ci-live-alert:empty { display: none; }
-.ci-urgent-message { padding: 1rem 1.2rem; border: 2px solid var(--danger); border-radius: 17px; background: #fde3eb; color: #6f1637; line-height: 1.5; }
+.ci-urgent-message { padding: 1rem 1.2rem; border: 2px solid var(--danger); border-radius: 17px; background: #fde3eb; color: var(--danger-ink); line-height: 1.5; }
 .ci-urgent-message button { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 .ci-actions, .ci-actions-right { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }

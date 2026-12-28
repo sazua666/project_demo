@@ -8,6 +8,7 @@ import { readable, today } from '../lib/dates';
 import { getGuidance } from '../lib/guidance';
 import { firstName } from '../lib/overview';
 import { useSession } from '../lib/session';
+import { setTheme, useTheme } from '../lib/theme';
 import { WorkspaceProvider, useWorkspace } from './WorkspaceContext';
 import { usePopover } from './usePopover';
 import { Overview } from './Overview';
@@ -76,6 +77,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
   const { showToast } = workspace;
+  const logoTone = useTheme() === 'dark' ? 'light' : 'default';
 
   // Before the first paint, so the dashboard background never flashes in late.
   useLayoutEffect(() => {
@@ -126,7 +128,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <aside className="sidebar glass" id="site-sidebar" aria-label={BRAND} ref={sidebar}>
         <Link className="brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}>
-          <LogoMark size={50} />
+          <LogoMark size={50} tone={logoTone} />
           <span className="brand-text"><BrandWord /><span className="brand-tagline">Track • Care • Thrive</span></span>
         </Link>
         <nav className="nav-scroll" aria-label="Main navigation">
@@ -141,7 +143,7 @@ function WorkspaceLayout({ section, postId }: { section: string; postId?: string
             <button ref={menuButton} className="icon-button" type="button" aria-label="Open navigation" aria-controls="site-sidebar" aria-expanded={mobileOpen} onClick={() => changeMobile(!mobileOpen)}>
               <Icon name="menu" size={22} />
             </button>
-            <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} /><BrandWord /></Link>
+            <Link className="mobile-brand" to="/" state={{ intro: true }} aria-label={`${BRAND} home page`}><LogoMark size={28} tone={logoTone} /><BrandWord /></Link>
           </div>
           <div className="topbar-actions">
             {section !== 'overview' && section !== 'check-in' && (
@@ -198,8 +200,18 @@ function Avatar({ name }: { name: string }) {
   return <span className="ws-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <Icon name="user" size={18} />}</span>;
 }
 
+// Dark mode on or off. Until it is used, the dashboard follows the system's setting.
+function ThemeSwitch() {
+  const dark = useTheme() === 'dark';
+  return (
+    <button type="button" role="switch" aria-checked={dark} className="ws-menu-item" onClick={() => setTheme(dark ? 'light' : 'dark')}>
+      <Icon name="moon" size={17} /> Dark mode <span className="ws-switch" aria-hidden="true" />
+    </button>
+  );
+}
+
 // The account menu, opened from the foot of the sidebar or the avatar at the top right: the profile details,
-// Edit profile, Data & privacy, and log in or out.
+// Edit profile, dark mode, Data & privacy, and log in or out.
 function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof usePopover>; id: string; up?: boolean; onSignOut: () => void }) {
   const { setDialog, askResetDemo } = useWorkspace();
   const session = useSession();
@@ -217,6 +229,7 @@ function AccountMenu({ menu, id, up, onSignOut }: { menu: ReturnType<typeof useP
         <dl className="ws-details"><div><dt>Not signed in</dt><dd>Logs stay in this browser.</dd></div></dl>
       )}
       {user && <button type="button" className="ws-menu-item" onClick={() => { close(); setDialog({ kind: 'edit-profile' }); }}><Icon name="edit" size={17} /> Edit profile</button>}
+      <ThemeSwitch />
       <Link to="/dashboard/privacy" className="ws-menu-item" onClick={close}><Icon name="shield" size={17} /> Data &amp; privacy</Link>
       {session.info?.demo && <button type="button" className="ws-menu-item" onClick={() => { close(); askResetDemo(); }}><Icon name="cycle" size={17} /> Reset demo</button>}
       {user

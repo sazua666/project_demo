@@ -16,7 +16,11 @@ export const TOPICS: { id: string; label: string; icon: IconName }[] = [
 
 export const topicOf = (id: string) => TOPICS.find(topic => topic.id === id) ?? TOPICS[0];
 
-const tones = ['bg-[#e9d8f2] text-[#5b2e6e]', 'bg-[#f8d9e2] text-[#8a3450]', 'bg-[#fde3d3] text-[#8f4a22]', 'bg-[#dbe8f7] text-[#2c5687]', 'bg-[#dcecd5] text-[#3c6a30]', 'bg-[#f3e7c9] text-[#7a5b12]'];
+const tones = [
+  'bg-[#e9d8f2] text-[#5b2e6e] dark:bg-[#56356d] dark:text-[#ecd5f8]', 'bg-[#f8d9e2] text-[#8a3450] dark:bg-[#6b2f4c] dark:text-[#ffd3e2]',
+  'bg-[#fde3d3] text-[#8f4a22] dark:bg-[#6a4029] dark:text-[#ffdcc4]', 'bg-[#dbe8f7] text-[#2c5687] dark:bg-[#2b4a72] dark:text-[#d2e5fb]',
+  'bg-[#dcecd5] text-[#3c6a30] dark:bg-[#35562f] dark:text-[#d6efcc]', 'bg-[#f3e7c9] text-[#7a5b12] dark:bg-[#5c4a1f] dark:text-[#f6e5b4]',
+];
 const stripes = ['from-[#b48ad0] to-[#e7a2bc]', 'from-[#e7a2bc] to-[#f4b994]', 'from-[#8fb0df] to-[#b48ad0]', 'from-[#9cc98c] to-[#8fb0df]'];
 
 function hash(text: string): number {
@@ -142,8 +146,8 @@ export function ReportButton({ target, signedIn, onNeedSignIn, label = 'Report' 
 
 export function HelpNotice({ message, tone = 'urgent' }: { message: string; tone?: 'urgent' | 'care' }) {
   return (
-    <div role="alert" className={`flex gap-3 rounded-2xl p-5 ring-1 ${tone === 'urgent' ? 'bg-[#fcdfe8] ring-[#f3bfd0]' : 'bg-peach-soft ring-peach/50'}`}>
-      <span className={`mt-0.5 shrink-0 ${tone === 'urgent' ? 'text-(--danger)' : 'text-[#9a4e2a]'}`}><Icon name="alert" size={20} /></span>
+    <div role="alert" className={`flex gap-3 rounded-2xl p-5 ring-1 ${tone === 'urgent' ? 'bg-[#fcdfe8] ring-[#f3bfd0] dark:bg-(--danger-solid) dark:ring-(--danger-line)' : 'bg-peach-soft ring-peach/50'}`}>
+      <span className={`mt-0.5 shrink-0 ${tone === 'urgent' ? 'text-(--danger)' : 'text-[#9a4e2a] dark:text-[#ffc08f]'}`}><Icon name="alert" size={20} /></span>
       <div className="text-[15px] leading-relaxed text-ink">
         <p className="font-bold">{tone === 'urgent' ? 'You deserve support right now' : 'A note for you'}</p>
         <p className="mt-1">{message}</p>

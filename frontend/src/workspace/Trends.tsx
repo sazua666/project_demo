@@ -15,9 +15,9 @@ const RANGES = [[14, '14 days'], [28, '28 days'], [90, '90 days']] as const;
 const WEEKLY_GUIDE = 150; // minutes
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 
-// Categorical slots, validated for colour-vision separation on the card surface. Each slice also has a
+// Categorical slots (colours in styles/theme.css and dark.css), validated for colour-vision separation on the card surface. Each slice also has a
 // written label and value in its legend, so colour is never the only signal.
-const SLOTS = ['#8e5f99', '#d9743f', '#2f74b8', '#4f8f3a', '#b8486c', '#a8820f'];
+const SLOTS = ['var(--slot-1)', 'var(--slot-2)', 'var(--slot-3)', 'var(--slot-4)', 'var(--slot-5)', 'var(--slot-6)'];
 
 // Symptoms are grouped so each group keeps one fixed colour, whatever the counts are.
 const SYMPTOM_GROUPS = [
