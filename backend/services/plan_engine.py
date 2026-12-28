@@ -353,11 +353,10 @@ def build_plan(profile: dict, weight_kg: float | None, week_start: date, variant
     targets = energy_target(profile, weight_kg, monday)
     avoid = sorted(listed_allergens(profile["allergies"]))
     # A string seed gives the same sequence in every Python process.
-    seed = "|".join(str(part) for part in (
-        monday, variant, profile["track"], profile["diet"], profile.get("goal"), profile["activity"],
-        avoid, targets["kcal"],
-    ))
-    meals = meal_plan(random.Random(f"meals|{seed}"), profile, targets, foods, monday)
+    seed = "|".join(str(part) for part in (monday, profile["track"], profile.get("goal"), profile["activity"]))
+    menu_seed = f"{variant}|{profile['diet']}|{avoid}|{targets['kcal']}"
+    meals = meal_plan(random.Random(f"meals|{seed}|{menu_seed}"), profile, targets, foods, monday)
+    # Asking for other meals, or logging a new weight, leaves the week's exercise as it was.
     exercise = exercise_plan(random.Random(f"exercise|{seed}"), profile, recent_sessions, monday)
     return {
         **plan,

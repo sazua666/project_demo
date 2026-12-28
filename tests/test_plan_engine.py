@@ -100,6 +100,7 @@ class MealTests(unittest.TestCase):
         self.assertEqual(plan_for(profile()), plan_for(profile()))
         self.assertEqual(plan_for(profile()), plan_for(profile(), foods=list(reversed(FOODS))))
         self.assertNotEqual(plan_for(profile())["meals"], plan_for(profile(), variant=1)["meals"])
+        self.assertEqual(plan_for(profile())["exercise"], plan_for(profile(), variant=1, weight=70)["exercise"])
 
     def test_normal_case_is_within_10_percent_every_day(self):
         for person, weight in ((profile(), 68), (profile("general", diet="non-veg", gender="male"), 70)):
