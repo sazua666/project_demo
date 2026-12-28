@@ -10,7 +10,7 @@ from ..database import connection
 from ..deps import require_user, same_origin_json
 from ..models import DemoReset
 from ..repos import demo, entries
-from ..services.demo_data import EMAIL, ends_on
+from ..services.demo_data import EMAIL
 
 router = APIRouter(prefix="/api/demo")
 
@@ -23,6 +23,6 @@ def reset(data: DemoReset, user: Annotated[sqlite3.Row, Depends(require_user)]):
     if abs((data.today - date.today()).days) > 1:
         raise HTTPException(422, "Check the date on this device, then try again.")
     with connection() as db:
-        if not (data.only_if_old and ends_on(user["answers"], data.today)):
+        if not (data.only_if_old and demo.written_for(db, user["id"]) == data.today.isoformat()):
             demo.rewrite(db, user["id"], data.today)
         return {"entries": entries.all_for(db, user["id"])}

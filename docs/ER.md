@@ -43,7 +43,7 @@ erDiagram
     profiles {
         INTEGER user_id PK, FK
         TEXT answers "JSON"
-        TEXT completed_at
+        TEXT completed_at "first save; for the demo account, the day its data was written for"
     }
     daily_checkins {
         INTEGER user_id PK, FK

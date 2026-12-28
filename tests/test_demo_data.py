@@ -104,6 +104,11 @@ class DemoResetTests(ServerTestCase):
         # Opening the dashboard keeps today's changes, even cleared logs, and refreshes only data written on another day.
         self.assertEqual(self.request(demo, "/api/entries", "DELETE", {})[0], 204)
         self.assertEqual(self.reset(demo, only_if_old=True)["entries"], [])
+        # So does an edited profile, whichever answer changed.
+        answers = {**json.loads(self.request(demo, "/api/me")[2])["profile"], "last_period": today, "diet": "eggetarian"}
+        self.assertEqual(self.request(demo, "/api/profile", "PUT", answers)[0], 200)
+        self.assertEqual(self.reset(demo, only_if_old=True)["entries"], [])
+        self.assertEqual(json.loads(self.request(demo, "/api/me")[2])["profile"], answers)
         yesterday = (date.today() - timedelta(days=1)).isoformat()
         self.assertEqual(self.reset(demo, yesterday, only_if_old=True)["entries"][0]["date"], yesterday)
         self.assertEqual(self.reset(demo, only_if_old=True)["entries"], entries)

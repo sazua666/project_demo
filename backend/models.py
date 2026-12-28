@@ -34,6 +34,14 @@ DIET_FOODS = {
 }
 
 
+def strong_password(value: str) -> str:
+    if len(value) < 8 or not all(
+        re.search(pattern, value) for pattern in (r"[A-Z]", r"[a-z]", r"[0-9]", r"[^A-Za-z0-9\s]")
+    ):
+        raise ValueError("Use at least 8 characters with uppercase, lowercase, a number and a symbol.")
+    return value
+
+
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -97,11 +105,25 @@ class Registration(AccountDetails):
     @field_validator("password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        if len(value) < 8 or not all(
-            re.search(pattern, value) for pattern in (r"[A-Z]", r"[a-z]", r"[0-9]", r"[^A-Za-z0-9\s]")
-        ):
-            raise ValueError("Use at least 8 characters with uppercase, lowercase, a number and a symbol.")
-        return value
+        return strong_password(value)
+
+
+class PasswordChange(Payload):
+    """The current password, asked again, and the new one."""
+
+    password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        return strong_password(value)
+
+    @model_validator(mode="after")
+    def check_changed(self):
+        if self.new_password == self.password:
+            raise ValueError("Choose a password that is different from the current one.")
+        return self
 
 
 class TrackChoice(Payload):

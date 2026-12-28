@@ -12,7 +12,8 @@ DIST = FRONTEND / "dist"
 BUILT = (DIST / "index.html").is_file()
 NOT_BUILT = "The frontend is not built. Run npm install and npm run build in frontend/."
 APP_ADDRESSES = ("/", "/index.html", "/lifestyle", "/dashboard/bloom-circle", "/dashboard/bloom-circle/12", "/dashboard",
-                 "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy")
+                 "/dashboard/overview", "/dashboard/food", "/dashboard/check-in", "/dashboard/chat", "/dashboard/privacy",
+                 "/dashboard/profile", "/dashboard/onboarding")
 
 
 class SourceFilesTest(unittest.TestCase):
