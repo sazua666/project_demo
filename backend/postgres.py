@@ -7,6 +7,7 @@ import re
 from threading import Lock
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg_pool import ConnectionPool
 
 POOL_SIZE = 5
@@ -101,11 +102,30 @@ class Database:
         return cursor
 
 
+def secured(url: str) -> str:
+    """Require encryption for any database outside this computer and the host's private network.
+
+    The server's certificate is checked too when the URL asks for it, with sslmode=verify-full and
+    sslrootcert. That is not forced: a host may sign with its own authority, whose file is needed first.
+    """
+    settings = conninfo_to_dict(url)
+    hosts = [host for key in ("host", "hostaddr") for host in str(settings.get(key) or "").split(",") if host]
+    # Render's internal names have no dot, such as dpg-abc123-a.
+    if all(host in ("127.0.0.1", "::1") or host.startswith("/") or not set(".:") & set(host) for host in hosts):
+        return url
+    mode = settings.get("sslmode")
+    if mode in ("require", "verify-ca", "verify-full"):
+        return url
+    if mode:
+        raise ValueError(f"DATABASE_URL has sslmode={mode}, which allows an unencrypted connection. Use sslmode=require.")
+    return make_conninfo(url, sslmode="require")
+
+
 def _pool(url: str) -> ConnectionPool:
     with _pools_lock:
         if url not in _pools:
             _pools[url] = ConnectionPool(
-                url, min_size=1, max_size=POOL_SIZE, timeout=30, open=True,
+                secured(url), min_size=1, max_size=POOL_SIZE, timeout=30, open=True,
                 check=ConnectionPool.check_connection,  # the host may have closed an idle connection
                 # Values are filled in by the client: "? IS NULL" has no type the server could work out,
                 # and it leaves no prepared statements behind for a connection pooler to lose.

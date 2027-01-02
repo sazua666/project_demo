@@ -41,6 +41,17 @@ class TranslateTests(unittest.TestCase):
             self.assertNotIn(part, converted)
         self.assertEqual(converted.count("CREATE TABLE"), SCHEMA.count("CREATE TABLE"))
 
+    def test_outside_databases_must_be_encrypted(self):
+        for url in ("postgresql://u:p@localhost/d", "postgresql://u:p@127.0.0.1:5432/d", "postgresql://u:p@dpg-abc-a/d",
+                    "postgresql://u:p@db.example.com/d?sslmode=verify-full"):
+            self.assertEqual(postgres.secured(url), url)
+        self.assertIn("sslmode=require", postgres.secured("postgresql://u:p@db.example.com/d"))
+        self.assertIn("sslmode=require", postgres.secured("postgresql://u:p@[2001:db8::1]/d"))
+        for mode in ("disable", "allow", "prefer"):
+            with self.assertRaises(ValueError) as caught:
+                postgres.secured(f"postgresql://u:secret@db.example.com/d?sslmode={mode}")
+            self.assertNotIn("secret", str(caught.exception))
+
     def test_row_reads_by_name_and_position(self):
         row = postgres.Row(("id", "name"), (3, "Guava"))
         self.assertEqual((row["name"], row[0], dict(row), tuple(row)), ("Guava", 3, {"id": 3, "name": "Guava"}, (3, "Guava")))
