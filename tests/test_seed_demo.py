@@ -49,7 +49,7 @@ class SeedScriptTests(unittest.TestCase):
     def run_script(cls, *arguments):
         subprocess.run(
             [sys.executable, "scripts/seed_demo.py", *arguments], cwd=ROOT, check=True, capture_output=True,
-            env={**os.environ, "PMOS_DB_PATH": str(cls.database)},
+            env={**os.environ, "DATABASE_URL": "", "PMOS_DB_PATH": str(cls.database)},
         )
 
     def query(self, sql, *values):

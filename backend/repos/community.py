@@ -1,6 +1,8 @@
 """SQL for Bloom Circle. `viewer` is the signed-in user's id, or 0 for a visitor; it only marks
 which posts the viewer wrote or hearted. No query returns a user id, name or email."""
 
+from ..database import utc_now
+
 POST_COLUMNS = """p.id, p.topic, p.title, p.body, p.created_at, m.nickname,
     (SELECT COUNT(*) FROM community_hearts h WHERE h.post_id = p.id) AS hearts,
     (SELECT COUNT(*) FROM community_replies r WHERE r.post_id = p.id AND r.hidden = 0) AS replies,
@@ -53,16 +55,16 @@ def get_reply(db, viewer: int, reply_id: int):
 def add_post(db, user_id: int, topic: str, title: str, body: str, created_at: str | None = None) -> int:
     return db.execute(
         """INSERT INTO community_posts (user_id, topic, title, body, created_at)
-           VALUES (?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP)) RETURNING id""",
-        (user_id, topic, title, body, created_at),
+           VALUES (?, ?, ?, ?, ?) RETURNING id""",
+        (user_id, topic, title, body, created_at or utc_now()),
     ).fetchone()["id"]
 
 
 def add_reply(db, post_id: int, user_id: int, body: str, created_at: str | None = None) -> int:
     return db.execute(
         """INSERT INTO community_replies (post_id, user_id, body, created_at)
-           VALUES (?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP)) RETURNING id""",
-        (post_id, user_id, body, created_at),
+           VALUES (?, ?, ?, ?) RETURNING id""",
+        (post_id, user_id, body, created_at or utc_now()),
     ).fetchone()["id"]
 
 

@@ -16,3 +16,10 @@ tests/.test-*.sqlite3*
 # macOS and local design references
 .DS_Store
 design/
+
+# Local database: holds account details and health logs
+data/
+
+# Secrets and database dumps
+.env
+*.sql

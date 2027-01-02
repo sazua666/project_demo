@@ -9,7 +9,7 @@ The site has four parts, in the top navigation:
 - **Bloom Circle**: an anonymous, moderated community for questions, small wins and support. It lives inside the dashboard and needs an account.
 - **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights** (with **Trends** inside), **Food guide, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
 
-The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**. The app runs offline and loads nothing from other hosts.
+The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**, or **PostgreSQL** when hosted. It runs offline on your computer, and its pages load nothing from other hosts.
 
 ## Run it
 
@@ -119,7 +119,8 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 | Command | What it does |
 | --- | --- |
 | `python -m unittest discover -s tests -v` | The backend test suite, on temporary databases. The built-page tests are skipped if the frontend is not built |
-| `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded database and prints PASS or FAIL |
+| `TEST_DATABASE_URL=... python -m unittest discover -s tests -p test_postgres.py` | The PostgreSQL tests, in a temporary schema of the database you name. Skipped when it is not set |
+| `python scripts/demo_check.py` | Requests every page and API endpoint against a copy of your seeded SQLite database and prints PASS or FAIL |
 | `python scripts/run_chat_eval.py` | Scores the chat rules on `tests/chat_eval.json` |
 | `npm test` (in `frontend/`) | Unit tests for the guidance rules, today's plan, log import, the Overview helpers, charts, the period estimate, profile answers, recipes and photo credits (Vitest). On Windows, run it from PowerShell or cmd: Vitest does not start from Git Bash |
 | `npm run typecheck` (in `frontend/`) | TypeScript checks |
@@ -128,10 +129,11 @@ Run the Python ones with the virtual environment's Python (`.venv/bin/python`, o
 
 ```text
 backend/
+  postgres.py        runs the same SQL on PostgreSQL when DATABASE_URL is set
   main.py            app setup, account, profile and check-in routes, serves the built frontend
   deps.py            sessions, sign-in checks, same-origin check, rate limit
   models.py          request validation
-  database.py        schema and connections
+  database.py        schema and connections (SQLite by default)
   routers/           API routes for each feature (community.py: Bloom Circle)
   services/          rules and calculations (plans, insights, cycle, chat, trends, entries, community, demo data)
   repos/             SQL, one module per feature
@@ -152,18 +154,19 @@ tests/               backend test suite and chat evaluation cases
 docs/                rules, ER diagram, demo script
 ```
 
-Python packages: FastAPI, Uvicorn, argon2-cffi and pandas (used only for the patterns in the insights API). npm packages: React, React DOM and React Router, with Vite, TypeScript, Tailwind CSS and Vitest for building and testing. The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/public/assets/fonts/`.
+Python packages: FastAPI, Uvicorn, argon2-cffi, psycopg (used only with PostgreSQL) and pandas (used only for the patterns in the insights API). npm packages: React, React DOM and React Router, with Vite, TypeScript, Tailwind CSS and Vitest for building and testing. The fonts (DM Sans, Instrument Serif) are bundled with their OFL licences in `frontend/public/assets/fonts/`.
 
 **Images.** The food and topic photos come from Wikimedia Commons and Flickr under Creative Commons or public-domain licences. Each one's author, licence and source is in `frontend/src/lib/credits.ts`. Each recipe window names its photo's author and licence, and a line under the home page's topic photos names theirs. The illustrations of a woman with flowers (home page and Overview banner) are cropped from the team's own design mock-ups. The two `-dark` files are the Overview banner's illustrations with the pink background removed.
 
 ## Settings and security
 
-Settings are environment variables; see [.env.example](.env.example).
+Settings are environment variables.
 
-- `PMOS_DB_PATH` moves the database.
+- `DATABASE_URL` uses that PostgreSQL database instead of the SQLite file. It contains a password: keep it out of Git. Connections to another host must be encrypted. To check the server's certificate as well, add `sslmode=verify-full` and `sslrootcert=` with the provider's certificate file (Supabase offers its own to download).
+- `PMOS_DB_PATH` moves the SQLite file.
 - `PMOS_SECURE_COOKIE=1` requires secure cookies, for use behind an HTTPS proxy.
 
-Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie and only its hash is saved. A session lasts 12 hours, or 30 days with **Keep me signed in**. Sign-in is limited to 15 attempts and sign-up to 8 per 15 minutes from one address. Every page is sent with a content security policy of `default-src 'self'`, so the built app cannot load scripts, styles or images from anywhere else.
+Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie and only its hash is saved. A session lasts 12 hours, or 30 days with **Keep me signed in**. Sign-in is limited to 15 attempts and sign-up to 8 per 15 minutes from one address, and to 30 wrong passwords per 15 minutes for one account. Every page is sent with a content security policy of `default-src 'self'`, so the built app cannot load scripts, styles or images from anywhere else.
 
 ## Known limits
 
@@ -185,40 +188,62 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 - The daily check-in asks for height, age and diet separately; it does not read or change the profile.
 - There is no password recovery or email verification. The demo account's email and password cannot be changed.
 - Browser-only check-ins are not encrypted and can be lost when site data is cleared.
-- Everything is stored unencrypted in one SQLite file.
+- The app does not encrypt what it stores, in the SQLite file or in PostgreSQL.
 - Bloom Circle has no human moderators, no editing and no notifications.
 
 **Testing and deployment**
 
-- Built for a local demo. It has not been deployed or load-tested.
+- Built for a demo. It has not been load-tested.
+- On Render the limits per address trust the forwarded headers, which a determined visitor may be able to fake. The limit per account does not depend on them, but lets someone block sign-in to an account for up to 15 minutes by sending wrong passwords.
 - Tested on macOS with Python 3.14 and on Windows 11 with Python 3.12 and Node 24. Not run on Linux.
 - The interface was checked with Playwright in Chromium at desktop and phone widths. Not checked: Firefox, Safari, real phones, screen readers or a printer.
 - Some "today" checks use the server's date, so a server in another time zone could disagree with the browser.
 
-## SQLite now, Supabase PostgreSQL later
+## Deploy on Render
 
-SQLite keeps the demo to one file with nothing to install. Supabase PostgreSQL is planned for after the demo, when several people need to use one server. It is not started, and it is more than a change of connection string.
+[render.yaml](render.yaml) describes a free web service and a free PostgreSQL database.
 
-Only the database is planned to move. Sign-in stays as it is (Argon2 hashes and server-side sessions), and Supabase Auth is not part of the plan.
+1. Push the `dashboard-redesign` branch to GitHub. To deploy another branch, change `branch` in `render.yaml`.
+2. In the [Render Dashboard](https://dashboard.render.com), choose **New > Blueprint**, pick the repository and branch, check the plan and apply it. The tables and food data are created when the app first starts.
+3. To add the demo accounts, open the database in Render and, under its network access settings, allow your own IP address only. Copy its **External Database URL** and run this on your computer:
 
-| Today | Needed for PostgreSQL |
-| --- | --- |
-| `sqlite3` with `?` placeholders | A PostgreSQL driver such as `psycopg`, with `%s` placeholders and connection pooling |
-| `INTEGER PRIMARY KEY` numbers rows by itself | `GENERATED BY DEFAULT AS IDENTITY`, with each counter moved past the copied ids |
-| TEXT dates with `CHECK (day IS date(day))` | `DATE` columns |
-| TEXT timestamps | `TIMESTAMPTZ` columns |
-| JSON in TEXT columns, `json_valid` and `json_extract` | `JSONB` columns and the `->>` operator |
-| `REAL` numbers | `DOUBLE PRECISION` |
-| `executemany` on the connection | `executemany` on a cursor |
-| `PRAGMA`, `executescript`, WAL mode and the upgrade steps in `database.py` | Remove; manage the schema with migration scripts |
-| `sqlite3.Row` and SQLite exceptions | The driver's row and error types |
+   ```bash
+   read -rs DATABASE_URL && export DATABASE_URL   # paste the URL, then press Enter; nothing is shown
+   # On a Mac, this also checks that the server really is Render's:
+   export DATABASE_URL="$DATABASE_URL?sslmode=verify-full&sslrootcert=/etc/ssl/cert.pem"
+   .venv/bin/python scripts/seed_demo.py
+   unset DATABASE_URL
+   ```
 
-`ON CONFLICT`, `RETURNING` and the partial unique indexes work in PostgreSQL too.
+   It sends about 10,000 statements one after another, so expect 10 to 20 minutes. Everything is saved at the end or not at all. Remove your IP address from the database's settings afterwards. Only `demo.pmos@example.test` gets the public password; the other accounts get a random one that nobody is told. Anyone who finds the site can use the demo account, and could delete it: run the script again to bring it back.
 
-Before starting:
+Free plan limits (checked January 2027):
 
-- **Lock down Supabase's Data API.** It can expose tables to anyone who has the project's public key. Turn it off, or enable Row Level Security on every table.
-- **Keep the connection string in `.env`,** used by the server only. The browser still calls only `/api/*`.
-- **Move the remaining SQL first.** The SQL for the newer features is in `backend/repos/`, but account, profile and session SQL, among others, is still inside `backend/main.py` and `backend/deps.py`.
-- **Update what else uses SQLite directly:** the demo food loader, the seed and check scripts, and the tests.
-- **Copy existing data** with a one-off script.
+- The database expires 30 days after it is created, is deleted 14 days later unless you upgrade, and has no backups.
+- The web service sleeps after 15 minutes without visitors and takes about a minute to wake. Open it before a demo.
+
+`TZ` is set to `Asia/Kolkata` because some "today" checks use the server's clock.
+
+## Move from Render to Supabase
+
+No code changes are needed. Do this before the Render database expires.
+
+1. Create a Supabase project in a region near the web service. In its API settings, turn off the **Data API**: it can expose tables to anyone with the project's public key, and this app does not use it.
+2. In **Connect**, copy the **Session pooler** string (port 5432). The free plan's direct connection is IPv6 only.
+3. In Render, suspend the web service so nothing changes during the copy.
+4. Allow your IP address on the Render database again, then copy the data. `pg_dump` must be at least as new as the Render database's PostgreSQL version.
+
+   ```bash
+   pg_dump --no-owner --no-privileges --schema=public "$RENDER_URL" > pmosathi.sql
+   psql "$SUPABASE_URL" -f pmosathi.sql
+   ```
+
+   A message that schema `public` already exists is expected. `pmosathi.sql` holds health logs and password hashes: delete it afterwards and never commit it.
+5. Remove the `fromDatabase` block for `DATABASE_URL` and the `databases` section from `render.yaml`, and put `sync: false` under the `DATABASE_URL` key. Set `DATABASE_URL` to the Supabase string in the service's **Environment** page, then resume the service.
+6. Sign in and check your data before deleting the Render database.
+
+Supabase's free plan allows 500 MB and pauses a project after a week without activity.
+
+## How the two databases share code
+
+The SQL and the schema are written once, in SQLite's style. `backend/postgres.py` converts the placeholders and column types for PostgreSQL. Dates, timestamps and JSON stay text in both, so the API gives the same answers. Sign-in is the app's own (Argon2 hashes and server-side sessions); Supabase Auth is not used.

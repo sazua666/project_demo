@@ -9,6 +9,9 @@ backend/services/demo_data.py; the others have 30.
     .venv/bin/python scripts/seed_demo.py            # create any seeded account that is missing
     .venv/bin/python scripts/seed_demo.py --reset    # delete the seeded accounts and recreate them
 
+It fills the SQLite file, or the PostgreSQL database in DATABASE_URL when that is set.
+There, only the main demo account gets the public password.
+
 All values are made up. The same day and fixed random seed give the same data.
 """
 
@@ -19,12 +22,13 @@ import json
 import os
 from pathlib import Path
 import random
+import secrets
 import sqlite3
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.database import DATABASE, ROOT, connection, init_database  # noqa: E402
+from backend.database import DATABASE, ROOT, connection, database_url, init_database  # noqa: E402
 from backend.deps import PASSWORDS  # noqa: E402
 from backend.models import (  # noqa: E402
     DailyCheckIn, ExerciseEntry, GeneralProfile, MealEntry, NewPost, NewReply, PeriodEntry, PMOSProfile, Registration,
@@ -126,6 +130,15 @@ def has_other_users(path: Path) -> bool:
         return db.execute(f"SELECT 1 FROM users WHERE email NOT IN ({marks}) LIMIT 1", SEEDED_EMAILS).fetchone() is not None
     finally:
         db.close()
+
+
+def hosted_has_other_users() -> bool:
+    """The same question for the PostgreSQL database in DATABASE_URL."""
+    with connection() as db:
+        if db.execute("SELECT to_regclass('users')").fetchone()[0] is None:
+            return False
+        marks = ", ".join("?" * len(SEEDED_EMAILS))
+        return db.execute(f"SELECT 1 FROM users WHERE email NOT IN ({marks}) LIMIT 1", SEEDED_EMAILS).fetchone() is not None
 
 
 def refusal(path: Path, chosen_path: str | None, force: bool) -> bool:
@@ -376,7 +389,7 @@ def seed_community(db, accounts: list[dict], now: datetime | None = None) -> int
     """Synthetic Bloom Circle posts, replies and hearts. Skipped when seeded people have posted already."""
     emails = [account["email"] for account in accounts]
     marks = ", ".join("?" * len(emails))
-    ids = {row["email"]: row["id"] for row in db.execute(f"SELECT id, email FROM users WHERE email IN ({marks})", emails)}
+    ids = {row["email"]: row["id"] for row in db.execute(f"SELECT id, email FROM users WHERE email IN ({marks}) ORDER BY email", emails)}
     if db.execute(f"SELECT 1 FROM community_posts WHERE user_id IN ({', '.join('?' * len(ids))}) LIMIT 1", list(ids.values())).fetchone():
         return 0
     people = [account["email"] for account in accounts if account["email"] not in DEMO_EMAILS]
@@ -404,18 +417,23 @@ def seed_community(db, accounts: list[dict], now: datetime | None = None) -> int
     return count
 
 
-def seed(db, today: date, reset: bool = False) -> list[str]:
+def seed(db, today: date, reset: bool = False, public_passwords: bool = True) -> list[str]:
     accounts = [*ACCOUNTS, *dataset_accounts(today)]
     emails = [account["email"] for account in accounts]
     if reset:
         marks = ", ".join("?" * len(emails))
         db.execute(f"DELETE FROM users WHERE email IN ({marks})", emails)  # cascades to all their data
-    password_hash = None
+    demo_hash = other_hash = None
     created = []
     for account in accounts:
         if db.execute("SELECT 1 FROM users WHERE email = ?", (account["email"],)).fetchone() is None:
-            # Every seeded account shares the public demo password, so one hash serves them all.
-            password_hash = password_hash or PASSWORDS.hash(PASSWORD)
+            if public_passwords or account["email"] == demo_data.EMAIL:
+                demo_hash = demo_hash or PASSWORDS.hash(PASSWORD)
+                password_hash = demo_hash
+            else:
+                # Nobody is told this password, so nobody can sign in to these accounts.
+                other_hash = other_hash or PASSWORDS.hash(secrets.token_urlsafe(32))
+                password_hash = other_hash
             seed_user(db, account, today, password_hash)
             created.append(account["email"])
     seed_community(db, accounts)
@@ -428,18 +446,24 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="seed even if the database holds other accounts")
     options = parser.parse_args()
 
-    if refusal(DATABASE, os.getenv("PMOS_DB_PATH"), options.force):
-        print(f"Not seeding: {DATABASE} holds accounts other than the seeded ones. "
+    hosted = bool(database_url())
+    target = "the PostgreSQL database in DATABASE_URL" if hosted else str(DATABASE)
+    if (not options.force and hosted_has_other_users()) if hosted else refusal(DATABASE, os.getenv("PMOS_DB_PATH"), options.force):
+        print(f"Not seeding: {target} holds accounts other than the seeded ones. "
               "Nothing was changed. Pass --force to add the seeded accounts anyway.", file=sys.stderr)
         return 1
     init_database()
     with connection() as db:
-        created = seed(db, date.today(), options.reset)
+        created = seed(db, date.today(), options.reset, public_passwords=not hosted)
 
     if created:
-        print(f"Created synthetic data for {len(created)} accounts in {DATABASE}")
+        print(f"Created synthetic data for {len(created)} accounts in {target}")
     else:
         print("The seeded accounts already exist. Use --reset to recreate them with data ending today.")
+    if hosted:
+        print(f"Only {demo_data.EMAIL} can be signed in to, with the password: {PASSWORD}")
+        print("The other seeded accounts get a random password that is not shown.")
+        return 0
     print(f"Every seeded account uses the password: {PASSWORD}")
     for email in DEMO_EMAILS:
         print(f"  {email}")
