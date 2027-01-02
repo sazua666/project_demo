@@ -162,11 +162,11 @@ Python packages: FastAPI, Uvicorn, argon2-cffi, psycopg (used only with PostgreS
 
 Settings are environment variables.
 
-- `DATABASE_URL` uses that PostgreSQL database instead of the SQLite file. It contains a password: keep it out of Git.
+- `DATABASE_URL` uses that PostgreSQL database instead of the SQLite file. It contains a password: keep it out of Git. Connections to another host must be encrypted. To check the server's certificate as well, add `sslmode=verify-full` and `sslrootcert=` with the provider's certificate file (Supabase offers its own to download).
 - `PMOS_DB_PATH` moves the SQLite file.
 - `PMOS_SECURE_COOKIE=1` requires secure cookies, for use behind an HTTPS proxy.
 
-Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie and only its hash is saved. A session lasts 12 hours, or 30 days with **Keep me signed in**. Sign-in is limited to 15 attempts and sign-up to 8 per 15 minutes from one address. Every page is sent with a content security policy of `default-src 'self'`, so the built app cannot load scripts, styles or images from anywhere else.
+Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie and only its hash is saved. A session lasts 12 hours, or 30 days with **Keep me signed in**. Sign-in is limited to 15 attempts and sign-up to 8 per 15 minutes from one address, and to 30 wrong passwords per 15 minutes for one account. Every page is sent with a content security policy of `default-src 'self'`, so the built app cannot load scripts, styles or images from anywhere else.
 
 ## Known limits
 
@@ -194,7 +194,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 **Testing and deployment**
 
 - Built for a demo. It has not been load-tested.
-- On Render the sign-in limits trust the address in the forwarded headers, which a determined visitor may be able to fake.
+- On Render the limits per address trust the forwarded headers, which a determined visitor may be able to fake. The limit per account does not depend on them, but lets someone block sign-in to an account for up to 15 minutes by sending wrong passwords.
 - Tested on macOS with Python 3.14 and on Windows 11 with Python 3.12 and Node 24. Not run on Linux.
 - The interface was checked with Playwright in Chromium at desktop and phone widths. Not checked: Firefox, Safari, real phones, screen readers or a printer.
 - Some "today" checks use the server's date, so a server in another time zone could disagree with the browser.
@@ -209,11 +209,13 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 
    ```bash
    read -rs DATABASE_URL && export DATABASE_URL   # paste the URL, then press Enter; nothing is shown
+   # On a Mac, this also checks that the server really is Render's:
+   export DATABASE_URL="$DATABASE_URL?sslmode=verify-full&sslrootcert=/etc/ssl/cert.pem"
    .venv/bin/python scripts/seed_demo.py
    unset DATABASE_URL
    ```
 
-   It sends about 10,000 statements one after another, so expect 10 to 20 minutes. Everything is saved at the end or not at all. Remove your IP address from the database's settings afterwards. The demo passwords are public: anyone who finds the site can sign in to those accounts.
+   It sends about 10,000 statements one after another, so expect 10 to 20 minutes. Everything is saved at the end or not at all. Remove your IP address from the database's settings afterwards. Only `demo.pmos@example.test` gets the public password; the other accounts get a random one that nobody is told. Anyone who finds the site can use the demo account, and could delete it: run the script again to bring it back.
 
 Free plan limits (checked January 2027):
 

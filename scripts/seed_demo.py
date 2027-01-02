@@ -10,6 +10,7 @@ backend/services/demo_data.py; the others have 30.
     .venv/bin/python scripts/seed_demo.py --reset    # delete the seeded accounts and recreate them
 
 It fills the SQLite file, or the PostgreSQL database in DATABASE_URL when that is set.
+There, only the main demo account gets the public password.
 
 All values are made up. The same day and fixed random seed give the same data.
 """
@@ -21,6 +22,7 @@ import json
 import os
 from pathlib import Path
 import random
+import secrets
 import sqlite3
 import sys
 
@@ -415,18 +417,23 @@ def seed_community(db, accounts: list[dict], now: datetime | None = None) -> int
     return count
 
 
-def seed(db, today: date, reset: bool = False) -> list[str]:
+def seed(db, today: date, reset: bool = False, public_passwords: bool = True) -> list[str]:
     accounts = [*ACCOUNTS, *dataset_accounts(today)]
     emails = [account["email"] for account in accounts]
     if reset:
         marks = ", ".join("?" * len(emails))
         db.execute(f"DELETE FROM users WHERE email IN ({marks})", emails)  # cascades to all their data
-    password_hash = None
+    demo_hash = other_hash = None
     created = []
     for account in accounts:
         if db.execute("SELECT 1 FROM users WHERE email = ?", (account["email"],)).fetchone() is None:
-            # Every seeded account shares the public demo password, so one hash serves them all.
-            password_hash = password_hash or PASSWORDS.hash(PASSWORD)
+            if public_passwords or account["email"] == demo_data.EMAIL:
+                demo_hash = demo_hash or PASSWORDS.hash(PASSWORD)
+                password_hash = demo_hash
+            else:
+                # Nobody is told this password, so nobody can sign in to these accounts.
+                other_hash = other_hash or PASSWORDS.hash(secrets.token_urlsafe(32))
+                password_hash = other_hash
             seed_user(db, account, today, password_hash)
             created.append(account["email"])
     seed_community(db, accounts)
@@ -447,12 +454,16 @@ def main() -> int:
         return 1
     init_database()
     with connection() as db:
-        created = seed(db, date.today(), options.reset)
+        created = seed(db, date.today(), options.reset, public_passwords=not hosted)
 
     if created:
         print(f"Created synthetic data for {len(created)} accounts in {target}")
     else:
         print("The seeded accounts already exist. Use --reset to recreate them with data ending today.")
+    if hosted:
+        print(f"Only {demo_data.EMAIL} can be signed in to, with the password: {PASSWORD}")
+        print("The other seeded accounts get a random password that is not shown.")
+        return 0
     print(f"Every seeded account uses the password: {PASSWORD}")
     for email in DEMO_EMAILS:
         print(f"  {email}")
