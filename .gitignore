@@ -19,3 +19,7 @@ design/
 
 # Local database: holds account details and health logs
 data/
+
+# Secrets and database dumps
+.env
+*.sql
