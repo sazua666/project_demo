@@ -27,6 +27,7 @@ class ServerTestCase(unittest.TestCase):
     """Base class: one real server and database per test class, emptied before each test."""
 
     server_env: dict[str, str] = {}
+    server_options: tuple[str, ...] = ()
 
     @classmethod
     def setUpClass(cls):
@@ -36,7 +37,7 @@ class ServerTestCase(unittest.TestCase):
             port = listener.getsockname()[1]
         cls.base = f"http://127.0.0.1:{port}"
         cls.server = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", str(port)],
+            [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", str(port), *cls.server_options],
             cwd=ROOT,
             env={**os.environ, "DATABASE_URL": "", "PMOS_DB_PATH": str(cls.database), "PMOS_SECURE_COOKIE": "0", **cls.server_env},
             stdout=subprocess.DEVNULL,

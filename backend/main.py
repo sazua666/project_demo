@@ -15,7 +15,7 @@ import psycopg
 
 from .database import ROOT, IntegrityError, connection, init_database
 from .deps import (
-    COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
+    COOKIE, PASSWORDS, SECURE_COOKIE, destination, forgive_account, limit_account, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
 )
 from .models import (
@@ -168,6 +168,7 @@ def register(data: Registration, request: Request, response: Response):
 @app.post("/api/auth/login", dependencies=[Depends(same_origin_json)])
 def login(data: Login, request: Request, response: Response):
     limit_auth(request, "login", 15)
+    limit_account(data.email)
     with connection() as db:
         user = db.execute(
             """SELECT users.id, password_hash, track, profiles.user_id AS profile_id
@@ -182,6 +183,7 @@ def login(data: Login, request: Request, response: Response):
         raise HTTPException(401, "Email or password is incorrect.") from None
     if user is None:
         raise HTTPException(401, "Email or password is incorrect.")
+    forgive_account(data.email)
     with connection() as db:
         start_session(db, request, response, user["id"], data.remember)
     return {"next": destination(user["profile_id"] is not None, user["track"])}
@@ -242,16 +244,18 @@ def delete_profile(
     )
 
 
-def confirm_password(user_id: int, password: str):
+def confirm_password(user, password: str):
     """Check the signed-in person's password again before a change to the account."""
+    limit_account(user["email"])
     with connection() as db:
-        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
+        saved = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
     try:
         with HASH_SLOTS:
             PASSWORDS.verify(saved["password_hash"], password)
     except VerifyMismatchError:
         # 403, not 401: the person is still signed in, only the password was wrong.
         raise HTTPException(403, "That password is not correct.") from None
+    forgive_account(user["email"])
 
 
 @app.put("/api/account", dependencies=[Depends(same_origin_json)])
@@ -261,7 +265,7 @@ def update_account(data: AccountDetails, request: Request, user: Annotated[sqlit
     if user["email"] == DEMO_EMAIL and data.email != DEMO_EMAIL:
         raise HTTPException(403, "The demo account's email cannot be changed.")
     limit_auth(request, "update-account", 10)
-    confirm_password(user["id"], data.password)
+    confirm_password(user, data.password)
     try:
         with connection() as db:
             db.execute(
@@ -279,7 +283,7 @@ def change_password(data: PasswordChange, request: Request, user: Annotated[sqli
     if user["email"] == DEMO_EMAIL:
         raise HTTPException(403, "The demo account's password cannot be changed.")
     limit_auth(request, "change-password", 5)
-    confirm_password(user["id"], data.password)
+    confirm_password(user, data.password)
     with HASH_SLOTS:
         password_hash = PASSWORDS.hash(data.new_password)
     with connection() as db:
@@ -295,7 +299,7 @@ def delete_account(
 ):
     """Delete the signed-in account and everything saved for it, after checking the password again."""
     limit_auth(request, "delete-account", 5)
-    confirm_password(user["id"], data.password)
+    confirm_password(user, data.password)
     with connection() as db:
         # Foreign keys cascade to the profile, every log, the chat history and every session.
         db.execute("DELETE FROM users WHERE id = ?", (user["id"],))
