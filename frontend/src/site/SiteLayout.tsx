@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
+import { signInLink } from '../community/shared';
 import { useSession } from '../lib/session';
 
 const links = [
@@ -84,7 +85,7 @@ function SiteFooter() {
             <li><Link className="hover:text-white" to="/lifestyle">Lifestyle guide</Link></li>
             <li><Link className="hover:text-white" to="/dashboard/bloom-circle">Bloom Circle</Link></li>
             <li><Link className="hover:text-white" to="/dashboard">My Dashboard</Link></li>
-            <li><Link className="hover:text-white" to="/dashboard/evidence">Evidence library</Link></li>
+            <li><Link className="hover:text-white" to={signInLink('/dashboard/evidence')}>Evidence library</Link></li>
           </ul>
         </div>
         <div>

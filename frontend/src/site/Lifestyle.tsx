@@ -2,13 +2,14 @@ import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { Reveal } from '../components/Reveal';
+import { signInLink } from '../community/shared';
 
 type Topic = { id: string; title: string; icon: IconName; tone: string; action?: { to: string; label: string }; body: ReactNode };
 
 const topics: Topic[] = [
   {
     id: 'understanding', title: 'What PMOS is, and how it is diagnosed', icon: 'search', tone: 'bg-lavender text-plum',
-    action: { to: '/dashboard/evidence', label: 'Open the evidence library' },
+    action: { to: signInLink('/dashboard/evidence'), label: 'Open the evidence library' },
     body: (
       <>
         <p>PMOS is a common, lifelong condition that affects hormones, metabolism and the ovaries. It used to be called polycystic ovary syndrome (PCOS). In 2026 a global consensus chose the new name because “polycystic” wrongly suggested cysts and hid the hormonal and metabolic side.</p>
@@ -24,7 +25,7 @@ const topics: Topic[] = [
   },
   {
     id: 'cycles', title: 'Periods and cycles', icon: 'drop', tone: 'bg-rose-soft text-rose',
-    action: { to: '/dashboard/cycle', label: 'Open the cycle tracker' },
+    action: { to: signInLink('/dashboard/cycle'), label: 'Open the cycle tracker' },
     body: (
       <>
         <p>Irregular, infrequent or missing periods are common with PMOS, because ovulation may not happen every month.</p>
@@ -35,7 +36,7 @@ const topics: Topic[] = [
   },
   {
     id: 'skin-hair', title: 'Skin and hair', icon: 'sparkles', tone: 'bg-peach-soft text-[#9a4e2a]',
-    action: { to: '/dashboard/check-in', label: 'Log skin and hair changes' },
+    action: { to: signInLink('/dashboard/check-in'), label: 'Log skin and hair changes' },
     body: (
       <>
         <p>Higher androgen levels can show up as coarse hair on the face or body, acne, or thinning hair on the scalp. These changes can affect how you feel about yourself, and that matters.</p>
@@ -45,7 +46,7 @@ const topics: Topic[] = [
   },
   {
     id: 'plate', title: 'Food and the Indian plate', icon: 'plate', tone: 'bg-sage text-[#3e6a33]',
-    action: { to: '/dashboard/food', label: 'See meal ideas for you' },
+    action: { to: signInLink('/dashboard/food'), label: 'See meal ideas for you' },
     body: (
       <>
         <p>No single eating plan is proven best for PMOS. The guideline recommends a balanced, healthy way of eating that suits your culture, budget and taste, and that you can keep up.</p>
@@ -56,7 +57,7 @@ const topics: Topic[] = [
   },
   {
     id: 'movement', title: 'Movement that fits you', icon: 'activity', tone: 'bg-[#e5ecf6] text-[#2f5b96]',
-    action: { to: '/dashboard/trends', label: 'See your weekly exercise' },
+    action: { to: signInLink('/dashboard/trends'), label: 'See your weekly exercise' },
     body: (
       <>
         <p>For adults, the guideline follows the WHO: aim for 150 to 300 minutes of moderate activity a week, or 75 to 150 minutes of vigorous activity, plus muscle-strengthening on two days.</p>
@@ -66,7 +67,7 @@ const topics: Topic[] = [
   },
   {
     id: 'mind', title: 'Sleep, stress and mood', icon: 'moon', tone: 'bg-lavender text-plum',
-    action: { to: '/dashboard/check-in', label: 'Log sleep and stress' },
+    action: { to: signInLink('/dashboard/check-in'), label: 'Log sleep and stress' },
     body: (
       <>
         <p>Anxiety, low mood and worries about body image are more common with PMOS. You deserve support: talk to a clinician, and remember that Bloom Circle is there for company.</p>

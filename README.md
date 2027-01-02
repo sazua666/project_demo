@@ -7,7 +7,7 @@ The site has four parts, in the top navigation:
 - **Home**: a landing page about the PMOS rename, with an intro animation, a feature strip, topic cards with photos, Bloom Circle and the daily check-in.
 - **Lifestyle**: a plain-language, guideline-informed guide (diagnosis, cycles, skin and hair, the Indian plate, movement, sleep and mood, weight without stigma, long-term health).
 - **Bloom Circle**: an anonymous, moderated community for questions, small wins and support. It lives inside the dashboard and needs an account.
-- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights** (with **Trends** inside), **Food guide, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. "Continue without an account" keeps check-ins in the browser.
+- **My Dashboard**: sign in or create an account, then the workspace: **Overview, Cycle tracker, Daily check-in, Your insights** (with **Trends** inside), **Food guide, Ask Petal, Bloom Circle, Evidence library** and **Data & privacy**. Links to dashboard sections on the public pages open the sign-in page first, then the chosen section. "Continue without an account" keeps check-ins in the browser.
 
 The frontend is **React 19, TypeScript, Vite and Tailwind CSS**, built to static files that FastAPI serves. The backend is **FastAPI** with **SQLite**, or **PostgreSQL** when hosted. It runs offline on your computer, and its pages load nothing from other hosts.
 

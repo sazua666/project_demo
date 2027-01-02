@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation';
 import { LogoMark } from '../components/Logo';
 import { Reveal } from '../components/Reveal';
+import { signInLink } from '../community/shared';
 import { doctorQuestions } from '../lib/guidance';
 
 // Each promise describes what the code does: browser storage, Argon2 hashes, an HttpOnly cookie, a self-only CSP.
@@ -14,12 +15,13 @@ const promises: { icon: IconName; title: string; text: string }[] = [
   { icon: 'trash', title: 'Yours to delete', text: 'Download, import or delete your logs, or delete your account with everything in it, from Data & privacy.' },
 ];
 
+// Signed-out visitors sign in or create an account first, then land on the section they chose.
 const features: { title: string; text: string; to: string; icon: IconName; tone: string }[] = [
-  { title: 'Track your cycle', text: 'Know your body better', to: '/dashboard/cycle', icon: 'calendar', tone: 'bg-rose-soft text-rose' },
-  { title: 'Nutrition guide', text: 'Indian meals and recipes', to: '/dashboard/food', icon: 'apple', tone: 'bg-lavender text-plum' },
-  { title: 'Get insights', text: 'Discover your patterns', to: '/dashboard/insights', icon: 'bars', tone: 'bg-sage text-[#4c7440]' },
-  { title: 'Bloom Circle', text: 'Share and support', to: '/dashboard/bloom-circle', icon: 'users', tone: 'bg-rose-soft text-rose' },
-  { title: 'Ask Petal', text: 'Answers from your own logs', to: '/dashboard/chat', icon: 'chat', tone: 'bg-lavender text-plum' },
+  { title: 'Track your cycle', text: 'Know your body better', to: signInLink('/dashboard/cycle'), icon: 'calendar', tone: 'bg-rose-soft text-rose' },
+  { title: 'Nutrition guide', text: 'Indian meals and recipes', to: signInLink('/dashboard/food'), icon: 'apple', tone: 'bg-lavender text-plum' },
+  { title: 'Get insights', text: 'Discover your patterns', to: signInLink('/dashboard/insights'), icon: 'bars', tone: 'bg-sage text-[#4c7440]' },
+  { title: 'Bloom Circle', text: 'Share and support', to: signInLink('/dashboard/bloom-circle'), icon: 'users', tone: 'bg-rose-soft text-rose' },
+  { title: 'Ask Petal', text: 'Answers from your own logs', to: signInLink('/dashboard/chat'), icon: 'chat', tone: 'bg-lavender text-plum' },
 ];
 
 function Hero({ delayed }: { delayed: boolean }) {
