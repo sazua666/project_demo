@@ -1,6 +1,6 @@
 # Database ER diagram
 
-The schema in [backend/database.py](../backend/database.py): 18 SQLite tables. The last five are Bloom Circle, the community.
+The schema in [backend/database.py](../backend/database.py): 18 tables, the same on SQLite and PostgreSQL. The last five are Bloom Circle, the community.
 
 ```mermaid
 erDiagram
