@@ -3,9 +3,7 @@ databases:
   - name: pmosathi-db
     plan: free # deleted after 30 days unless upgraded; move to Supabase before then
     region: singapore
-    ipAllowList: # needed to seed from your computer; the password still protects it
-      - source: 0.0.0.0/0
-        description: everywhere
+    ipAllowList: [] # only Render's own network; allow your address in the Dashboard while you seed
 
 services:
   - type: web

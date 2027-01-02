@@ -205,7 +205,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
 
 1. Push the `dashboard-redesign` branch to GitHub. To deploy another branch, change `branch` in `render.yaml`.
 2. In the [Render Dashboard](https://dashboard.render.com), choose **New > Blueprint**, pick the repository and branch, check the plan and apply it. The tables and food data are created when the app first starts.
-3. To add the demo accounts, open the database in Render, copy its **External Database URL** and run this on your computer:
+3. To add the demo accounts, open the database in Render and, under its network access settings, allow your own IP address only. Copy its **External Database URL** and run this on your computer:
 
    ```bash
    read -rs DATABASE_URL && export DATABASE_URL   # paste the URL, then press Enter; nothing is shown
@@ -213,7 +213,7 @@ Passwords are hashed with Argon2id. The session token is in an HttpOnly cookie a
    unset DATABASE_URL
    ```
 
-   It sends about 10,000 statements one after another, so expect 10 to 20 minutes. Everything is saved at the end or not at all. The demo passwords are public: anyone who finds the site can sign in to those accounts.
+   It sends about 10,000 statements one after another, so expect 10 to 20 minutes. Everything is saved at the end or not at all. Remove your IP address from the database's settings afterwards. The demo passwords are public: anyone who finds the site can sign in to those accounts.
 
 Free plan limits (checked January 2027):
 
@@ -229,7 +229,7 @@ No code changes are needed. Do this before the Render database expires.
 1. Create a Supabase project in a region near the web service. In its API settings, turn off the **Data API**: it can expose tables to anyone with the project's public key, and this app does not use it.
 2. In **Connect**, copy the **Session pooler** string (port 5432). The free plan's direct connection is IPv6 only.
 3. In Render, suspend the web service so nothing changes during the copy.
-4. Copy the data. `pg_dump` must be at least as new as the Render database's PostgreSQL version.
+4. Allow your IP address on the Render database again, then copy the data. `pg_dump` must be at least as new as the Render database's PostgreSQL version.
 
    ```bash
    pg_dump --no-owner --no-privileges --schema=public "$RENDER_URL" > pmosathi.sql
