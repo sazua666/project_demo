@@ -28,8 +28,9 @@ def written_for(db, user_id: int) -> str | None:
 def rewrite(db, user_id: int, today: date):
     """Replace the profile and every log. The account, its sessions and its community posts stay."""
     profile = demo_data.profile(today)
-    entries.clear_logs(db, user_id)
+    # First, so that two resets at once take turns: on PostgreSQL this locks the account's row.
     db.execute("UPDATE users SET track = ? WHERE id = ?", (profile.track, user_id))
+    entries.clear_logs(db, user_id)
     db.execute(
         """INSERT INTO profiles (user_id, answers, completed_at) VALUES (?, ?, ?)
            ON CONFLICT(user_id) DO UPDATE SET answers = excluded.answers, completed_at = excluded.completed_at""",

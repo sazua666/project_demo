@@ -19,9 +19,14 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = "Test-password-123!"
 
+# These tests empty their database, so they must never reach a hosted one.
+os.environ.pop("DATABASE_URL", None)
+
 
 class ServerTestCase(unittest.TestCase):
     """Base class: one real server and database per test class, emptied before each test."""
+
+    server_env: dict[str, str] = {}
 
     @classmethod
     def setUpClass(cls):
@@ -33,7 +38,7 @@ class ServerTestCase(unittest.TestCase):
         cls.server = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", str(port)],
             cwd=ROOT,
-            env={**os.environ, "PMOS_DB_PATH": str(cls.database), "PMOS_SECURE_COOKIE": "0"},
+            env={**os.environ, "DATABASE_URL": "", "PMOS_DB_PATH": str(cls.database), "PMOS_SECURE_COOKIE": "0", **cls.server_env},
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )

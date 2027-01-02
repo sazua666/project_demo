@@ -2,6 +2,8 @@
 
 import json
 
+from ..database import utc_now
+
 # Everything "Delete personal logs" clears. The account, its profile and its sessions stay.
 LOG_TABLES = ("wellness_entries", "daily_checkins", "meal_logs", "exercise_logs", "cycle_logs", "symptom_logs", "chat_history")
 
@@ -24,8 +26,8 @@ def between(db, user_id: int, start: str, end: str) -> list[dict]:
 def save(db, user_id: int, entry: dict):
     db.execute(
         """INSERT INTO wellness_entries (user_id, day, payload) VALUES (?, ?, ?)
-           ON CONFLICT(user_id, day) DO UPDATE SET payload = excluded.payload, updated_at = CURRENT_TIMESTAMP""",
-        (user_id, entry["date"], json.dumps(entry, sort_keys=True)),
+           ON CONFLICT(user_id, day) DO UPDATE SET payload = excluded.payload, updated_at = ?""",
+        (user_id, entry["date"], json.dumps(entry, sort_keys=True), utc_now()),
     )
 
 

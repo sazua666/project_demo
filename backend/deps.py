@@ -35,7 +35,7 @@ def limit_auth(request: Request, action: str, maximum: int):
         db.execute("DELETE FROM auth_limits WHERE window_start < ?", (window,))
         row = db.execute(
             """INSERT INTO auth_limits (client, action, window_start, attempts) VALUES (?, ?, ?, 1)
-               ON CONFLICT(client, action, window_start) DO UPDATE SET attempts = attempts + 1
+               ON CONFLICT(client, action, window_start) DO UPDATE SET attempts = auth_limits.attempts + 1
                RETURNING attempts""",
             (client, action, window),
         ).fetchone()

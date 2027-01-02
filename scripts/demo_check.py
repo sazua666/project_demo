@@ -295,7 +295,7 @@ def start_server(database: Path, log):
         port = listener.getsockname()[1]
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", str(port)],
-        cwd=ROOT, env={**os.environ, "PMOS_DB_PATH": str(database), "PMOS_SECURE_COOKIE": "0"},
+        cwd=ROOT, env={**os.environ, "DATABASE_URL": "", "PMOS_DB_PATH": str(database), "PMOS_SECURE_COOKIE": "0"},
         stdout=subprocess.DEVNULL, stderr=log,
     )
     base = f"http://127.0.0.1:{port}"

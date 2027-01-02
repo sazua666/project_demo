@@ -1,12 +1,18 @@
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 import sqlite3
 
+import psycopg
+
 from database.load_foods import load_foods
+
+from . import postgres
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = Path(os.getenv("PMOS_DB_PATH", str(ROOT / "data" / "pmos.sqlite3")))
+IntegrityError = (sqlite3.IntegrityError, psycopg.IntegrityError)
 
 USERS_TABLE = """
 CREATE TABLE IF NOT EXISTS users (
@@ -191,8 +197,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS community_reports_reply ON community_reports(r
 """
 
 
+def database_url() -> str:
+    """The PostgreSQL connection string, or "" to use the SQLite file. It holds a password: never print it."""
+    return os.getenv("DATABASE_URL", "").strip()
+
+
+def utc_now() -> str:
+    """The current time in the format SQLite's CURRENT_TIMESTAMP gives."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
 @contextmanager
 def connection():
+    if url := database_url():
+        with postgres.connection(url) as db:
+            yield db
+        return
     db = sqlite3.connect(DATABASE, timeout=5)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
@@ -238,6 +258,9 @@ def drop_food_source():
 
 
 def init_database():
+    if url := database_url():
+        postgres.init(url, SCHEMA, load_foods)
+        return
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
     allow_unset_track()
     with connection() as db:

@@ -11,8 +11,9 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+import psycopg
 
-from .database import ROOT, connection, init_database
+from .database import ROOT, IntegrityError, connection, init_database
 from .deps import (
     COOKIE, PASSWORDS, SECURE_COOKIE, destination, limit_auth,
     require_user, same_origin_json, start_session, token_hash,
@@ -75,6 +76,14 @@ async def validation_error(_request: Request, error: RequestValidationError):
     item = error.errors()[0]
     detail = item["msg"].removeprefix("Value error, ")
     return JSONResponse({"detail": detail}, status_code=422)
+
+
+@app.exception_handler(psycopg.DataError)
+async def unstorable_text(_request: Request, error: psycopg.DataError):
+    """PostgreSQL text cannot hold the NUL character. Any other data error is a bug, so it stays a 500."""
+    if "NUL" not in str(error):
+        raise error
+    return JSONResponse({"detail": "Remove the unsupported characters and try again."}, status_code=422)
 
 
 # The app is one React page. The server sends it for every address the app routes itself.
@@ -259,7 +268,7 @@ def update_account(data: AccountDetails, request: Request, user: Annotated[sqlit
                 "UPDATE users SET full_name = ?, phone = ?, email = ? WHERE id = ?",
                 (data.full_name, data.phone, data.email, user["id"]),
             )
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         raise HTTPException(409, "Another account already uses this email.") from None
     return {"full_name": data.full_name, "phone": data.phone, "email": data.email}
 
